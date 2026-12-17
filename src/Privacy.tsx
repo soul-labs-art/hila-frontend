@@ -9,6 +9,39 @@ import { loadVolunteer } from './volunteer'
 
 const date = (value: string) => new Date(value).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })
 
+function BiographyPreference() {
+  const client = useQueryClient()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<unknown>()
+  const query = useQuery({
+    queryKey: ['biography-affinity'],
+    queryFn: () => api<Schemas['BiographyAffinityPreference']>('/me/biography-affinity'),
+    retry: false,
+  })
+  async function change(enabled: boolean) {
+    setBusy(true); setError(undefined)
+    try {
+      const preference = await api<Schemas['BiographyAffinityPreference']>('/me/biography-affinity', {
+        method: 'PUT', body: { enabled },
+      })
+      client.setQueryData(['biography-affinity'], preference)
+      await client.invalidateQueries({ queryKey: ['recommendations'] })
+    } catch (failure) { setError(failure) } finally { setBusy(false) }
+  }
+  return <Card as="section" className="settings-section" aria-labelledby="biography-affinity-title">
+    <h2 id="biography-affinity-title">Tu presentación en las recomendaciones</h2>
+    <p>Hila puede comparar lo que escribiste en tu presentación con las convocatorias para ordenar «Para ti». Puedes desactivarlo en cualquier momento.</p>
+    {query.isPending ? <p role="status">Consultando tu preferencia…</p> : query.error ? <><Feedback error={query.error} />
+      <button className="action" type="button" onClick={() => void query.refetch()}>Reintentar</button></> : <>
+      {!query.data.available && <p>La afinidad por presentación no está disponible en esta instalación.</p>}
+      <Toggle icon="sprout" label="Usar mi presentación" hint="Esta opción no cambia la visibilidad del perfil."
+        checked={query.data.enabled} disabled={busy || (!query.data.available && !query.data.enabled)}
+        onChange={value => void change(value)} onText="Activada" offText="Desactivada" />
+      <Feedback error={error} />
+    </>}
+  </Card>
+}
+
 export function Privacy() {
   usePageTitle('Privacidad y avisos')
   const client = useQueryClient(), [busy, setBusy] = useState(false), [error, setError] = useState<unknown>(), [notice, setNotice] = useState('')
@@ -44,6 +77,8 @@ export function Privacy() {
         {alertPolicy && <details className="policy"><summary>{alertPolicy.title} · versión {alertPolicy.version}</summary><div>{alertPolicy.content}</div></details>}
         </>
         : <Notice icon="person">Para recibir avisos necesitas tu perfil voluntario, así sabremos qué oportunidades te corresponden. <Link to="/mi-perfil">Crear mi perfil</Link></Notice>}
-    </Card></div>
+    </Card>
+    {volunteer.data && <BiographyPreference />}
+    </div>
   </>
 }

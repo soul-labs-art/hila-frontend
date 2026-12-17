@@ -45,3 +45,43 @@
   .timeline li { grid-template-columns: 14px 40px minmax(0, 1fr); gap: 10px; }
   .audit-card .timeline-icon { width: 40px; height: 40px; }
 }
+
+.pilot-admin section + section {
+  margin-block-start: 2rem;
+}
+
+.pilot-indicators, .pilot-report-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pilot-indicators > div, .pilot-report {
+  border: 1px solid var(--rule);
+  padding: 1rem;
+  border-radius: .75rem;
+  overflow-wrap: anywhere;
+}
+
+.pilot-indicators dt {
+  font-weight: 700;
+}
+
+.pilot-indicators dd {
+  margin: .35rem 0 0;
+}
+
+.pilot-indicators dd:first-of-type {
+  font-size: 1.35rem;
+}
+
+.pilot-report-list {
+  grid-template-columns: 1fr;
+}
+
+.pilot-report form {
+  padding-block-start: 1rem;
+}

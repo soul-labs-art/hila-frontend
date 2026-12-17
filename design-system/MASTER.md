@@ -68,3 +68,13 @@ La portada no cambia. El resto de la aplicación sigue las referencias visuales 
 ### Fotografías
 
 Las fotografías de ambiente vienen de Unsplash (Unsplash License) y se sirven como archivos locales desde `public/photos/`, nunca desde el sitio de origen. `public/photos/CREDITS.md` registra fotógrafo, ficha y licencia; `src/photos.ts` define el texto alternativo, el foco de recorte y el uso sugerido de cada una. Criterios: territorio y trabajo comunitario, paleta cálida, planos amplios, manos y detalles; sin retratos ni rostros en primer plano. Los avatares son círculos con iniciales, porque las cuentas de ejemplo son ficticias. Las tarjetas con foto llevan `alt=""` cuando el título ya describe el contenido, y sin pie de foto.
+
+## Perfil voluntario modular
+
+Seis accesos con iconos y estado activo arcilla permiten editar secciones independientes. Los catálogos combinan búsqueda inmediata, categorías y chips nativos. La selección se resume con acciones explícitas para quitar. La disponibilidad usa tabla semanal con botones de estado anunciado y un panel desplegable de horas exactas. La matriz, las tarjetas y los campos conservan Fraunces, DM Sans y los colores de Hila.
+
+El catálogo del perfil ocupa todo el ancho disponible. Las categorías se presentan como tarjetas con iconos y estado seleccionado. En escritorio, las habilidades seleccionadas aparecen en un panel independiente a la derecha, fuera de la tarjeta del catálogo. Cada fila muestra la habilidad y su nivel actual y se despliega para editar su caracterización. En móvil, las categorías usan tres columnas y el resumen se apila.
+
+La caracterización de habilidades se presenta en la selección lateral. Los niveles generales usan filas compactas con nombre y descripción en el mismo bloque de texto, sin círculo visible y con el estado elegido resaltado en arcilla. Cada habilidad tiene un botón de basurero en la esquina superior derecha, separado del control para desplegarla. La ayuda se abre desde un icono de información en la esquina superior derecha mediante hover, foco o toque y se cierra con Escape. El perfil deja de solicitar años de experiencia; conserva los valores previos al editar otras propiedades.
+
+Las preferencias de cada habilidad se muestran directamente en una fila compacta con las opciones Usar, Enseñar y Aprender. No se anidan desplegables ni se solicita certificación.

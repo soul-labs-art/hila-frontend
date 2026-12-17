@@ -1,3 +1,4 @@
+import { OpportunityPreferences } from './OpportunityPreferences'
 // Nueva necesidad y edición de una necesidad existente (planned: solo con features.needs).
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode, type SelectHTMLAttributes } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -75,9 +76,10 @@ function Chooser({ id, title, lead: intro, catalog, rows, onChange, addLabel, ki
     {message && <small className="field-error" role="alert">{message}</small>}
     <button ref={toggle} type="button" className="action add-pick" aria-expanded={open} aria-controls={`${id}-panel`} onClick={() => setOpen(!open)}><Icon name={open ? 'chevronUp' : 'plus'} size={20} />{addLabel}</button>
     {open && <div id={`${id}-panel`} className="pick-panel" role="group" aria-label={addLabel}>
-      <div className="form-field"><label htmlFor={`${id}-pick`}>{id === 'skills' ? 'Habilidad' : 'Recurso'}</label><select id={`${id}-pick`} ref={select} value={pick} onChange={event => setPick(event.target.value)}><option value="">{left.length ? 'Elige una opción' : 'Ya agregaste todas'}</option>{byCategory.map(([category, list]) => <optgroup key={category} label={category}>{list.sort((a, b) => a.name.localeCompare(b.name, 'es')).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</optgroup>)}</select></div>
+      <div className="form-field"><label htmlFor={`${id}-pick`}>{id === 'skills' ? 'Habilidad' : 'Recurso'}</label><select id={`${id}-pick`} ref={select} value={pick} onChange={event => {setPick(event.target.value);setMore('')}}><option value="">{left.length ? 'Elige una opción' : 'Ya agregaste todas'}</option>{byCategory.map(([category, list]) => <optgroup key={category} label={category}>{list.sort((a, b) => a.name.localeCompare(b.name, 'es')).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</optgroup>)}</select></div>
       <ChipGroup legend={id === 'skills' ? '¿Qué tan necesaria es?' : '¿La persona debe llevarlo?'}><Chip type="radio" name={`${id}-kind`} checked={required} onChange={() => setRequired(true)}>{kinds[0]}</Chip><Chip type="radio" name={`${id}-kind`} checked={!required} onChange={() => setRequired(false)}>{kinds[1]}</Chip></ChipGroup>
-      {extra === 'level' ? <div className="form-field"><label htmlFor={`${id}-more`}>Nivel mínimo (opcional)</label><select id={`${id}-more`} value={more} onChange={event => setMore(event.target.value)}><option value="">Sin nivel mínimo</option><option value="BASIC">Básico</option><option value="INTERMEDIATE">Intermedio</option><option value="ADVANCED">Avanzado</option></select></div>
+      {extra === 'level' ? <div className="form-field"><label htmlFor={`${id}-more`}>Nivel mínimo (opcional)</label><select id={`${id}-more`} value={more} onChange={event => setMore(event.target.value)}><option value="">Sin nivel mínimo</option>{(catalog.find(item=>item.id===pick)?.category==='Idiomas'
+          ? ['A1','A2','B1','B2','C1','C2'] : ['BASIC','INTERMEDIATE','ADVANCED','EXPERT']).map(level=><option key={level} value={level}>{proficiencyName(level)}</option>)}</select></div>
         : <div className="form-field"><label htmlFor={`${id}-more`}>Detalle (opcional)</label><input id={`${id}-more`} value={more} maxLength={280} onChange={event => setMore(event.target.value)} aria-describedby={`${id}-more-help`} /><small id={`${id}-more-help`}>Por ejemplo, la cantidad o el estado. Hasta 280 caracteres.</small></div>}
       <div className="pick-actions"><button type="button" className="action primary" disabled={!pick} onClick={add}>Agregar</button><button type="button" className="action" onClick={() => { setOpen(false); toggle.current?.focus() }}>Cerrar</button></div>
       <p className="sr-only" role="status">{said}</p></div>}
@@ -190,6 +192,7 @@ function NeedForm({ org, need: initial }: { org: Org; need?: Managed }) {
             : <button type="submit" className="action primary" disabled={!!busy || blockedEdit}>{busy ? 'Guardando…' : 'Guardar cambios'}</button>}</div>
           {hint && status === 'DRAFT' && <p id="publish-hint" className="ne-hint">{hint}</p>}</div>}
     </form>
+    {need && status === "DRAFT" && <OpportunityPreferences needId={need.id} />}
     {cancel && <Dialog danger title="¿Cancelar esta necesidad?" confirmLabel="Sí, cancelar necesidad" busy={cancelling} error={cancelError} onClose={() => setCancel(false)} onSubmit={data => void cancelNeed(data)}>
       <p>{status === 'PUBLISHED' ? 'Avisaremos a quienes se postularon o ya confirmaron. La cancelación no se puede deshacer.' : 'Quedará como cancelada y ya no se podrá editar ni publicar.'}</p>
       <TextArea label="Motivo de la cancelación *" name="reason" required rows={3} maxLength={1000} autoFocus hint="Quienes se postularon lo leerán." error={cancelError} /></Dialog>}

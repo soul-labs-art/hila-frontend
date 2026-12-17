@@ -29,6 +29,7 @@ const Closure = features.participation ? lazy(() => import('./Closure').then(mod
 const Team = features.team ? lazy(() => import('./Team').then(module => ({ default: module.Team }))) : null
 const AdminCatalogs = features.adminTools ? lazy(() => import('./AdminCatalogs').then(module => ({ default: module.AdminCatalogs }))) : null
 const AdminUsers = features.adminTools ? lazy(() => import('./AdminUsers').then(module => ({ default: module.AdminUsers }))) : null
+const AdminPilot = features.adminTools ? lazy(() => import('./AdminPilot').then(module => ({ default: module.AdminPilot }))) : null
 const AdminAudit = features.adminTools ? lazy(() => import('./AdminAudit').then(module => ({ default: module.AdminAudit }))) : null
 const Notices = features.notifications ? lazy(() => import('./Notices').then(module => ({ default: module.Notices }))) : null
 
@@ -53,6 +54,7 @@ export default function App() {
     {ApplicationNeeds && ApplicationBoard && <><Route path="organizaciones/:id/postulaciones" element={<Protected><Suspense fallback={null}><ApplicationNeeds /></Suspense></Protected>} /><Route path="organizaciones/:id/necesidades/:needId/postulaciones" element={<Protected><Suspense fallback={null}><ApplicationBoard /></Suspense></Protected>} /></>}
     {ParticipationNeeds && Closure && <><Route path="organizaciones/:id/participacion" element={<Protected><Suspense fallback={null}><ParticipationNeeds /></Suspense></Protected>} /><Route path="organizaciones/:id/necesidades/:needId/cierre" element={<Protected><Suspense fallback={null}><Closure /></Suspense></Protected>} /></>}
     {Team && <Route path="organizaciones/:id/equipo" element={<Protected><Suspense fallback={null}><Team /></Suspense></Protected>} />}
+    {AdminPilot && <Route path="admin/piloto" element={<Protected admin><Suspense fallback={null}><AdminPilot /></Suspense></Protected>} />}
     {AdminCatalogs && AdminUsers && AdminAudit && <><Route path="admin/catalogos" element={<Protected admin><Suspense fallback={null}><AdminCatalogs /></Suspense></Protected>} /><Route path="admin/usuarios" element={<Protected admin><Suspense fallback={null}><AdminUsers /></Suspense></Protected>} /><Route path="admin/trazabilidad" element={<Protected admin><Suspense fallback={null}><AdminAudit /></Suspense></Protected>} /></>}
     {Gallery && <Route path="guia-ui" element={<Suspense fallback={null}><Gallery /></Suspense>} />}
     <Route path="*" element={<NotFound />} />

@@ -25,7 +25,7 @@ export const dayStart = (day: string) => `${day}T00:00:00-05:00`
 export const dayEnd = (day: string) => `${day}T23:59:59-05:00`
 
 export const weekdays = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
-export const proficiencyName = (value: string | null) => ({ BASIC: 'Básico', INTERMEDIATE: 'Intermedio', ADVANCED: 'Avanzado' })[value ?? ''] ?? 'Sin indicar'
+export const proficiencyName = (value: string | null) => ({ A1:'A1',A2:'A2',B1:'B1',B2:'B2',C1:'C1',C2:'C2', BASIC: 'Básico', INTERMEDIATE: 'Autónomo', ADVANCED: 'Avanzado', EXPERT: 'Experto' })[value ?? ''] ?? 'Sin indicar'
 
 export const placeLabel = (need: Pick<Schemas['PublicNeed'], 'modality' | 'territoryId' | 'publicLocationLabel'>, territories: Territory[]) => {
   if (need.modality === 'REMOTE') return 'Desde donde estés (remoto)'

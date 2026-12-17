@@ -79,8 +79,8 @@
 
 /* Compatibilidad */
 .compat-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.compat-list li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--hairline); }
-.compat-list li:first-child { border-top: 0; }
+.compat-list > li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--hairline); }
+.compat-list > li:first-child { border-top: 0; }
 .compat-list p { margin: 0; }
 .compat-list strong { margin-right: 8px; }
 .compat-state { font-size: .86rem; font-weight: 600; color: var(--muted); }
@@ -112,3 +112,38 @@
   .need-main { grid-area: main; }
 }
 @media (max-width: 620px) { .need-body { padding: 16px; } }
+
+.explore-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-block: 1rem 1.5rem;
+}
+
+.explore-views .action {
+  min-height: 44px;
+}
+
+.explore-views [aria-current="page"] {
+  color: var(--linen);
+  background: var(--clay);
+  border-color: var(--clay);
+}
+
+.recommendations {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.need-match h3 {
+  font: inherit;
+  font-weight: 700;
+  margin-block: .75rem .25rem;
+}
+
+.need-match ul {
+  padding-inline-start: 1.25rem;
+  margin: 0;
+}
+
+.compat-items { margin-block: .5rem 0; padding-inline-start: 1.25rem; }

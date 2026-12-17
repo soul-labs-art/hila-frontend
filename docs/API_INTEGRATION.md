@@ -1,6 +1,6 @@
 # Integración con la API
 
-El backend es dueño del contrato. La copia en [openapi/hila-v1.json](../openapi/hila-v1.json) permite generar [tipos TypeScript](../src/api/schema.d.ts) sin una API ejecutándose. OpenAPI 1.0.0 define las 95 operaciones del MVP como implementadas.
+El backend es dueño del contrato. La copia en [openapi/hila-v1.json](../openapi/hila-v1.json) permite generar [tipos TypeScript](../src/api/schema.d.ts) sin una API ejecutándose. OpenAPI 1.0.0 define las 106 operaciones del MVP como implementadas.
 
 La fuente canónica y las reglas de sesión, transiciones y privacidad están en `hila-backend/openapi/hila-v1.json` y `hila-backend/docs/API_CONTRACT.md`. En GitHub: [contrato](https://github.com/soul-labs-art/hila-backend/blob/main/openapi/hila-v1.json) y [guía](https://github.com/soul-labs-art/hila-backend/blob/main/docs/API_CONTRACT.md).
 
@@ -61,15 +61,15 @@ Explorar y el detalle de una oportunidad admiten visitas sin sesión. Postularse
 
 | Área | Rutas | Bandera |
 |---|---|---|
-| Capacidades del voluntario | `/mi-perfil` (pasos Capacidades y Disponibilidad) | `capabilities` |
-| Explorar y postularse | `/explorar`, `/explorar/:needId` | `opportunities`, `applications` |
+| Capacidades del voluntario | `/mi-perfil` (Sobre mí, Causas, Habilidades, Recursos, Disponibilidad y Preferencias) | `capabilities` |
+| Explorar y postularse | `/explorar`, `/explorar?vista=para-ti`, `/explorar/:needId` | `opportunities`, `applications` |
 | Mi actividad | `/actividad`, `/actividad/:applicationId` | `applications` |
 | Avisos | `/avisos` | `notifications` |
 | Causas y necesidades | `/organizaciones/:id/{causas,necesidades}`, `/necesidades/nueva`, `/necesidades/:needId` | `needs` |
 | Postulaciones | `/organizaciones/:id/postulaciones`, `/necesidades/:needId/postulaciones` | `applications` |
 | Participación y cierre | `/organizaciones/:id/participacion`, `/necesidades/:needId/cierre` | `participation` |
 | Equipo | `/organizaciones/:id/equipo` | `team` |
-| Administración | `/admin/{catalogos,usuarios,trazabilidad}` | `adminTools` |
+| Administración | `/admin/{catalogos,usuarios,trazabilidad,piloto}` | `adminTools` |
 
 ## Recorridos y pruebas
 
