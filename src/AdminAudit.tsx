@@ -38,6 +38,8 @@ const kinds: Record<string, { title: string; icon: IconName; tone: Tone }> = {
   MEMBERSHIP_UPDATED: { title: 'Rol o acceso de integrante cambiado', icon: 'people', tone: wait },
   CAUSE_CREATED: { title: 'Causa creada', icon: 'leaf', tone: plum },
   CAUSE_UPDATED: { title: 'Causa actualizada', icon: 'leaf', tone: neutral },
+  NEED_REPORTED: { title: 'Convocatoria reportada', icon: 'alert', tone: 'wait' },
+  NEED_REPORT_RESOLVED: { title: 'Reporte de convocatoria resuelto', icon: 'checkCircle', tone: 'ok' },
   NEED_CREATED: { title: 'Necesidad creada', icon: 'document', tone: plum },
   NEED_UPDATED: { title: 'Necesidad actualizada', icon: 'document', tone: neutral },
   NEED_PUBLISHED: { title: 'Necesidad publicada', icon: 'document', tone: wait },

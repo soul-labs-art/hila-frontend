@@ -24,12 +24,22 @@ const keys = ['q', 'territorio', 'modalidad', 'habilidad', 'desde', 'hasta'] as 
 
 function Meta({ icon, children }: { icon: IconName; children: React.ReactNode }) { return <li><Icon name={icon} size={20} /><span>{children}</span></li> }
 
-function NeedCard({ need, territories, from }: { need: Need; territories: Schemas['Territory'][]; from: string }) {
+function NeedCard({ need, territories, from, recommendation }: {
+  need: Need
+  territories: Schemas['Territory'][]
+  from: string
+  recommendation?: Schemas['Recommendation']
+}) {
   const pic = needPhoto(need), full = need.slotsAvailable === 0
   return <li><Card as="article" className="need-card" aria-labelledby={`need-${need.id}`}>
     <div className="need-photo"><img src={photoSrc(pic, 800)} alt="" loading="lazy" style={{ objectPosition: photo(pic).focus }} /></div>
     <div className="need-body"><h2 id={`need-${need.id}`}>{need.title}</h2>
       <ul className="need-meta"><Meta icon="people">{need.organization.name}</Meta><Meta icon="pin">{placeLabel(need, territories)}</Meta><Meta icon="calendar">{whenLabel(need)}</Meta><Meta icon="person">{full ? <StatusBadge tone="wait">Cupos completos</StatusBadge> : slotsLabel(need)}</Meta></ul>
+      {recommendation && <div className="need-match">
+        {recommendation.biographyAffinity && <p><StatusBadge tone="ok">Afinidad con tu presentación</StatusBadge></p>}
+        {recommendation.reasons.length > 0 && <><h3>Coincide con tu perfil</h3><ul>{recommendation.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul></>}
+        {recommendation.pending.length > 0 && <><h3>Por confirmar</h3><ul>{recommendation.pending.map(reason => <li key={reason}>{reason}</li>)}</ul></>}
+      </div>}
       <Link className="action primary" to={`/explorar/${need.id}`} state={{ from }} aria-label={`Ver necesidad: ${need.title}`}>Ver necesidad<Icon name="arrowRight" size={20} /></Link></div>
   </Card></li>
 }
@@ -55,22 +65,68 @@ function AlertsBox() {
   </div>
 }
 
+function Recommendations({ page, setPage, from, territories }: {
+  page: number
+  setPage: (next: number) => void
+  from: string
+  territories: Schemas['Territory'][]
+}) {
+  const query = useQuery({
+    queryKey: ['recommendations', page],
+    queryFn: () => api<Schemas['RecommendationPage']>(`/me/recommendations?page=${page}&size=${pageSize}`),
+    retry: false,
+    staleTime: 0,
+  })
+  const editProfile = <Link className="action primary" to="/mi-perfil?paso=capacidades">Ir a mi perfil</Link>
+  if (query.isPending) return <><p role="status" className="sr-only">Buscando recomendaciones…</p><Skeleton /></>
+  if (query.error instanceof ApiFailure && query.error.detail.code === 'PROFILE_NOT_FOUND') {
+    return <EmptyState title="Prepara tu perfil voluntario" action={editProfile}>Agrega lo que sabes hacer, lo que puedes aportar y cuándo puedes participar.</EmptyState>
+  }
+  if (query.error) return <><Feedback error={query.error} /><button className="action" type="button" onClick={() => void query.refetch()}>Volver a intentar</button></>
+
+  const groups = [
+    { status: 'MATCH', title: 'Compatibles con tu perfil' },
+    { status: 'TO_CONFIRM', title: 'Oportunidades por revisar' },
+  ]
+  return <div className="recommendations" aria-busy={query.isFetching}>
+    {query.data!.totalElements === 0 && <EmptyState title="Aún no hay oportunidades para recomendar">Cuando haya convocatorias próximas con cupos, podrás ver cómo encajan con tu perfil.</EmptyState>}
+    {groups.map(group => {
+      const items = query.data!.items.filter(item => item.status === group.status)
+      if (!items.length) return null
+      return <section key={group.status} aria-labelledby={`recommendations-${group.status}`}>
+        <h2 id={`recommendations-${group.status}`}>{group.title}</h2>
+        <ul className="need-grid">{items.map(item => <NeedCard key={item.need.id} need={item.need} territories={territories} from={from} recommendation={item} />)}</ul>
+      </section>
+    })}
+    <Pagination page={page} totalPages={query.data!.totalPages} setPage={setPage} />
+  </div>
+}
+
 export function Explore() {
   usePageTitle('Explorar oportunidades')
   const { user } = useSession()
   const [params, setParams] = useSearchParams(), [open, setOpen] = useState(false)
   const value = (key: (typeof keys)[number]) => params.get(key) ?? '', page = Math.max(0, Number(params.get('pagina')) || 0)
+  const personalized = !!user && params.get('vista') === 'para-ti'
   const active = keys.filter(key => value(key)).length, badRange = !!value('desde') && !!value('hasta') && value('hasta') < value('desde')
   const territories = useQuery(territoriesQuery), skills = useQuery(skillsQuery)
   const search = new URLSearchParams({ size: String(pageSize), page: String(page) })
   if (value('q')) search.set('q', value('q')); if (value('territorio')) search.set('territoryId', value('territorio')); if (value('modalidad')) search.set('modality', value('modalidad')); if (value('habilidad')) search.set('skillId', value('habilidad'))
   if (value('desde')) search.set('startsFrom', dayStart(value('desde'))); if (value('hasta') && !badRange) search.set('startsTo', dayEnd(value('hasta')))
-  const needs = useQuery({ queryKey: ['needs', search.toString()], queryFn: () => api<Schemas['PublicNeedPage']>(`/needs?${search}`), retry: false, placeholderData: keepPreviousData, enabled: !badRange })
+  const needs = useQuery({ queryKey: ['needs', search.toString()], queryFn: () => api<Schemas['PublicNeedPage']>(`/needs?${search}`), retry: false, placeholderData: keepPreviousData, enabled: !badRange && !personalized })
   function change(key: string, next: string) { const copy = new URLSearchParams(params); if (next) copy.set(key, next); else copy.delete(key); copy.delete('pagina'); setParams(copy, { replace: true }) }
   const clear = () => setParams({}, { replace: true }), items = needs.data?.items ?? [], total = needs.data?.totalElements ?? 0
   const empty = !needs.isPending && !needs.error && !badRange && total === 0, bare = empty && active === 0
   const groups = territoryGroups(territories.data?.items ?? []), byCategory = [...(skills.data?.items ?? []).reduce((map, skill) => map.set(skill.category, [...(map.get(skill.category) ?? []), skill]), new Map<string, Schemas['Skill'][]>())].sort((a, b) => a[0].localeCompare(b[0], 'es'))
   const from = params.toString() ? `?${params}` : ''
+  function turnPage(next: number) {
+    const copy = new URLSearchParams(params)
+    if (next) copy.set('pagina', String(next))
+    else copy.delete('pagina')
+    setParams(copy)
+    window.scrollTo(0, 0)
+  }
+
   const filters = <section className="filters" aria-labelledby="filters-title"><h2 id="filters-title" className="sr-only">Filtros</h2>
     <button type="button" className="action filters-toggle" aria-expanded={open} aria-controls="filters-panel" onClick={() => setOpen(!open)}><Icon name="filter" size={20} />Filtros{active > 0 && ` (${active})`}<Icon name={open ? 'chevronUp' : 'chevronDown'} size={18} /></button>
     <Card as="div" id="filters-panel" className={`filters-panel${open ? ' is-open' : ''}`}>
@@ -87,6 +143,11 @@ export function Explore() {
     </Card></section>
   return <div className="explore">
     <PageHeading title="Oportunidades en tu territorio" lead="Encuentra actividades de voluntariado en Medellín y el Valle de Aburrá." />
+    {user && <nav className="explore-views" aria-label="Vistas de oportunidades">
+      <Link className="action" aria-current={!personalized ? 'page' : undefined} to="/explorar">Todas</Link>
+      <Link className="action" aria-current={personalized ? 'page' : undefined} to="/explorar?vista=para-ti">Para ti</Link>
+    </nav>}
+    {personalized ? <Recommendations page={page} setPage={turnPage} from={from} territories={territories.data?.items ?? []} /> : <>
     {territories.error || skills.error ? <Feedback error={territories.error ?? skills.error} /> : null}
     <div className={`explore-layout${bare ? ' is-bare' : ''}`}>
       {!bare && filters}
@@ -97,23 +158,38 @@ export function Explore() {
           : <><div className="result-bar"><p className="result-count" role="status">{badRange ? 'Revisa el rango de fechas.' : `${total} ${total === 1 ? 'oportunidad encontrada' : 'oportunidades encontradas'}`}</p><p className="result-order">Primero las más próximas</p></div>
             {empty ? <EmptyState title="Ninguna oportunidad coincide con tus filtros" action={<button type="button" className="action primary" onClick={clear}>Limpiar filtros</button>}>Prueba con otro territorio, otra fecha o quita alguna habilidad.</EmptyState>
               : <ul className="need-grid">{items.map(need => <NeedCard key={need.id} need={need} territories={territories.data?.items ?? []} from={from} />)}</ul>}
-            <Pagination page={page} totalPages={needs.data?.totalPages ?? 0} setPage={next => { const copy = new URLSearchParams(params); if (next) copy.set('pagina', String(next)); else copy.delete('pagina'); setParams(copy); window.scrollTo(0, 0) }} /></>}
+            <Pagination page={page} totalPages={needs.data?.totalPages ?? 0} setPage={turnPage} /></>}
         {bare && user && features.notifications && <AlertsBox />}
       </div>
-    </div>
+    </div></>}
   </div>
 }
 
 const criteria: Record<Schemas['MatchCriterion']['criterion'], string> = { SKILLS: 'Habilidades', AVAILABILITY: 'Horario', MODALITY: 'Modalidad', TERRITORY: 'Territorio', RESOURCES: 'Recursos' }
 const verdict = { MATCH: { text: 'Compatible', icon: 'check' }, PARTIAL: { text: 'En parte', icon: 'alert' }, MISSING: { text: 'No coincide', icon: 'alert' }, NOT_APPLICABLE: { text: 'No aplica', icon: 'info' } } as const
 
-function Compatibility({ needId, hasProfile }: { needId: string; hasProfile: boolean }) {
+function Compatibility({ need, hasProfile }: { need: Need; hasProfile: boolean }) {
+  const needId = need.id
+  const skillNames = need.skills.map(item => ({ id: item.skill.id, name: item.skill.name, required: item.required }))
+  const resourceNames = need.resources.map(item => ({ id: item.resource.id, name: item.resource.name, required: item.required }))
   const query = useQuery({ queryKey: ['compatibility', needId], queryFn: () => api<Schemas['Compatibility']>(`/needs/${needId}/compatibility`), retry: false, enabled: hasProfile })
   if (!hasProfile || (query.error instanceof ApiFailure && query.error.detail.code === 'PROFILE_NOT_FOUND')) return <section aria-labelledby="compat-title"><h2 id="compat-title">Tu compatibilidad</h2><Notice icon="person">Con tu perfil verás qué tanto encajas con esta actividad.{!features.applications && <> <Link to="/mi-perfil">Crear mi perfil</Link></>}</Notice></section>
   return <section aria-labelledby="compat-title"><h2 id="compat-title">Tu compatibilidad</h2>
     {query.isPending ? <p className="loading-state" role="status">Calculando tu compatibilidad…</p> : query.error ? <><Feedback error={query.error} /><button type="button" className="action" onClick={() => void query.refetch()}>Volver a intentar</button></>
-      : <ul className="compat-list">{query.data.criteria.map(item => { const shown = verdict[item.status]
-        return <li key={item.criterion} className={`compat-${item.status.toLowerCase().replace('_', '-')}`}><span className="compat-icon" aria-hidden="true"><Icon name={shown.icon} size={16} /></span><div><p><strong>{criteria[item.criterion]}</strong><span className="compat-state">{shown.text}{item.status !== 'NOT_APPLICABLE' && <> · {item.required ? 'obligatoria' : 'deseable'}</>}</span></p><p className="compat-reason">{item.reason}</p></div></li> })}</ul>}
+      : <ul className="compat-list">{query.data.criteria.map(item => {
+        const shown = verdict[item.status]
+        const entries = item.criterion === 'SKILLS' ? skillNames : item.criterion === 'RESOURCES' ? resourceNames : []
+        return <li key={item.criterion} className={`compat-${item.status.toLowerCase().replace('_', '-')}`}>
+          <span className="compat-icon" aria-hidden="true"><Icon name={shown.icon} size={16} /></span>
+          <div>
+            <p><strong>{criteria[item.criterion]}</strong><span className="compat-state">{shown.text}</span></p>
+            <p className="compat-reason">{item.reason}</p>
+            {entries.length > 0 && <ul className="compat-items">{entries.map(entry => <li key={entry.id}>
+              {entry.name} · {entry.required ? 'Requisito obligatorio' : 'Deseable'} · {item.matchedIds.includes(entry.id) ? 'Coincide' : 'Por confirmar'}
+            </li>)}</ul>}
+          </div>
+        </li>
+      })}</ul>}
   </section>
 }
 
@@ -152,6 +228,32 @@ function Apply({ need, hasProfile }: { need: Need; hasProfile: boolean }) {
   </div>
 }
 
+function ReportOpportunity({ needId }: { needId: string }) {
+  const [sent, setSent] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<unknown>()
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const reason = String(new FormData(event.currentTarget).get('reason') ?? '').trim()
+    setBusy(true); setError(undefined)
+    try {
+      await api(`/needs/${needId}/reports`, { method: 'POST', body: { reason } })
+      setSent(true)
+    } catch (failure) { setError(failure) } finally { setBusy(false) }
+  }
+  return <Card as="section" aria-labelledby="report-opportunity-title">
+    <h2 id="report-opportunity-title">Reportar convocatoria</h2>
+    {sent ? <Feedback success="Hila recibió tu reporte para revisión." /> : <details>
+      <summary>Enviar un reporte privado</summary>
+      <form onSubmit={event => void submit(event)}>
+        <TextArea label="¿Qué debería revisar Hila?" name="reason" required rows={4} maxLength={1000} error={error}
+          hint="Describe lo ocurrido sin incluir datos personales de otras personas." />
+        <Feedback error={error} /><Submit busy={busy}>Enviar reporte</Submit>
+      </form>
+    </details>}
+  </Card>
+}
+
 export function NeedDetail() {
   const { needId = '' } = useParams(), location = useLocation(), { user, loading } = useSession(), hasProfile = !!user?.volunteerProfileExists
   const back = `/explorar${(location.state as { from?: string } | null)?.from ?? ''}`
@@ -172,7 +274,7 @@ export function NeedDetail() {
       <h1>{need.title}</h1>
       <ul className="need-meta"><Meta icon="people">{organization}</Meta><Meta icon="pin">{placeLabel(need, territories.data?.items ?? [])}</Meta><Meta icon="calendar">{whenLabel(need)}</Meta><Meta icon="person">{slotsLabel(need)}</Meta></ul></div>
     <aside className="need-aside" aria-label="Tu participación"><Card>{loading ? <p className="loading-state" role="status">Consultando tu sesión…</p> : user ? <>
-      {need.status === 'PUBLISHED' && <Compatibility needId={need.id} hasProfile={hasProfile} />}
+      {need.status === 'PUBLISHED' && <Compatibility need={need} hasProfile={hasProfile} />}
       {features.applications && <Apply need={need} hasProfile={hasProfile} />}
     </> : canSignInToApply && features.applications ? <>
       <Notice icon="person">Ingresa para postularte a esta actividad.</Notice>
@@ -186,6 +288,7 @@ export function NeedDetail() {
         {skills.length > 0 && <><h3>Habilidades</h3><ul className="need-tags">{skills.map(item => <li key={item.skill.id}><span className="tag-name">{item.skill.name}</span><span className={`tag-kind${item.required ? ' is-required' : ''}`}>{item.required ? 'Obligatoria' : 'Deseable'}{item.minimumProficiency && ` · nivel ${proficiencyName(item.minimumProficiency).toLowerCase()}`}</span></li>)}</ul></>}
         {need.resources.length > 0 && <><h3>Recursos</h3><ul className="need-tags">{need.resources.map(item => <li key={item.resource.id}><span className="tag-name">{item.resource.name}</span><span className={`tag-kind${item.required ? ' is-required' : ''}`}>{item.required ? 'Necesario' : 'Deseable'}</span>{item.details && <small>{item.details}</small>}</li>)}</ul></>}</Card>}
       {need.conditions && <Card as="section" aria-labelledby="conditions-title"><h2 id="conditions-title">Condiciones</h2><p className="preserve-lines">{need.conditions}</p></Card>}
+      {user && <ReportOpportunity key={need.id} needId={need.id} />}
     </div>
   </article>
 }

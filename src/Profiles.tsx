@@ -1,3 +1,4 @@
+import './capabilities.css'
 import { usePageTitle } from './page-title'
 import { formValue, nullableValue } from './form-values'
 import { modalityName, reviewName, reviewTone } from './labels'
@@ -9,11 +10,11 @@ import { Field, Select, TextArea, Feedback, PageHeading, Row, StatusBadge, Submi
 import { features } from './features'
 import { ImageEditor, ProfileCard, Publication, VisibilityBadge, type Organization } from './ProfileCard'
 import { photoFor } from './cover-photo'
-import { Avatar, Card, DefinitionList, EmptyState, Icon, Notice, Stepper, type IconName } from './ui'
+import { Avatar, Card, DefinitionList, EmptyState, Icon, Notice, type IconName } from './ui'
 import { useSession } from './session-context'
 import { loadVolunteer, profileSteps } from './volunteer'
 
-// Los pasos de capacidades solo existen en desarrollo con datos de ejemplo; el build de producción descarta el módulo.
+// Las secciones del perfil se cargan cuando la persona las abre.
 const CapabilityStep = features.capabilities ? lazy(() => import('./Capabilities').then(module => ({ default: module.CapabilityStep }))) : null
 export function Account() {
   usePageTitle('Mi cuenta')
@@ -32,7 +33,7 @@ export function VolunteerPage() {
   usePageTitle('Mi perfil')
   const session = useSession(), client = useQueryClient(), [editing, setEditing] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState<unknown>(), [notice, setNotice] = useState('')
   const query = useQuery({ queryKey: ['volunteer'], queryFn: loadVolunteer, retry: false }), [params, setParams] = useSearchParams()
-  const profile = query.data, wizard = features.capabilities && !!profile, slugs = ['datos', 'capacidades', 'disponibilidad'], step = wizard ? Math.max(0, slugs.indexOf(params.get('paso') ?? '')) : 0
+  const profile = query.data, wizard = features.capabilities && !!profile, slugs = ['datos', 'causas', 'capacidades', 'recursos', 'disponibilidad', 'preferencias'], step = wizard ? Math.max(0, slugs.indexOf(params.get('paso') ?? '')) : 0
   function go(next: number) { setParams(next ? { paso: slugs[next] } : {}); setEditing(false); setError(undefined); setNotice(''); requestAnimationFrame(() => document.getElementById('step-panel')?.focus()) }
   const refresh = () => { void client.invalidateQueries({ queryKey: ['volunteer'] }); void session.refresh() }
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -45,7 +46,7 @@ export function VolunteerPage() {
   }
   if (query.isPending) return <p className="loading-state" role="status">Cargando tu perfil…</p>
   if (query.error) return <><Feedback error={query.error} /><button className="action" onClick={() => void query.refetch()}>Volver a intentar</button></>
-  return <><PageHeading title="Mi perfil voluntario" lead={features.capabilities ? 'Cuéntanos sobre ti para encontrar oportunidades que se ajusten a tus intereses y disponibilidad.' : 'Tu forma de presentarte a la red.'}>{profile && step === 0 && <button className="action" onClick={() => { setEditing(!editing); setError(undefined) }}>{editing ? 'Volver al perfil' : 'Editar perfil'}</button>}</PageHeading>{features.capabilities && <Stepper steps={profileSteps} current={step} onStep={profile ? go : undefined} />}<Feedback error={error} success={notice} />
+  return <><PageHeading title="Mi perfil voluntario" lead={features.capabilities ? 'Cuéntanos sobre ti para encontrar oportunidades que se ajusten a tus intereses y disponibilidad.' : 'Tu forma de presentarte a la red.'}>{profile && step === 0 && <button className="action" onClick={() => { setEditing(!editing); setError(undefined) }}>{editing ? 'Volver al perfil' : 'Editar perfil'}</button>}</PageHeading>{features.capabilities && <nav className="profile-sections" aria-label="Secciones de mi perfil">{profileSteps.map((label, index) => <button key={label} type="button" className="profile-section" aria-current={step === index ? 'step' : undefined} disabled={!profile && index > 0} onClick={() => go(index)}><Icon name={(['person', 'leaf', 'tag', 'folder', 'calendar', 'pin'] as IconName[])[index]} size={22} /><span>{label}</span><Icon name="chevronRight" size={18} /></button>)}</nav>}<Feedback error={error} success={notice} />
     <div id="step-panel" className="step-panel" tabIndex={-1} role="group" aria-label={wizard ? `Paso ${step + 1} de ${profileSteps.length}: ${profileSteps[step]}` : undefined}>
     {CapabilityStep && step > 0 && profile && <Suspense fallback={<p className="loading-state" role="status">Cargando…</p>}><CapabilityStep step={step} profile={profile} onStep={go} onSaved={refresh} /></Suspense>}
     {step === 0 && <>{(!profile || editing) ? <Card as="section" className="edit-panel"><h2>{profile ? 'Editar mi información' : 'Cuéntanos sobre ti'}</h2><p className="panel-lead">Tu perfil empieza privado. Podrás revisar su presentación antes de publicarlo.</p><form onSubmit={event => void save(event)}>

@@ -18,6 +18,7 @@ type Look = { icon: IconName; tone: 'ok' | 'wait' | 'no' | 'plum' | 'neutral' }
 /** Cada tipo lleva icono y color; el título del aviso dice lo que pasó, así que el color solo acompaña. */
 const looks: Record<Notification['type'], Look> = {
   APPLICATION_RECEIVED: { icon: 'people', tone: 'wait' }, APPLICATION_DECIDED: { icon: 'mail', tone: 'plum' }, COMMITMENT_CONFIRMED: { icon: 'checkCircle', tone: 'ok' }, COMMITMENT_CANCELLED: { icon: 'alert', tone: 'no' },
+  COMMITMENT_REMINDER: { icon: 'calendar', tone: 'wait' },
   NEED_UPDATED: { icon: 'calendar', tone: 'wait' }, NEED_CANCELLED: { icon: 'alert', tone: 'no' }, NEED_CLOSED: { icon: 'folder', tone: 'neutral' },
   PARTICIPATION_RECORDED: { icon: 'document', tone: 'plum' }, PARTICIPATION_VERIFIED: { icon: 'document', tone: 'plum' }, ORGANIZATION_REVIEWED: { icon: 'people', tone: 'plum' }, NEW_OPPORTUNITY: { icon: 'sprout', tone: 'ok' },
 }

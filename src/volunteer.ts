@@ -6,4 +6,4 @@ export async function loadVolunteer() {
   catch (error) { if (error instanceof ApiFailure && error.detail.code === 'PROFILE_NOT_FOUND') return null; throw error }
 }
 
-export const profileSteps = ['Datos', 'Capacidades', 'Disponibilidad']
+export const profileSteps = ['Sobre mí', 'Mis causas', 'Mis habilidades', 'Mis recursos', 'Mi disponibilidad', 'Mis preferencias']
