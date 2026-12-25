@@ -12,7 +12,7 @@ import './shell.css'
 type OrgSummary = { id: string; name: string }
 
 function Brand({ dark = false, className = '' }: { dark?: boolean; className?: string }) {
-  return <Link className={`brand ${className}`.trim()} to="/" aria-label="Hila, inicio"><img src={dark ? '/brand/hila-wordmark-lino.png' : '/brand/hila-wordmark-delgado.png'} alt="" /></Link>
+  return <Link className={`brand ${className}`.trim()} to="/" aria-label="Hila, portada"><img src={dark ? '/brand/hila-wordmark-lino.png' : '/brand/hila-wordmark-delgado.png'} alt="" /></Link>
 }
 function Item({ item, pathname, icon = true, className = '' }: { item: NavItem; pathname: string; icon?: boolean; className?: string }) {
   return <Link to={item.to} className={className} aria-current={isActive(item, pathname) ? 'page' : undefined}>{icon && <Icon name={item.icon} size={22} />}<span>{item.label}</span></Link>
@@ -43,12 +43,12 @@ export default function Shell() {
   </Menu>
   const userMenu = user && <Menu className="user-menu" label={`Menú de cuenta de ${user.displayName}`} trigger={<Avatar name={user.displayName} size="sm" />}>
     <p className="menu-account-name">{user.displayName}</p>
-    <ul aria-label="Cuenta"><li><Link to="/mi-cuenta"><Icon name="home" size={20} />Mi cuenta</Link></li><li><Link to="/mi-perfil"><Icon name="person" size={20} />Mi perfil voluntario</Link></li><li><Link to="/mis-organizaciones"><Icon name="people" size={20} />Mis organizaciones</Link></li><li><Link to="/mi-cuenta/privacidad"><Icon name="lock" size={20} />Privacidad y avisos</Link></li>{user.roles.includes('ADMIN') && <li><Link to="/admin/organizaciones"><Icon name="checkCircle" size={20} />Revisión de organizaciones</Link></li>}<li><button className="menu-signout" type="button" disabled={busy} onClick={() => void logout()}><Icon name="logout" size={20} />{busy ? 'Cerrando…' : 'Cerrar sesión'}</button></li></ul>
+    <ul aria-label="Cuenta"><li><Link to="/mi-cuenta"><Icon name="home" size={20} />Inicio</Link></li><li><Link to="/mi-perfil"><Icon name="person" size={20} />Mi perfil voluntario</Link></li><li><Link to="/mis-organizaciones"><Icon name="people" size={20} />Mis organizaciones</Link></li><li><Link to="/mi-cuenta/privacidad"><Icon name="lock" size={20} />Privacidad y avisos</Link></li>{user.roles.includes('ADMIN') && <li><Link to="/admin/organizaciones"><Icon name="checkCircle" size={20} />Revisión de organizaciones</Link></li>}<li><button className="menu-signout" type="button" disabled={busy} onClick={() => void logout()}><Icon name="logout" size={20} />{busy ? 'Cerrando…' : 'Cerrar sesión'}</button></li></ul>
   </Menu>
   const bell = user && features.notifications && <Link className="bell" to="/avisos" aria-label={pending ? `Avisos, ${pending} sin leer` : 'Avisos'}><Icon name="bell" size={24} />{pending > 0 && <span className="bell-dot" aria-hidden="true" />}</Link>
   const tabs = user ? tabBar(user) : []
   const drawerItems: NavItem[] = [
-    { to: '/mi-cuenta', label: 'Mi cuenta', icon: 'home' },
+    { to: '/mi-cuenta', label: 'Inicio', icon: 'home' },
     ...topNav(),
     ...(effectiveArea === 'plain' ? sideNav('org') : side),
   ]

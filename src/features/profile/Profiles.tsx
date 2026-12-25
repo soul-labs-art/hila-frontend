@@ -18,7 +18,7 @@ const profileIcons: IconName[] = ['person', 'leaf', 'tag', 'folder', 'calendar',
 const CapabilityStep = features.capabilities ? lazy(() => import('./Capabilities').then(module => ({ default: module.CapabilityStep }))) : null
 /** `next` muestra lo que sigue; pertenece a otra área y lo aporta la aplicación. */
 export function Account({ next }: { next?: ReactNode }) {
-  usePageTitle('Mi cuenta')
+  usePageTitle('Inicio')
   const { user } = useSession(), hasProfile = !!user?.volunteerProfileExists
   return <section className="account-welcome"><div className="hello"><Avatar name={user?.displayName ?? ''} size="lg" /><PageHeading title={`Qué bueno encontrarte, ${user?.displayName}.`} /></div>
     <section className="account-next" aria-labelledby="next-heading"><h2 id="next-heading">Lo que sigue</h2>
@@ -62,7 +62,8 @@ export function VolunteerPage() {
       <Select label="Modalidad preferida" name="preferredModality" defaultValue={profile?.preferredModality ?? ''} error={error}><option value="">Por definir</option><option value="IN_PERSON">Presencial</option><option value="REMOTE">Remoto</option><option value="HYBRID">Híbrido</option></Select>
       <div className="form-actions"><Submit busy={busy}>Guardar perfil</Submit></div>
     </form></Card> : <div className="profile-layout"><ProfileCard headingLevel={2} name={session.user!.displayName} description={profile.biography || 'Todavía no has escrito tu presentación.'} subtitle="Persona voluntaria" avatar={profile.avatar} cover={profile.cover}><DefinitionList items={[{ icon: 'tag', term: 'Profesión u oficio', children: profile.profession || 'Por completar' }, { icon: 'pin', term: 'Modalidad', children: modalityName(profile.preferredModality) }]} /><ContributionTree compact /></ProfileCard><Card as="aside" tone="soft" className="profile-side"><h2>Lo que compartes</h2><p>Tu nombre, presentación, oficio, modalidad e imágenes se verán si publicas el perfil.</p><p>Tu correo es privado. Tu nivel educativo queda fuera del perfil público, aunque la coordinación lo verá mientras revise tu postulación.</p><div><VisibilityBadge visibility={profile.visibility} /></div></Card></div>}
-    {profile && !editing && <><ImageEditor base="/me/volunteer-profile" images={profile} onSaved={refresh} /><Publication base="/me/volunteer-profile" visibility={profile.visibility} link={`/voluntarios/${profile.userId}`} onSaved={refresh} /></>}</>}
+    {profile && editing && <ImageEditor base="/me/volunteer-profile" images={profile} onSaved={refresh} />}
+    {profile && !editing && <Publication base="/me/volunteer-profile" visibility={profile.visibility} link={`/voluntarios/${profile.userId}`} onSaved={refresh} />}</>}
     {step === 0 && wizard && !editing && <div className="step-footer"><span /><button type="button" className="action" onClick={() => go(1)}>{profileSteps[1]}<Icon name="arrowRight" size={20} /></button></div>}
     </div>
   </>

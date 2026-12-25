@@ -56,7 +56,7 @@ export function Support() {
       <p>Te enviaremos un enlace privado al correo que indicaste. Usa el enlace del mensaje más reciente para consultar el estado y la respuesta.</p>
       <div className="form-actions">
         <button type="button" className="action primary" onClick={() => { void navigator.clipboard?.writeText(receipt.id); setCopied(true) }}>{copied ? 'Radicado copiado' : 'Copiar radicado'}</button>
-        <Link className="action" to={user ? '/mi-cuenta' : '/'}>Volver a {user ? 'mi cuenta' : 'inicio'}</Link>
+        <Link className="action" to={user ? '/mi-cuenta' : '/'}>Volver al inicio</Link>
       </div></Card>
   </div>
   return <div className="support-page">

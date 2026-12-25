@@ -30,7 +30,7 @@ export function topNav(): NavItem[] {
   ]
   const orgs: NavItem = { to: '/mis-organizaciones', label: 'Mis organizaciones', icon: 'people', match: ['/mis-organizaciones', '/organizaciones/nueva', '/organizaciones/:id/:section'] }
   // Con las funciones de oportunidades la barra se acorta (como en la referencia); Mis organizaciones queda en el selector de contexto y el menú de usuario.
-  return planned.length ? [...planned, { to: '/mi-perfil', label: 'Mi perfil', icon: 'person' }] : [{ to: '/mi-cuenta', label: 'Mi cuenta', icon: 'home' }, { to: '/mi-perfil', label: 'Mi perfil', icon: 'person' }, orgs]
+  return planned.length ? [...planned, { to: '/mi-perfil', label: 'Mi perfil', icon: 'person' }] : [{ to: '/mi-cuenta', label: 'Inicio', icon: 'home' }, { to: '/mi-perfil', label: 'Mi perfil', icon: 'person' }, orgs]
 }
 
 /** Pestañas de la barra inferior (móvil). */
@@ -42,7 +42,7 @@ export function tabBar(user: User): NavItem[] {
     ...(features.applications ? [{ to: '/actividad', label: 'Actividad', icon: 'calendar' as const }] : []),
     ...(features.notifications ? [{ to: '/avisos', label: 'Avisos', icon: 'bell' as const }] : []),
   ]
-  if (!planned.length) return [{ to: '/mi-cuenta', label: 'Mi cuenta', icon: 'home', match: ['/mi-cuenta'] }, profile, orgs, ...(user.roles.includes('ADMIN') ? [{ to: '/admin/organizaciones', label: 'Revisión', icon: 'checkCircle' as const, match: ['/admin'] }] : [])]
+  if (!planned.length) return [{ to: '/mi-cuenta', label: 'Inicio', icon: 'home', match: ['/mi-cuenta'] }, profile, orgs, ...(user.roles.includes('ADMIN') ? [{ to: '/admin/organizaciones', label: 'Revisión', icon: 'checkCircle' as const, match: ['/admin'] }] : [])]
   return [...planned, ...(planned.length < 3 ? [orgs] : []), profile]
 }
 

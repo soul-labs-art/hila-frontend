@@ -65,7 +65,7 @@ export function Privacy() {
     } catch (value) { setError(value) } finally { setBusy(false) }
   }
   return <>
-    <BackLink to="/mi-cuenta">Mi cuenta</BackLink>
+    <BackLink to="/mi-cuenta">Inicio</BackLink>
     <PageHeading title="Privacidad y avisos" lead="Consulta tus autorizaciones, elige qué avisos recibir y gestiona tu cuenta." />
     <div className="settings-stack"><Card as="section" className="settings-section" aria-labelledby="data-title"><h2 id="data-title">Tratamiento de datos</h2>
       {data ? <><div className="setting-state"><StatusBadge tone="ok">Autorización registrada</StatusBadge><span>{dataPolicy?.publishedAt && data.version === dataPolicy.version ? 'Versión ' + data.version + ' · ' : ''}{longDate(data.acceptedAt)}</span></div></> : <p>No encontramos una aceptación registrada de la política de datos.</p>}

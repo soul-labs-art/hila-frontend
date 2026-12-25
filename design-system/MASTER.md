@@ -42,7 +42,7 @@ La barra de desplazamiento de la página usa el control compartido `src/ui/PageS
 
 Las pantallas de producto conservan la marca y las fuentes. Los formularios usan controles de 48 px, etiquetas visibles y mensajes asociados a campos; las acciones principales usan arcilla. El login presenta el emblema junto al formulario en escritorio y concentra el formulario en móvil.
 
-La portada y la cabecera reconocen la sesión: con sesión activa ofrecen «Ir a mi cuenta» en lugar de «Ingresar» y «Crear mi cuenta». `/ingresar` y `/registro` redirigen a quien ya ingresó (respetando `returnTo`); los enlaces de verificación y recuperación siguen abiertos. La sección ciruela de la portada cierra con una acción en lino sobre ciruela. Cada pantalla tiene un `<title>` propio y un solo `<h1>`; el emblema junto al formulario es decorativo (`alt=""`). El correo escrito pasa entre pantallas de acceso por el estado del router, nunca por la URL.
+La portada y la cabecera reconocen la sesión: con sesión activa ofrecen «Ir al inicio» en lugar de «Ingresar» y «Crear mi cuenta». `/ingresar` y `/registro` redirigen a quien ya ingresó (respetando `returnTo`); los enlaces de verificación y recuperación siguen abiertos. La sección ciruela de la portada cierra con una acción en lino sobre ciruela. Cada pantalla tiene un `<title>` propio y un solo `<h1>`; el emblema junto al formulario es decorativo (`alt=""`). El correo escrito pasa entre pantallas de acceso por el estado del router, nunca por la URL.
 
 Los perfiles toman de la referencia aprobada la portada 3:1 y el avatar superpuesto. La presentación queda sobre una superficie clara; no se usan estrellas, seguidores ni cifras decorativas. La vista del propietario separa información, imágenes y publicación; la organización también muestra revisión e historial. La aprobación y la visibilidad son estados diferentes.
 
@@ -78,9 +78,11 @@ Usar `Leaves` y `Sprout` de `src/ui/Leaves.tsx`. Los originales de ImageGen se c
 
 ### Árbol de aportes
 
-`shared/activity/ContributionTree.tsx` muestra el progreso privado en Mi cuenta y una insignia en Mi perfil. Las ocho etapas comienzan con 0, 1, 3, 5, 10, 20, 50 y 100 participaciones completadas y verificadas. La última conserva el total acumulado. La elección es reversible y se guarda en la cuenta. Sin clasificación pública ni pérdida por inactividad.
+`shared/activity/ContributionTree.tsx` muestra el progreso privado en Inicio y una insignia en Mi perfil. Las ocho etapas comienzan con 0, 1, 3, 5, 10, 20, 50 y 100 participaciones completadas y verificadas. La última conserva el total acumulado. La elección es reversible y se guarda en la cuenta. Sin clasificación pública ni pérdida por inactividad.
 
 Los dos guayacanes comparten las primeras cinco imágenes. Desde la floración solo cambia el pigmento de los pétalos. Conservar la misma silueta, maceta y textura de papel. Mostrar ambas copas florecidas en el selector. Los originales viven en `design-system/conceptos/` y las copias web en `public/brand/guayacan/`.
+
+En el perfil voluntario, mostrar los controles de foto y portada solo al editar el perfil. Mantener la vista previa y las opciones de publicación en la vista de lectura.
 
 ### Patrones de pantalla
 

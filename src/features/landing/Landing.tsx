@@ -26,7 +26,7 @@ function Landing() {
         </nav>
 
         <Link className="action header-link" to={user ? '/mi-cuenta' : '/ingresar'}>
-          {user ? 'Ir a mi cuenta' : 'Ingresar'}
+          {user ? 'Ir al inicio' : 'Ingresar'}
         </Link>
       </header>
 
@@ -43,7 +43,7 @@ function Landing() {
             </p>
             <div className="hero-actions">
               <Link className="action primary" to={user ? '/mi-cuenta' : '/registro'}>
-                {user ? 'Ir a mi cuenta' : 'Crear mi cuenta'}
+                {user ? 'Ir al inicio' : 'Crear mi cuenta'}
               </Link>
               {features.opportunities ? <Link className="hero-text-link" to="/explorar">Explorar oportunidades</Link>
                 : <a className="hero-text-link" href="#personas">Quiénes participan</a>}

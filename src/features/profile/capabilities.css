@@ -144,7 +144,7 @@
   .skills-catalog .capacity-category-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
-/* Mi cuenta */
+/* Inicio */
 .account-next { margin-bottom: 36px; }
 .card.start-profile { display: grid; justify-items: start; gap: 8px; }
 .start-profile h3, .start-profile p { margin: 0; }
