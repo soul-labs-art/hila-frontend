@@ -10,6 +10,7 @@ import { ImageEditor, ProfileCard, Publication, VisibilityBadge } from '../../sh
 import { loadVolunteer, profileSteps } from '../../shared/profile/volunteer'
 import { safeReturnTo, useSession } from '../../shared/session-context'
 import { Avatar, Card, DefinitionList, EmptyState, Feedback, Field, Icon, Notice, PageHeading, RetryMessage, SectionNav, Select, Submit, TextArea, type IconName } from '../../ui'
+import { ContributionTree } from '../../shared/activity/ContributionTree'
 import './capabilities.css'
 
 const profileIcons: IconName[] = ['person', 'leaf', 'tag', 'folder', 'calendar', 'pin']
@@ -23,6 +24,7 @@ export function Account({ next }: { next?: ReactNode }) {
     <section className="account-next" aria-labelledby="next-heading"><h2 id="next-heading">Lo que sigue</h2>
       {hasProfile ? next ?? <Notice>Tu perfil está listo. Pronto podrás ver aquí tus actividades.</Notice>
         : <Card className="start-profile"><h3>Crea tu perfil voluntario</h3><p>Cuenta quién eres, lo que sabes hacer y cómo te gustaría participar. Lo necesitas para postularte.</p><Link className="action primary" to="/mi-perfil">Crear mi perfil<Icon name="arrowRight" size={20} /></Link></Card>}</section>
+    <ContributionTree />
     <section aria-labelledby="space-heading"><h2 id="space-heading">Tu espacio</h2><ul className="quick-links">
       {hasProfile && <QuickLink icon="person" to="/mi-perfil" title="Mi perfil">Lo que sabes hacer y cuándo puedes</QuickLink>}
       <QuickLink icon="people" to="/mis-organizaciones" title="Mis organizaciones">Registra o gestiona una organización</QuickLink>
@@ -59,7 +61,7 @@ export function VolunteerPage() {
       <div className="form-columns"><Field label="Profesión u oficio (opcional)" name="profession" defaultValue={profile?.profession ?? ''} maxLength={140} error={error} /><Field label="Nivel educativo (opcional)" name="educationLevel" defaultValue={profile?.educationLevel ?? ''} maxLength={80} hint="No sale en tu perfil público; lo ve la coordinación cuando te postulas." error={error} /></div>
       <Select label="Modalidad preferida" name="preferredModality" defaultValue={profile?.preferredModality ?? ''} error={error}><option value="">Por definir</option><option value="IN_PERSON">Presencial</option><option value="REMOTE">Remoto</option><option value="HYBRID">Híbrido</option></Select>
       <div className="form-actions"><Submit busy={busy}>Guardar perfil</Submit></div>
-    </form></Card> : <div className="profile-layout"><ProfileCard headingLevel={2} name={session.user!.displayName} description={profile.biography || 'Todavía no has escrito tu presentación.'} subtitle="Persona voluntaria" avatar={profile.avatar} cover={profile.cover}><DefinitionList items={[{ icon: 'tag', term: 'Profesión u oficio', children: profile.profession || 'Por completar' }, { icon: 'pin', term: 'Modalidad', children: modalityName(profile.preferredModality) }]} /></ProfileCard><Card as="aside" tone="soft" className="profile-side"><h2>Lo que compartes</h2><p>Tu nombre, presentación, oficio, modalidad e imágenes se verán si publicas el perfil.</p><p>Tu correo es privado. Tu nivel educativo queda fuera del perfil público, aunque la coordinación lo verá mientras revise tu postulación.</p><div><VisibilityBadge visibility={profile.visibility} /></div></Card></div>}
+    </form></Card> : <div className="profile-layout"><ProfileCard headingLevel={2} name={session.user!.displayName} description={profile.biography || 'Todavía no has escrito tu presentación.'} subtitle="Persona voluntaria" avatar={profile.avatar} cover={profile.cover}><DefinitionList items={[{ icon: 'tag', term: 'Profesión u oficio', children: profile.profession || 'Por completar' }, { icon: 'pin', term: 'Modalidad', children: modalityName(profile.preferredModality) }]} /><ContributionTree compact /></ProfileCard><Card as="aside" tone="soft" className="profile-side"><h2>Lo que compartes</h2><p>Tu nombre, presentación, oficio, modalidad e imágenes se verán si publicas el perfil.</p><p>Tu correo es privado. Tu nivel educativo queda fuera del perfil público, aunque la coordinación lo verá mientras revise tu postulación.</p><div><VisibilityBadge visibility={profile.visibility} /></div></Card></div>}
     {profile && !editing && <><ImageEditor base="/me/volunteer-profile" images={profile} onSaved={refresh} /><Publication base="/me/volunteer-profile" visibility={profile.visibility} link={`/voluntarios/${profile.userId}`} onSaved={refresh} /></>}</>}
     {step === 0 && wizard && !editing && <div className="step-footer"><span /><button type="button" className="action" onClick={() => go(1)}>{profileSteps[1]}<Icon name="arrowRight" size={20} /></button></div>}
     </div>

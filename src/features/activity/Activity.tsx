@@ -142,6 +142,7 @@ function ParticipationCard({ item }: { item: Participation }) {
   return <Card as="section" aria-labelledby="part-title"><h2 id="part-title">Mi participación</h2><Hours item={item} />
     <DefinitionList items={[{ icon: 'check', term: 'Asistencia', children: attendanceName[item.attendance] }, ...(item.actualHours !== null ? [{ icon: 'clock' as const, term: 'Horas reportadas', children: hoursLabel(item.actualHours) }] : []), { icon: 'checkCircle', term: 'Verificación', children: item.status === 'VERIFIED' && item.verifiedAt ? `Verificada el ${dayYear(item.verifiedAt)}` : verifyName[item.status] }, { icon: 'calendar', term: 'Registrada', children: dateTime(item.recordedAt) }, ...(item.notes ? [{ icon: 'document' as const, term: 'Notas', children: <span className="preserve-lines">{item.notes}</span> }] : [])]} />
     {item.status === 'DISPUTED' && <Notice tone="warning">La organización dejó este registro en disputa. Mientras no esté verificado, puede corregirlo.</Notice>}
+    {item.status === 'VERIFIED' && item.attendance === 'COMPLETED' && <Notice>Esta participación ya cuenta para <Link to="/mi-cuenta#arbol">tu árbol de aportes</Link>.</Notice>}
     {item.status === 'PENDING' && <Notice>Tus horas cuentan cuando la organización las verifica.</Notice>}
   </Card>
 }

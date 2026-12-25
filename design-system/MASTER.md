@@ -76,6 +76,12 @@ Usar `Leaves` y `Sprout` de `src/ui/Leaves.tsx`. Los originales de ImageGen se c
 - `jardin` ocupa la portada del perfil solo cuando falta una imagen propia. El brote dorado acompaña los estados vacíos.
 - Mantener libres los márgenes generales, campos y acciones. Las imágenes decorativas llevan texto alternativo vacío y no reciben interacción.
 
+### Árbol de aportes
+
+`shared/activity/ContributionTree.tsx` muestra el progreso privado en Mi cuenta y una insignia en Mi perfil. Las ocho etapas comienzan con 0, 1, 3, 5, 10, 20, 50 y 100 participaciones completadas y verificadas. La última conserva el total acumulado. La elección es reversible y se guarda en la cuenta. Sin clasificación pública ni pérdida por inactividad.
+
+Los dos guayacanes comparten las primeras cinco imágenes. Desde la floración solo cambia el pigmento de los pétalos. Conservar la misma silueta, maceta y textura de papel. Mostrar ambas copas florecidas en el selector. Los originales viven en `design-system/conceptos/` y las copias web en `public/brand/guayacan/`.
+
 ### Patrones de pantalla
 
 Estas soluciones son comunes a toda la aplicación. Antes de crear una nueva, usa la que corresponda; si ninguna sirve, resuélvela en el componente compartido y añádela aquí.
