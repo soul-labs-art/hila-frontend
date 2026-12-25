@@ -1,11 +1,7 @@
 /* Cierre de la actividad: pestañas Participación, Resultado y Evidencias. */
-.closure-head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 20px; }
-.closure-head > div { flex: 1 1 320px; min-width: 0; }
-.closure-head .act-thumb { width: 88px; height: 88px; border-radius: 16px; }
-.closure-meta { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 12px; }
-.closure-meta li { display: inline-grid; }
 .part-tab { display: grid; gap: 20px; }
 .part-tab .data-table { min-width: 560px; }
+.part-tab .status-inline { display: none; }
 .person-pick { min-height: 44px; display: inline-flex; align-items: center; gap: 10px; padding: 4px 8px 4px 0; border: 0; border-radius: 10px; background: none; color: var(--ink); font: 600 1rem 'DM Sans', sans-serif; text-align: left; cursor: pointer; }
 .person-pick:hover span { text-decoration: underline; text-underline-offset: 4px; }
 .person-pick[aria-pressed=true] { color: var(--clay-deep); }
@@ -46,6 +42,13 @@
   .strip-stat { padding-left: 0; border-left: 0; }
   .card.person-card { padding: 18px; }
 }
-@media (max-width: 520px) { .person-strip { grid-template-columns: minmax(0, 1fr); } .closure-head .act-thumb { width: 64px; height: 64px; } .outcome-card .form-actions .action { width: 100%; } }
+@media (max-width: 520px) { .person-strip { grid-template-columns: minmax(0, 1fr); } .outcome-card .form-actions .action { width: 100%; } }
 .error-list a { display: inline-flex; align-items: center; min-height: 44px; }
-.person-pick span:not(.avatar) { min-width: 160px; }
+@media (min-width: 641px) { .person-pick span:not(.avatar) { min-width: 160px; } }
+@media (max-width: 640px) {
+  .part-tab .data-table { min-width: 0; table-layout: fixed; }
+  .part-tab :is(th, td):not(:first-child) { display: none; }
+  .part-tab .status-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+  .person-pick { max-width: 100%; overflow-wrap: anywhere; }
+}
+@media (max-width: 959px) { .closure .notice-success .text-button { display: block; padding-inline-start: 0; } }

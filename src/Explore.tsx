@@ -7,6 +7,7 @@ import { Feedback, Field, PageHeading, Select, StatusBadge, Submit, TextArea } f
 import { features } from './features'
 import { modalityName } from './labels'
 import { dayEnd, dayStart, needPhoto, placeLabel, proficiencyName, slotsLabel, territoryGroups, whenLabel, isPast } from './need-format'
+import { PolicyLink } from './PolicyLink'
 import { usePageTitle } from './page-title'
 import { photo, photoSrc } from './photos'
 import { Pagination } from './Profiles'
@@ -15,6 +16,7 @@ import { useSession } from './session-context'
 import { loadVolunteer } from './volunteer'
 import { Breadcrumbs, Card, DefinitionList, EmptyState, Icon, Notice, Toggle, type IconName } from './ui'
 import './explore.css'
+import './activity.css'
 
 type Need = Schemas['PublicNeed']
 const pageSize = 12
@@ -60,7 +62,7 @@ function AlertsBox() {
   if (volunteer.isPending || policies.isPending) return null
   if (volunteer.error || policies.error) return <Feedback error={volunteer.error ?? policies.error} />
   return <div className="alerts-box"><Notice icon="sprout">Puedes preparar tu perfil sin pertenecer a una organización. <Link to="/mi-perfil">Ir a mi perfil</Link></Notice>
-    {volunteer.data ? <><Feedback error={error} success={notice} /><Card tone="flat" className="alerts-card">{policy && <details className="policy"><summary>{policy.title}</summary><div tabIndex={0}>{policy.content}</div></details>}<Toggle icon="mail" label="Recibir avisos por correo" hint="Te escribimos cuando haya oportunidades que encajen con tu perfil." checked={!!volunteer.data.emailOpportunityAlerts} disabled={busy || !policy} onChange={value => void change(value)} onText="Activados" offText="Desactivados" /></Card></>
+    {volunteer.data ? <><Feedback error={error} success={notice} /><Card tone="flat" className="alerts-card"><Toggle icon="mail" label="Recibir avisos por correo" hint="Te escribimos cuando haya oportunidades que encajen con tu perfil." checked={!!volunteer.data.emailOpportunityAlerts} disabled={busy || !policy} onChange={value => void change(value)} onText="Activados" offText="Desactivados" /><p className="act-note"><PolicyLink section="avisos">Cómo usamos tus datos para estos avisos</PolicyLink></p></Card></>
       : <Notice icon="person">Para recibir avisos necesitas tu perfil voluntario. <Link to="/mi-perfil">Crear mi perfil</Link></Notice>}
   </div>
 }

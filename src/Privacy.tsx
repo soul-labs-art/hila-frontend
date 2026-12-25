@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, ApiFailure, clearCsrf, type Schemas } from './api/client'
 import { Feedback, PageHeading, Password, StatusBadge } from './components'
 import { BackLink, Card, Notice, Toggle } from './ui'
+import { PolicyLink } from './PolicyLink'
 import { usePageTitle } from './page-title'
 import { loadVolunteer } from './volunteer'
 
@@ -140,13 +141,13 @@ export function Privacy() {
     <PageHeading title="Privacidad y avisos" lead="Consulta tus autorizaciones, elige qué avisos recibir y gestiona tu cuenta." />
     <div className="settings-stack"><Card as="section" className="settings-section" aria-labelledby="data-title"><h2 id="data-title">Tratamiento de datos</h2>
       {data ? <><div className="setting-state"><StatusBadge tone="ok">Autorización registrada</StatusBadge><span>{dataPolicy?.publishedAt && data.version === dataPolicy.version ? 'Versión ' + data.version + ' · ' : ''}{date(data.acceptedAt)}</span></div></> : <p>No encontramos una aceptación registrada de la política de datos.</p>}
-      {dataPolicy && <details className="policy"><summary>{dataPolicy.title}</summary><div tabIndex={0}>{dataPolicy.content}</div></details>}
+      <PolicyLink>Leer la política de tratamiento de datos</PolicyLink>
     </Card>
     <Card as="section" className="settings-section" aria-labelledby="alerts-title"><h2 id="alerts-title">Avisos de oportunidades por correo</h2>
       <p>Te escribiremos cuando haya oportunidades que encajen con tu perfil. Esto no afecta los correos de tu cuenta, como la verificación o la recuperación de acceso.</p>
       <Feedback error={error} success={notice} />
       {volunteer.data ? <><Toggle icon="mail" label="Recibir avisos por correo" hint="Oportunidades que encajen con tu perfil." checked={enabled} disabled={busy || !alertPolicy} onChange={value => void setAlerts(value)} onText="Avisos activados" offText="Avisos desactivados" />
-        {alertPolicy && <details className="policy"><summary>{alertPolicy.title}</summary><div tabIndex={0}>{alertPolicy.content}</div></details>}
+        <PolicyLink section="avisos">Cómo usamos tus datos para estos avisos</PolicyLink>
         </>
         : <Notice icon="person">Para recibir avisos necesitas tu perfil voluntario, así sabremos qué oportunidades te corresponden. <Link to="/mi-perfil">Crear mi perfil</Link></Notice>}
     </Card>

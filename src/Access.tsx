@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { api, ApiFailure, type Schemas } from './api/client'
 import { Field, Feedback, Password, Submit } from './components'
 import { Leaves } from './Leaves'
+import { PolicyLink } from './PolicyLink'
 import { usePageTitle } from './page-title'
 import { safeReturnTo, useSession } from './session-context'
 
@@ -65,8 +66,7 @@ export function Register() {
       <Password label="Contraseña" name="password" required minLength={12} maxLength={128} autoComplete="new-password" error={form.error} hint="Entre 12 y 128 caracteres. Puedes utilizar una frase larga." />
       <label className="check-field"><input name="adultConfirmed" type="checkbox" required /> Soy mayor de 18 años.</label>
       {policy ? <div key={policy.version} className="consent-fields">
-        <details className="policy"><summary>{policy.title}</summary><div tabIndex={0}>{policy.content}</div></details>
-        <label className="check-field"><input name="consent" type="checkbox" required /> He leído la política y autorizo el tratamiento de mis datos para los fines indicados.</label>
+        <label className="check-field"><input name="consent" type="checkbox" required /> <span>He leído la <PolicyLink>política de tratamiento de datos</PolicyLink> y autorizo el uso de mis datos para los fines indicados.</span></label>
       </div> : <p role="status">{policies.isPending ? 'Cargando la política vigente…' : 'La política no está disponible.'}</p>}
       <Submit busy={form.busy} disabled={!policy} busyLabel="Creando tu cuenta…">Crear mi cuenta</Submit>
       <p className="form-note">Te enviaremos un enlace para verificar tu correo.</p>

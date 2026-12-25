@@ -22,6 +22,7 @@
 .support-filter .form-field { flex: 1 1 220px; }
 .support-filter .action { min-height: 52px; }
 .support-inbox { margin-inline: 0; }
+.support-inbox .text-button { padding-inline-start: 0; }
 @media (min-width: 860px) {
   .support-page { grid-template-columns: 2fr 3fr; }
   .support-intro { padding-top: 36px; }

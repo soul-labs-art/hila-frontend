@@ -1,7 +1,7 @@
 /* Explorar oportunidades y detalle de necesidad. */
 .explore .page-heading { margin-bottom: 22px; }
-.explore-layout { display: grid; gap: 20px; align-items: start; }
-.explore-results { min-width: 0; display: grid; gap: 18px; align-content: start; }
+.explore-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+.explore-results { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: start; }
 .explore-layout.is-bare { max-width: 640px; margin-inline: auto; }
 
 /* Filtros: panel plegable en móvil, barra lateral desde 960 px */
@@ -40,7 +40,7 @@
 .workspace-content .need-body h2 { margin: 0; font-size: 1.4rem; line-height: 1.2; color: var(--clay-deep); overflow-wrap: anywhere; }
 .need-body .action { align-self: end; margin-top: 4px; }
 .need-body { grid-template-rows: auto 1fr auto; }
-.need-meta { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: .95rem; }
+.need-meta { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; gap: 8px; font-size: .95rem; }
 .need-meta li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; line-height: 1.45; }
 .need-meta svg { color: var(--clay); margin-top: 1px; }
 .need-meta span { overflow-wrap: anywhere; }
@@ -111,7 +111,7 @@
   .need-aside { grid-area: aside; position: sticky; top: 16px; align-self: start; }
   .need-main { grid-area: main; }
 }
-@media (max-width: 620px) { .need-body { padding: 16px; } }
+@media (max-width: 620px) { .need-body { padding: 16px; } .workspace-content .need-head h1, .workspace-content .act-head h1 { font-size: 1.75rem; line-height: 1.16; } }
 
 .explore-views {
   display: flex;

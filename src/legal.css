@@ -1,0 +1,11 @@
+.legal-page { display: grid; gap: 20px; width: min(100%, 760px); margin-inline: auto; overflow-wrap: anywhere; }
+.legal-page .page-heading { margin-bottom: 0; }
+.legal-page .notice { margin: 0; }
+.legal-nav { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 0; list-style: none; }
+.legal-nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.legal-section { padding: clamp(20px, 4vw, 36px); scroll-margin-top: 96px; line-height: 1.65; }
+.legal-section h2 { margin: 0 0 4px; }
+.legal-section h3 { margin: 28px 0 8px; font-size: 1.1rem; }
+.legal-section p { max-width: 65ch; margin: 0 0 12px; }
+.legal-section ul { display: grid; gap: 8px; max-width: 65ch; margin: 0 0 12px; padding-left: 20px; }
+.legal-section .legal-meta { color: var(--muted); font-size: .88rem; margin-bottom: 18px; }

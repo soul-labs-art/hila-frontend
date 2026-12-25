@@ -1,4 +1,4 @@
-import { Fragment, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from '../icons'
 
@@ -12,6 +12,8 @@ export type TabItem = { id: string; label: string; panel: ReactNode; badge?: Rea
 /** Pestañas WAI-ARIA: flechas, Inicio y Fin mueven y activan. Soporta uso controlado (value/onChange). */
 export function Tabs({ tabs, label, defaultId, value, onChange }: { tabs: TabItem[]; label: string; defaultId?: string; value?: string; onChange?: (id: string) => void }) {
   const [inner, setInner] = useState(defaultId ?? tabs[0]?.id), active = value ?? inner, refs = useRef<Record<string, HTMLButtonElement | null>>({})
+  // En móvil las pestañas se desplazan de lado: la activa siempre queda a la vista.
+  useEffect(() => { const tab = refs.current[active ?? ''], list = tab?.parentElement; if (tab && list && list.scrollWidth > list.clientWidth) list.scrollLeft = tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2 }, [active])
   const select = (id: string) => { setInner(id); onChange?.(id); refs.current[id]?.focus() }
   function keys(event: KeyboardEvent, index: number) {
     const next = event.key === 'ArrowRight' ? (index + 1) % tabs.length : event.key === 'ArrowLeft' ? (index + tabs.length - 1) % tabs.length : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : -1
@@ -21,8 +23,9 @@ export function Tabs({ tabs, label, defaultId, value, onChange }: { tabs: TabIte
 }
 
 export type Crumb = { label: string; to?: string }
+/** Ruta de la página. En móvil se reduce a una flecha para volver a la sección anterior. */
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
-  return <nav className="breadcrumbs" aria-label="Migas de pan"><ol>{items.map((item, index) => <Fragment key={item.label}><li>{item.to && index < items.length - 1 ? <Link to={item.to}>{item.label}</Link> : <span aria-current={index === items.length - 1 ? 'page' : undefined}>{item.label}</span>}</li>{index < items.length - 1 && <li aria-hidden="true" className="crumb-sep"><Icon name="chevronRight" size={14} /></li>}</Fragment>)}</ol></nav>
+  return <nav className="breadcrumbs" aria-label="Migas de pan"><ol>{items.map((item, index) => <li key={item.label}>{item.to && index < items.length - 1 ? <Link to={item.to} title={item.label}><Icon name="arrowLeft" size={18} /><span className="crumb-text">{item.label}</span></Link> : <span className="crumb-text" title={item.label} aria-current={index === items.length - 1 ? 'page' : undefined}>{item.label}</span>}{index < items.length - 1 && <span aria-hidden="true" className="crumb-sep"><Icon name="chevronRight" size={14} /></span>}</li>)}</ol></nav>
 }
 /** Enlace «← Volver a…». */
 export function BackLink({ to, children }: { to: string; children: ReactNode }) { return <Link className="back-link" to={to}><Icon name="arrowLeft" size={18} />{children}</Link> }

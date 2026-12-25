@@ -6,10 +6,13 @@ import { ago, dateTime } from './activity-format'
 import { api, type Schemas } from './api/client'
 import { Feedback, PageHeading } from './components'
 import { features } from './features'
+import { PolicyLink } from './PolicyLink'
 import { usePageTitle } from './page-title'
 import { Pagination } from './Profiles'
 import { loadVolunteer } from './volunteer'
 import { Card, Chip, ChipGroup, EmptyState, Icon, Notice, Toggle, type IconName } from './ui'
+import './explore.css'
+import './activity.css'
 import './notices.css'
 
 type Notification = Schemas['Notification']
@@ -58,6 +61,7 @@ function Preferences() {
   return <Card as="section" className="notice-prefs" aria-labelledby="prefs-title"><h2 id="prefs-title">Preferencias</h2>
     {volunteer.isPending || policies.isPending ? <p className="loading-state" role="status">Consultando tus preferencias…</p> : volunteer.error || policies.error ? <><Feedback error={volunteer.error ?? policies.error} /><button type="button" className="action" onClick={() => { void volunteer.refetch(); void policies.refetch() }}>Volver a intentar</button></>
       : volunteer.data ? <><Feedback error={error} success={notice} /><Toggle icon="mail" label="Nuevas oportunidades por correo" hint="Recibe avisos sobre nuevas necesidades que te pueden interesar." checked={!!volunteer.data.emailOpportunityAlerts} disabled={busy || !policy} onChange={value => void change(value)} onText="Activados" offText="Desactivados" />
+        <p className="act-note"><PolicyLink section="avisos">Cómo usamos tus datos para estos avisos</PolicyLink></p>
         <p className="act-note">No afecta los correos de tu cuenta, como la verificación o la recuperación de acceso. También puedes cambiarlo en <Link to="/mi-cuenta/privacidad">Privacidad y avisos</Link>.</p></>
         : <Notice icon="person">Los avisos por correo se basan en tu perfil voluntario, así sabemos qué oportunidades te corresponden. <Link to="/mi-perfil">Crear mi perfil</Link></Notice>}
   </Card>

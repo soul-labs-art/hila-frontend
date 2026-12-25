@@ -17,6 +17,7 @@ import { Breadcrumbs, Card, Chip, ChipGroup, EmptyState, Icon, Notice, RadioCard
 import './explore.css'
 import './activity.css'
 import './needs.css'
+import './applications.css'
 
 type Row = { id: string; name: string; required: boolean; extra: string }
 type Draft = { causeId: string; title: string; summary: string; description: string; expectedOutcome: string; date: string; startTime: string; endTime: string; endDate: string; slots: string; modality: Schemas['NeedWrite']['modality']; territoryId: string; place: string; instructions: string; conditions: string; risk: Schemas['NeedWrite']['riskLevel']; skills: Row[]; resources: Row[] }
@@ -93,7 +94,7 @@ function Preview({ d, need, cause, territories }: { d: Draft; need?: Managed; ca
   const skills = [...d.skills].sort((a, b) => Number(b.required) - Number(a.required)), slots = Number(d.slots) >= 1 ? `${d.slots} ${Number(d.slots) === 1 ? 'cupo' : 'cupos'}` : 'Cupos por definir'
   return <section className="need-preview" aria-labelledby="preview-title"><h2 id="preview-title">Así la verá quien quiera sumarse</h2>
     <Card tone="flat" className="preview-card"><div className="preview-photo"><img src={photoSrc(pic, 800)} alt="" style={{ objectPosition: photo(pic).focus }} /></div>
-      <div className="preview-body">{cause && <span className="cause-chip"><Icon name="leaf" size={16} />{cause.title}</span>}
+      <div className="preview-body">{cause && <span className="cause-chip"><Icon name="leaf" size={16} /><span>{cause.title}</span></span>}
         <h3 className={d.title.trim() ? '' : 'is-empty'}>{d.title.trim() || 'Aquí aparecerá el título'}</h3>
         <ul className="need-meta"><li><Icon name="calendar" size={20} /><span>{valid && Date.parse(end) > Date.parse(start) ? `${shortDay(start)} · ${timeRange(start, end)}` : valid ? `${shortDay(start)} · ${clock(start)}` : 'Fecha y horario por definir'}</span></li><li><Icon name="pin" size={20} /><span>{placeLabel({ modality: d.modality, territoryId: d.territoryId || null, publicLocationLabel: d.place.trim() || null }, territories)}</span></li><li><Icon name="people" size={20} /><span>{slots}</span></li></ul>
         <div className="preview-outcome"><Icon name="leaf" size={22} /><div><strong>Resultado esperado</strong><p>{d.expectedOutcome.trim() || 'Aquí aparecerá lo que se espera lograr.'}</p></div></div>

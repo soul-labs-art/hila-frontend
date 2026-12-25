@@ -15,6 +15,7 @@ import './workspace.css'
 import './ui/ui.css'
 
 const Support = lazy(() => import('./Support').then(module => ({ default: module.Support })))
+const Legal = lazy(() => import('./Legal').then(module => ({ default: module.Legal })))
 const Tracking = lazy(() => import('./Support').then(module => ({ default: module.Tracking })))
 const SupportInbox = lazy(() => import('./Support').then(module => ({ default: module.SupportInbox })))
 const Gallery = import.meta.env.DEV ? lazy(() => import('./ui/Gallery')) : null
@@ -42,6 +43,7 @@ function NotFound() {
 }
 export default function App() {
   return <Routes><Route path="/" element={<Landing />} /><Route element={<Shell />}>
+    <Route path="legal" element={<Suspense fallback={null}><Legal /></Suspense>} />
     <Route path="pqr" element={<Suspense fallback={null}><Support /></Suspense>} />
     <Route path="pqr/seguimiento" element={<Suspense fallback={null}><Tracking /></Suspense>} />
     <Route path="ingresar" element={<GuestOnly><Login /></GuestOnly>} /><Route path="registro" element={<GuestOnly><Register /></GuestOnly>} />

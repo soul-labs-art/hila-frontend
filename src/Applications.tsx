@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
+import { ActivityHeader, HeaderMeta } from './ActivityHeader'
 import { dateTime, dayYear } from './activity-format'
 import { api, ApiFailure, type Schemas } from './api/client'
 import { Feedback, StatusBadge, TextArea } from './components'
@@ -138,8 +139,8 @@ function Board({ org, need }: { org: Org; need: Managed }) {
     {list_}</section>
   return <div className="work board-page">
     {wide || !chosen ? <Breadcrumbs items={crumbs} /> : <button type="button" className="back-link" onClick={() => edit(copy => copy.delete('postulacion'))}><Icon name="arrowLeft" size={18} />Volver a las postulaciones</button>}
-    <div className="board-head"><div><h1>Postulaciones</h1><p className="board-need"><Link to={`/organizaciones/${org.id}/necesidades/${need.id}`}>{need.title}</Link></p></div>
-      <Card tone="soft" className="slots-card"><Icon name="people" size={32} /><p><strong>{heldLabel(need)}</strong><span>{plural(need.slotsAvailable, 'cupo disponible', 'cupos disponibles')}</span></p></Card></div>
+    <ActivityHeader title="Postulaciones" need={need} to={`/organizaciones/${org.id}/necesidades/${need.id}`} territories={territories.data?.items ?? []} compact={!wide && !!chosen}>
+      <HeaderMeta icon="people"><strong>{heldLabel(need)}</strong> · {plural(need.slotsAvailable, 'disponible', 'disponibles')}</HeaderMeta></ActivityHeader>
     {need.status === 'CLOSED' && <Notice icon="info">Esta necesidad está cerrada: las postulaciones quedan como registro.</Notice>}
     {need.status === 'CANCELLED' && <Notice icon="info">Esta necesidad fue cancelada: las postulaciones quedan como registro.</Notice>}
     {wide ? <div className="board">{listing}{detail ?? <div />}</div> : chosen && detail ? detail : listing}

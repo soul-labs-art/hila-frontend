@@ -2,12 +2,12 @@
 import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
+import { ActivityHeader } from './ActivityHeader'
 import { dayYear, hoursLabel, sizeLabel } from './activity-format'
 import { api, ApiFailure, type Schemas } from './api/client'
 import { FilePicker, Feedback, Field, StatusBadge, TextArea } from './components'
 import { features } from './features'
 import { formValue, nullableValue } from './form-values'
-import { modalityName } from './labels'
 import { clock, isPast, longDay, needPhoto, placeLabel, whenLabel } from './need-format'
 import { clientFailure, isMember404, needLook, territoriesQuery, useOrgWork, type Managed, type Org } from './needs-data'
 import { Dialog, ErrorSummary, OrgGate, OutcomeCard, OutcomeResult, Unavailable } from './needs-shared'
@@ -20,6 +20,7 @@ import { Avatar, Breadcrumbs, Card, DataTable, EmptyState, Icon, Notice, RadioCa
 import './explore.css'
 import './activity.css'
 import './needs.css'
+import './applications.css'
 import './closure.css'
 
 const pageSize = 8, maxBytes = 20 * 1024 * 1024, kinds = ['image/png', 'image/jpeg', 'application/pdf']
@@ -107,11 +108,14 @@ function ParticipationTab({ need, committed, parts, loading, error, onRetry, end
   if (loading) return <p className="loading-state" role="status">Cargando los compromisos…</p>
   if (!committed.length) return <EmptyState title="No hay compromisos confirmados" action={features.applications ? <Link className="action" to={`/organizaciones/${need.organization.id}/necesidades/${need.id}/postulaciones`}>Ver postulaciones</Link> : undefined}>Nadie confirmó su participación en esta actividad, así que no hay horas por registrar.</EmptyState>
   const choose = (id: string) => { const copy = new URLSearchParams(params); copy.set('persona', id); setParams(copy, { replace: true }) }
+  const attendanceBadge = (app: OrgApplication) => { const look = attendanceOf(app, parts.get(app.id)); return <StatusBadge tone={look.tone}>{look.label}</StatusBadge> }
+  const reportedHours = (app: OrgApplication) => { const part = parts.get(app.id); return part ? (part.actualHours === null ? <span className="muted">Sin horas</span> : hoursLabel(part.actualHours)) : <span className="muted" aria-label="Sin registrar">—</span> }
+  const verificationBadge = (app: OrgApplication) => { const state = verification(parts.get(app.id)); return <StatusBadge tone={state.tone}>{state.label}</StatusBadge> }
   return <div className="part-tab"><DataTable caption="Compromisos confirmados de la actividad" rows={committed} rowKey={app => app.id} highlight={app => app.id === selected?.id} columns={[
-    { key: 'person', header: 'Persona', render: app => <button type="button" className="person-pick" aria-pressed={app.id === selected?.id} aria-controls="person-detail" onClick={() => choose(app.id)}><Avatar name={app.applicant.displayName} size="sm" /><span>{app.applicant.displayName}</span></button> },
-    { key: 'att', header: 'Participación', render: app => { const look = attendanceOf(app, parts.get(app.id)); return <StatusBadge tone={look.tone}>{look.label}</StatusBadge> } },
-    { key: 'hours', header: 'Horas', render: app => { const part = parts.get(app.id); return part ? (part.actualHours === null ? <span className="muted">Sin horas</span> : hoursLabel(part.actualHours)) : <span className="muted" aria-label="Sin registrar">—</span> } },
-    { key: 'ver', header: 'Verificación', render: app => { const state = verification(parts.get(app.id)); return <StatusBadge tone={state.tone}>{state.label}</StatusBadge> } }]} />
+    { key: 'person', header: 'Persona', render: app => <><button type="button" className="person-pick" aria-pressed={app.id === selected?.id} aria-controls="person-detail" onClick={() => choose(app.id)}><Avatar name={app.applicant.displayName} size="sm" /><span>{app.applicant.displayName}</span></button><span className="status-inline">{attendanceBadge(app)}{reportedHours(app)}{verificationBadge(app)}</span></> },
+    { key: 'att', header: 'Participación', render: attendanceBadge },
+    { key: 'hours', header: 'Horas', render: reportedHours },
+    { key: 'ver', header: 'Verificación', render: verificationBadge }]} />
     {selected && <PersonCard key={selected.id} app={selected} part={parts.get(selected.id)} ended={ended} />}</div>
 }
 
@@ -154,7 +158,7 @@ function ClosureView({ org, need }: { org: Org; need: Managed }) {
   const tab = tabIds.find(id => id === params.get('pestana')) ?? 'participacion', committed = (apps.data ?? []).filter(isCommitted).sort((a, b) => a.applicant.displayName.localeCompare(b.applicant.displayName, 'es'))
   const results = useQueries({ queries: committed.map(app => participationOf(app.id, app.commitmentStatus === 'COMPLETED' || app.commitmentStatus === 'NO_SHOW')) }), parts = new Map(committed.map((app, index) => [app.id, results[index]?.data ?? null]))
   const ended = isPast(need.endsAt), missing = counts(apps.data ?? []).missing, loading = apps.isPending || results.some(item => item.isPending && item.fetchStatus !== 'idle'), error = apps.error ?? results.find(item => item.error)?.error
-  const base = `/organizaciones/${org.id}`, pic = needPhoto(need)
+  const base = `/organizaciones/${org.id}`
   const go = (id: string) => { const copy = new URLSearchParams(params); copy.set('pestana', id); setParams(copy, { replace: true }) }
   const crumbs = [{ label: 'Mis organizaciones', to: '/mis-organizaciones' }, { label: org.name, to: `${base}/editar` }, { label: 'Participación', to: `${base}/participacion` }, { label: need.title }]
   if (need.status === 'DRAFT' || need.status === 'CANCELLED') return <div className="work"><Breadcrumbs items={crumbs} /><EmptyState headingLevel={1} title="Esta actividad no tiene cierre" action={<Link className="action primary" to={`${base}/necesidades/${need.id}`}>Ver la necesidad</Link>}>{need.status === 'DRAFT' ? 'Es un borrador: el cierre existe cuando se publica y la actividad termina.' : 'Se canceló, así que no hay participación ni resultado por registrar.'}</EmptyState></div>
@@ -164,11 +168,9 @@ function ClosureView({ org, need }: { org: Org; need: Managed }) {
       : committed.length ? <Notice tone="success">Todos los compromisos tienen la participación registrada. Ya puedes registrar el resultado.{tab !== 'resultado' && <> <button type="button" className="text-button" onClick={() => go('resultado')}>Ir al resultado</button></>}</Notice> : <Notice icon="info">Nadie confirmó su participación, así que puedes registrar el resultado directamente.</Notice>)
   const result = need.status === 'CLOSED' ? <OutcomeResult need={need} /> : !ended ? <Notice icon="clock">Podrás registrar el resultado cuando la actividad termine.</Notice>
     : <OutcomeCard need={need} blocked={missing > 0 ? <Notice tone="warning" icon="alert">{missing === 1 ? 'Falta registrar la participación de una persona.' : `Faltan ${missing} personas por registrar.`} Hazlo en la pestaña Participación antes de guardar el cierre.</Notice> : undefined} onDone={saved => { client.setQueryData(['need-management', saved.id], saved); announce('Registramos el resultado y cerramos la actividad.') }} />
-  const place = placeLabel(need, territories.data?.items ?? [])
   return <div className="work closure">
     <Breadcrumbs items={crumbs} />
-    <div className="closure-head"><span className="act-thumb"><img src={photoSrc(pic, 800)} alt="" style={{ objectPosition: photo(pic).focus }} /></span><div><h1>Cierre de la actividad</h1><p className="board-need"><Link to={`${base}/necesidades/${need.id}`}>{need.title}</Link></p>
-      <ul className="need-meta closure-meta"><Meta icon="calendar">{whenLabel(need)}</Meta><Meta icon="pin">{place}</Meta><Meta icon="people">Actividad {modalityName(need.modality).toLowerCase()}</Meta></ul></div><StatusBadge tone={needLook(need).tone}>{needLook(need).label}</StatusBadge></div>
+    <ActivityHeader title="Cierre de la actividad" need={need} to={`${base}/necesidades/${need.id}`} territories={territories.data?.items ?? []} />
     <div ref={noticeRef} tabIndex={-1} className="act-result"><Feedback success={notice} /></div>
     {status}
     <Tabs label="Secciones del cierre" value={tab} onChange={go} tabs={[

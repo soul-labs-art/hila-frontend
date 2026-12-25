@@ -13,7 +13,7 @@
 .act-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 18px; }
 .act-grid > li { display: flex; min-width: 0; }
 .card.act-card { width: 100%; display: grid; align-content: start; gap: 14px; padding: 18px; }
-.act-top { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.act-top { display: flex; align-items: flex-start; gap: 14px; min-width: 0; }
 .act-thumb { flex: none; width: 76px; height: 76px; overflow: hidden; border-radius: 12px; background: linear-gradient(135deg, #f0c987 0%, #d98d6d 52%, #a85a49 100%); }
 .act-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .act-titles { min-width: 0; display: grid; gap: 3px; flex: 1; }

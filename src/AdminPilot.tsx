@@ -7,6 +7,7 @@ import { dateTime } from './activity-format'
 import { usePageTitle } from './page-title'
 import { Pagination } from './Profiles'
 import { Breadcrumbs, Card, EmptyState } from './ui'
+import './needs.css'
 import './admin.css'
 
 type Report = Schemas['OpportunityReport']

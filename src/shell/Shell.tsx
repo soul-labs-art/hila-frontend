@@ -86,7 +86,10 @@ export default function Shell() {
           <li><button type="button" className="drawer-link" disabled={busy} onClick={() => void logout()}><Icon name="logout" size={22} /><span>{busy ? 'Cerrando…' : 'Salir'}</span></button></li></ul></nav></div>}
       </header>
       <main id="workspace-content" className="workspace-content" tabIndex={-1}><Feedback error={error} /><Outlet /></main>
-      {pathname !== '/ingresar' && <footer className="workspace-footer"><Link to="/">Hila</Link><p>Capacidades que se encuentran con causas de tu territorio.</p>{pathname !== '/pqr' && <Link to="/pqr">Ayuda y PQR</Link>}</footer>}
+      {pathname !== '/ingresar' && <footer className={tabs.length > 0 ? 'workspace-footer has-tabs' : 'workspace-footer'}>
+        <div className="footer-about"><Link to="/" aria-label="Hila, inicio"><img src="/brand/hila-emblema-160.webp" alt="" width="48" height="48" /></Link><p>Capacidades que se encuentran con causas de tu territorio.</p></div>
+        <nav aria-label="Ayuda e información"><Link to="/pqr" aria-current={pathname === '/pqr' ? 'page' : undefined}>Ayuda y PQR</Link><Link to="/legal" aria-current={pathname === '/legal' ? 'page' : undefined}>Legal</Link></nav>
+      </footer>}
     </div>
     {tabs.length > 0 && <nav className="tabbar" aria-label="Pestañas de la aplicación"><ul>{tabs.map(item => <li key={item.to}><Item item={item} pathname={pathname} className="tab" /></li>)}</ul></nav>}
   </div>

@@ -403,30 +403,56 @@
 }
 
 .site-footer {
-  min-height: 100px;
+  padding-block: 32px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 20px 48px;
+}
+
+.site-footer .footer-about {
+  display: flex;
+  align-items: center;
   gap: 24px;
+  min-width: 0;
+}
+
+/* El PNG trae margen transparente: se recorta para alinear las letras con el texto. */
+.site-footer .footer-brand {
+  flex: none;
+  width: 56px;
+  min-height: 44px;
+  overflow: hidden;
 }
 
 .footer-brand img {
   display: block;
-  width: 74px;
+  flex: none;
+  width: 88px;
   height: auto;
+  margin-left: -16px;
 }
 
 .site-footer p {
+  max-width: 34ch;
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
 }
 
 .site-footer a {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
-  text-decoration: underline;
 }
 
 @media (max-width: 1000px) {
@@ -483,7 +509,7 @@
   }
 
   .hero {
-    width: min(100% - 32px, 620px);
+    width: min(100% - 40px, 620px);
     min-height: 0;
     margin-top: 16px;
     padding: 38px 0 56px;
@@ -577,29 +603,27 @@
   }
 
   .site-footer {
-    min-height: 0;
-    padding-block: 23px;
-    flex-wrap: wrap;
-    gap: 12px 18px;
+    padding-block: 28px;
   }
 
-  .site-footer p {
-    order: 3;
-    flex-basis: 100%;
+  .site-footer .footer-about {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .site-footer nav {
+    gap: 0 24px;
   }
 }
 
 @media (max-width: 380px) {
-  .site-header {
+  .site-header, .hero, .content-width {
     width: calc(100% - 32px);
   }
 
   .main-nav a {
     font-size: 12px;
-  }
-
-  .hero {
-    width: min(100% - 32px, 620px);
   }
 
   .hero-actions {

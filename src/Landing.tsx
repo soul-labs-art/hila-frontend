@@ -135,12 +135,17 @@ function Landing() {
       </main>
 
       <footer className="site-footer content-width">
-        <a className="footer-brand" href="#inicio" aria-label="Hila, volver al inicio">
-          <img src="/brand/hila-wordmark-delgado.png" alt="" />
-        </a>
-        <p>Una red para que el apoyo llegue con claridad y cuidado.</p>
-        <Link to="/pqr">Ayuda y PQR</Link>
-        <a href="#inicio">Volver al inicio</a>
+        <div className="footer-about">
+          <a className="footer-brand" href="#inicio" aria-label="Hila, volver al inicio">
+            <img src="/brand/hila-wordmark-delgado.png" alt="" />
+          </a>
+          <p>Una red para que el apoyo llegue con claridad y cuidado.</p>
+        </div>
+        <nav aria-label="Ayuda e información">
+          <Link to="/pqr">Ayuda y PQR</Link>
+          <Link to="/legal">Legal</Link>
+          <a href="#inicio">Volver al inicio</a>
+        </nav>
       </footer>
     </div>
   )

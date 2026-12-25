@@ -24,8 +24,9 @@
 .roles-card dd { margin: 0; color: var(--muted); line-height: 1.55; }
 .team .notice { margin: 0; }
 @media (max-width: 640px) {
-  .team-table .col-status { display: none; }
-  .status-inline { display: block; }
+  .team-table .col-status, .team-table .col-role { display: none; }
+  .status-inline { display: flex; flex-wrap: wrap; gap: 8px; }
+  .team-table .person { align-items: flex-start; }
   .team-table td { padding: 14px 12px; }
   .team-table th { padding: 12px; }
   .person { gap: 10px; }

@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { api, ApiFailure, type Schemas } from './api/client'
 import { Feedback, Field, PageHeading, Select, StatusBadge, Submit, TextArea } from './components'
 import { formValue, nullableValue } from './form-values'
+import { PolicyLink } from './PolicyLink'
 import { usePageTitle } from './page-title'
 import { useSession } from './session-context'
 import { Card } from './ui'
@@ -76,8 +77,7 @@ export function Support() {
         <TextArea name="description" label="¿Qué necesitas?" error={error} required maxLength={4000} rows={5}
           hint="Evita incluir contraseñas, documentos de identidad o datos de otras personas." />
         {policy ? <div className="consent-fields" key={policy.version}>
-          <details className="policy"><summary>{policy.title}</summary><div tabIndex={0}>{policy.content}</div></details>
-          <label className="check-field"><input type="checkbox" name="consent" required /> Autorizo el uso de mi correo y mi mensaje para atender esta solicitud.</label>
+          <label className="check-field"><input type="checkbox" name="consent" required /> <span>Autorizo el uso de mi correo y mi mensaje para atender esta solicitud, según la <PolicyLink>política de tratamiento de datos</PolicyLink>.</span></label>
         </div> : policies.isPending ? <p role="status">Cargando la política…</p> :
           <button className="action" type="button" onClick={() => void policies.refetch()}>Volver a cargar la política</button>}
         <Submit busy={busy} disabled={!policy} busyLabel="Enviando…">Enviar solicitud</Submit>
