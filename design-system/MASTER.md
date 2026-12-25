@@ -102,6 +102,7 @@ Estas soluciones son comunes a toda la aplicación. Antes de crear una nueva, us
 | Fecha, lugar o cupos con icono | Lista de datos cortos con icono a la izquierda. | `MetaList`, `Meta` |
 | Confirmar una acción o llenar un formulario corto | Ventana nativa con «Mejor no» y la acción principal. | `Dialog` |
 | Falló la carga de datos | Mensaje de error y botón «Volver a intentar». | `RetryMessage` |
+| Tarjetas en filas con acciones | Las acciones quedan siempre abajo, a la misma altura en toda la fila, aunque el texto de cada tarjeta mida distinto. | `.act-card`, `.need-card` |
 | Lista mientras carga | Siluetas con la forma de la tarjeta real. | `SkeletonList`, `SkeletonLine` |
 | Pestañas en móvil | Una sola fila que se desliza de lado; la activa siempre queda visible. | `Tabs` |
 | Secciones de una misma pantalla con dirección propia (Mi perfil) | Fila de enlaces con icono y línea arcilla bajo la sección activa. En móvil se desliza de lado y la activa siempre queda visible. | `SectionNav` |
