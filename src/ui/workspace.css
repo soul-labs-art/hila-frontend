@@ -128,8 +128,8 @@ form { display: grid; gap: 20px; }
 
 /* Perfiles */
 .edit-panel { max-width: 760px; }
+.edit-panel .selection-heading .action { flex: none; white-space: nowrap; }
 .edit-panel > h2 { margin-bottom: 6px; }
-.edit-panel > h2:has(+ form) { margin-bottom: 18px; }
 .edit-panel > p, .card > p.panel-lead { color: var(--muted); margin: 0 0 22px; }
 .profile-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; }
 .card.profile-card { padding: 0; overflow: hidden; }
@@ -149,6 +149,16 @@ form { display: grid; gap: 20px; }
 .profile-body .def-list { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--hairline); }
 .profile-body .def-list > div:first-child { border-top: 0; }
 .profile-aside { display: grid; gap: 20px; min-width: 0; }
+.profile-main { min-width: 0; }
+.profile-main > .form-feedback { max-width: none; }
+/* «Editar perfil» encabeza la segunda columna; en móvil queda antes de la portada. */
+.profile-edit { width: 100%; justify-content: center; }
+@media (min-width: 961px) {
+  .profile-layout.has-edit { grid-template-rows: auto 1fr; row-gap: 20px; }
+  .has-edit > .profile-edit { grid-area: 1 / 2; }
+  .has-edit > .profile-main { grid-area: 1 / 1 / span 2; }
+  .has-edit > .profile-aside { grid-area: 2 / 2; }
+}
 .profile-facts .def-list { margin: 0; }
 .profile-facts .def-list > div { grid-template-columns: 26px minmax(0, 1fr); }
 .profile-facts .def-list dd { grid-column: 2; }
