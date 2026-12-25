@@ -24,6 +24,7 @@ Hila conecta capacidades ciudadanas con necesidades de organizaciones y colectiv
 
 ## Flujo de trabajo
 
-- Crear ramas breves `feat/...`, `fix/...` o `docs/...`; integrar por pull request a `main`.
+- Crear ramas breves `feat/...`, `fix/...` o `docs/...`; integrar por pull request a `dev`.
+- Publicar con un pull request de `dev` a `main`; con las verificaciones en verde, adelantar `main` con `git push origin origin/dev:main`, sin squash ni rebase. Cada push a `main` despliega en producción: consulta [la guía de despliegue](https://github.com/soul-labs-art/hila-backend/blob/main/deploy/README.md).
 - Ejecutar `npm run lint`, `npm run api:check` y `npm run build` (lo que ejecuta CI); explicar el alcance y las verificaciones en cada pull request. Las pruebas E2E (`npm run test:e2e`) necesitan el backend y no corren en CI.
 - Actualizar el README, `docs/IDENTIDAD_VISUAL.md` o `design-system/MASTER.md` cuando cambie una decisión estable.
