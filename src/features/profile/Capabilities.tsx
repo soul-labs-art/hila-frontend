@@ -32,7 +32,7 @@ function Gate({ queries, label, children }: { queries: UseQueryResult<unknown>[]
 }
 function Section({ id, title, lead, save, onSubmit, label, children, help }: { id: string; title: string; lead: string; save: Save; onSubmit: () => void; label: string; children: ReactNode; help?: ReactNode }) {
   return <Card as="section" className="capacity-card" aria-labelledby={id}>{help}<h2 id={id}>{title}</h2><p className="panel-lead">{lead}</p>
-    <form onSubmit={(event: FormEvent) => { event.preventDefault(); onSubmit() }} noValidate><div className="capacity-body">{children}</div><Feedback error={save.error} success={save.notice} /><div className="form-actions"><Submit busy={save.busy}>{label}</Submit></div></form></Card>
+    <form onSubmit={(event: FormEvent) => { event.preventDefault(); onSubmit() }} noValidate><div className="capacity-body">{children}</div><Feedback error={save.error} success={save.notice} /><div className="form-actions"><Submit busy={save.busy} arrow={false} secondary={id === 'areas-title' || id === 'modality-title'}>{label}</Submit></div></form></Card>
 }
 const skillLevels = [
   {value:'BASIC',label:'Básico',hint:'Puedo ayudar con acompañamiento.'},
@@ -258,7 +258,7 @@ export function ModalitySection({ profile, onSaved }: { profile: Volunteer; onSa
 
 /** Botones para avanzar y volver entre pasos. */
 export function StepFooter({ step, onStep }: { step: number; onStep: (step: number) => void }) {
-  return <div className="step-footer">{step > 0 ? <button type="button" className="action" onClick={() => onStep(step - 1)}><Icon name="arrowLeft" size={20} />{profileSteps[step - 1]}</button> : <span />}{step < profileSteps.length - 1 && <button type="button" className="action" onClick={() => onStep(step + 1)}>{profileSteps[step + 1]}<Icon name="arrowRight" size={20} /></button>}</div>
+  return <div className="step-footer">{step > 0 ? <button type="button" className="action" onClick={() => onStep(step - 1)}><Icon name="arrowLeft" size={20} />{profileSteps[step - 1]}</button> : <span />}{step < profileSteps.length - 1 && <button type="button" className="action" onClick={() => onStep(step + 1)}>{profileSteps[step + 1]}<Icon name="arrowRight" size={20} /></button>}{step === 5 && <a className="action primary" href="/explorar?vista=para-ti">Descubre tus oportunidades<Icon name="arrowRight" size={20} /></a>}</div>
 }
 
 /** Secciones independientes y navegación opcional entre ellas. */
@@ -268,8 +268,7 @@ export function CapabilityStep({ step, profile, onStep, onSaved }: { step: numbe
     {step === 2 && <SkillsSection />}
     {step === 3 && <ResourcesSection />}
     {step === 4 && <><AvailabilitySection /><ProfileExtras section="commitment" /></>}
-    {step === 5 && <><AreasSection /><ModalitySection profile={profile} onSaved={onSaved} /><ProfileExtras section="preferences" /></>}
+    {step === 5 && <div className="preference-sections"><AreasSection /><ModalitySection profile={profile} onSaved={onSaved} /><ProfileExtras section="preferences" /></div>}
     <StepFooter step={step} onStep={onStep} />
-    {step === 5 && <a className="action primary" href="/explorar?vista=para-ti">Descubre tus oportunidades</a>}
   </div>
 }

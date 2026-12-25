@@ -84,6 +84,10 @@ Los dos guayacanes comparten las primeras cinco imágenes. Desde la floración s
 
 En el perfil voluntario, mostrar los controles de foto y portada solo al editar el perfil. Mantener la vista previa y las opciones de publicación en la vista de lectura.
 
+### Formularios y selección
+
+Las opciones seleccionadas usan un fondo salvia claro, tinta oscura y una marca de selección o un indicador circular. Reservar la arcilla sólida para la acción principal. Usar peso medio en etiquetas y opciones. En Preferencias, agrupar los formularios en una sola superficie con separadores finos, mantener un botón secundario de guardado por bloque y distinguir la navegación con flechas.
+
 ### Patrones de pantalla
 
 Estas soluciones son comunes a toda la aplicación. Antes de crear una nueva, usa la que corresponda; si ninguna sirve, resuélvela en el componente compartido y añádela aquí.

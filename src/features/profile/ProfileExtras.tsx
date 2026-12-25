@@ -52,6 +52,6 @@ function ExtrasForm({section,initial}:{section:'causes'|'commitment'|'preference
         <button type="button" className="action" onClick={()=>change({unavailableFrom:null,unavailableUntil:null})}>Quitar pausa</button>
       </details>
     </>}
-    <Feedback error={error} success={notice}/><div className="form-actions"><Submit busy={busy}>Guardar preferencias</Submit></div>
+    <Feedback error={error} success={notice}/><div className="form-actions"><Submit busy={busy} arrow={false} secondary={section === 'preferences'}>Guardar preferencias</Submit></div>
   </form></Card>
 }
