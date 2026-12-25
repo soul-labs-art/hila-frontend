@@ -3,14 +3,13 @@ import { Link } from 'react-router-dom'
 import { api, type Schemas } from './api/client'
 import { Feedback, FilePicker, StatusBadge } from './components'
 import { Leaves } from './Leaves'
-import { photo, photoSrc, type PhotoId } from './photos'
 import { Avatar, Card, Notice } from './ui'
 
 export type ImageRef = { id: string; url: string; width: number; height: number; contentType: string }
 export type ProfileImages = { avatar: ImageRef | null; cover: ImageRef | null }
-export function ProfileCard({ name, description, subtitle, avatar, cover, fallbackPhoto, headingLevel = 1, children }: ProfileImages & { name: string; description?: string | null; subtitle?: string; fallbackPhoto?: PhotoId; headingLevel?: 1 | 2; children?: React.ReactNode }) {
+export function ProfileCard({ name, description, subtitle, avatar, cover, headingLevel = 1, children }: ProfileImages & { name: string; description?: string | null; subtitle?: string; headingLevel?: 1 | 2; children?: React.ReactNode }) {
   const Heading = headingLevel === 1 ? 'h1' : 'h2'
-  return <Card as="article" className="profile-card"><div className="profile-cover">{cover ? <img src={cover.url} alt="Portada del perfil" /> : fallbackPhoto ? <img src={photoSrc(fallbackPhoto, 1600)} alt="" style={{ objectPosition: photo(fallbackPhoto).focus }} /> : <Leaves variant="corner" />}</div><div className="profile-body"><div className="profile-avatar">{avatar ? <img src={avatar.url} alt={`Imagen de ${name}`} /> : <Avatar name={name} size="xl" />}</div><div className="profile-identity"><Heading>{name}</Heading>{subtitle && <p className="profile-subtitle">{subtitle}</p>}</div>{description && <p className="profile-description">{description}</p>}{children}</div></Card>
+  return <Card as="article" className="profile-card"><div className="profile-cover">{cover ? <img src={cover.url} alt="Portada del perfil" /> : <Leaves variant="corner" />}</div><div className="profile-body"><div className="profile-avatar">{avatar ? <img src={avatar.url} alt={`Imagen de ${name}`} /> : <Avatar name={name} size="xl" />}</div><div className="profile-identity"><Heading>{name}</Heading>{subtitle && <p className="profile-subtitle">{subtitle}</p>}</div>{description && <p className="profile-description">{description}</p>}{children}</div></Card>
 }
 
 export function ImageEditor({ base, images, onSaved }: { base: string; images: ProfileImages; onSaved: () => void }) {

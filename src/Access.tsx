@@ -31,16 +31,20 @@ function AccessLayout({ title, tab, intro, children }: { title: string; tab: str
 
 export function Login() {
   const form = useSubmit(), [email, setEmail] = useState(''), navigate = useNavigate(), [search] = useSearchParams(), session = useSession()
+  const [deleted] = useState(() => {
+    try { return sessionStorage.getItem('hila:account-deleted') === '1' } catch { return false }
+  })
+  useEffect(() => { if (deleted) sessionStorage.removeItem('hila:account-deleted') }, [deleted])
   const unverified = form.error instanceof ApiFailure && form.error.detail.code === 'EMAIL_NOT_VERIFIED'
   return <AccessLayout tab="Ingresar" title="Vuelve a tu espacio en Hila." intro="Ingresa para cuidar tu perfil y acompañar tus organizaciones.">
-    <Feedback error={form.error} />
+    <Feedback error={form.error} success={deleted && !form.error ? "Eliminamos tu cuenta y cerramos todas tus sesiones." : undefined} />
     {unverified && <p>Aún no verificaste tu correo. <Link to="/registro/enviado" state={{ email }}>Enviar otro enlace de verificación</Link></p>}
     <form onSubmit={event => void form.run(event, async data => { await session.login(formValue(data, 'email'), String(data.get('password'))); navigate(safeReturnTo(search.get('returnTo')), { replace: true }) })}>
       <Field label="Correo electrónico" name="email" type="email" required autoComplete="email" maxLength={320} error={form.error} value={email} onChange={event => setEmail(event.target.value)} />
-      <Password label="Contraseña" name="password" required minLength={1} maxLength={128} autoComplete="current-password" error={form.error} footer={<Link to="/recuperar-acceso">Olvidé mi contraseña</Link>} />
+      <Password label="Contraseña" name="password" required minLength={1} maxLength={128} autoComplete="current-password" error={form.error} footer={<Link to="/recuperar-acceso" state={{ email }}>Olvidé mi contraseña</Link>} />
       <Submit busy={form.busy} busyLabel="Ingresando…">Ingresar</Submit>
     </form>
-    <div className="access-links"><p>¿Primera vez en Hila? <Link to="/registro">Crear una cuenta</Link></p><p>¿No llegó el correo de verificación? <Link to="/registro/enviado" state={{ email }}>Pedir otro enlace</Link></p></div>
+    <div className="access-links"><p>¿Primera vez en Hila? <Link to="/registro">Crear una cuenta</Link></p></div>
   </AccessLayout>
 }
 
@@ -52,7 +56,7 @@ export function Register() {
     <Feedback error={form.error || policies.error} />
     <form onSubmit={event => void form.run(event, async data => {
       if (!policy) throw new Error('No pudimos cargar la política vigente. Vuelve a intentarlo.')
-      try { await api('/auth/registrations', { method: 'POST', body: { displayName: formValue(data, 'displayName'), email: formValue(data, 'email'), password: String(data.get('password')), adultConfirmed: data.get('adultConfirmed') === 'on', dataProcessingPolicyVersion: policy.version } }) }
+      try { await api('/auth/registrations', { method: 'POST', body: { displayName: formValue(data, 'displayName'), email: formValue(data, 'email'), password: String(data.get('password')), adultConfirmed: data.get('adultConfirmed') === 'on', dataProcessingAccepted: data.get('consent') === 'on', dataProcessingPolicyVersion: policy.version } }) }
       catch (value) { if (value instanceof ApiFailure && value.detail.code === 'POLICY_VERSION_OUTDATED') void policies.refetch(); throw value }
       navigate('/registro/enviado', { state: { email: formValue(data, 'email') } })
     })}>
@@ -60,7 +64,10 @@ export function Register() {
       <Field label="Correo electrónico" name="email" type="email" required autoComplete="email" maxLength={320} error={form.error} />
       <Password label="Contraseña" name="password" required minLength={12} maxLength={128} autoComplete="new-password" error={form.error} hint="Entre 12 y 128 caracteres. Puedes utilizar una frase larga." />
       <label className="check-field"><input name="adultConfirmed" type="checkbox" required /> Soy mayor de 18 años.</label>
-      {policy ? <><details className="policy"><summary>{policy.title} · versión {policy.version}</summary><div>{policy.content}</div></details><label className="check-field"><input name="consent" type="checkbox" required /> He leído y acepto esta política de tratamiento de datos.</label></> : <p role="status">{policies.isPending ? 'Cargando la política vigente…' : 'La política no está disponible.'}</p>}
+      {policy ? <div key={policy.version} className="consent-fields">
+        <details className="policy"><summary>{policy.title}</summary><div tabIndex={0}>{policy.content}</div></details>
+        <label className="check-field"><input name="consent" type="checkbox" required /> He leído la política y autorizo el tratamiento de mis datos para los fines indicados.</label>
+      </div> : <p role="status">{policies.isPending ? 'Cargando la política vigente…' : 'La política no está disponible.'}</p>}
       <Submit busy={form.busy} disabled={!policy} busyLabel="Creando tu cuenta…">Crear mi cuenta</Submit>
       <p className="form-note">Te enviaremos un enlace para verificar tu correo.</p>
     </form>

@@ -21,7 +21,7 @@ export async function register(page: Page, email: string, name: string) {
   await page.getByLabel('Correo electrónico', { exact: true }).fill(email)
   await page.getByLabel('Contraseña', { exact: true }).fill(password)
   await page.getByRole('checkbox', { name: 'Soy mayor de 18 años.' }).check()
-  await page.getByRole('checkbox', { name: /He leído y acepto/ }).check()
+  await page.getByRole('checkbox', { name: /He leído la política/ }).check()
   await page.getByRole('button', { name: 'Crear mi cuenta', exact: true }).click()
   await expect(page).toHaveURL(/registro\/enviado$/)
   const url = await mailLink(page.request, email)

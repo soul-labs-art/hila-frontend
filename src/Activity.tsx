@@ -1,10 +1,11 @@
 // Mi actividad: postulaciones y compromisos de la persona voluntaria.
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom'
-import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useQueries, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { dateTime, dayYear, hoursLabel, sizeLabel } from './activity-format'
 import { api, ApiFailure, type Schemas } from './api/client'
 import { Feedback, PageHeading, Submit, TextArea } from './components'
+import { focusFieldElement } from './form-focus'
 import { features } from './features'
 import { modalityName } from './labels'
 import { isPast, longDay, needPhoto, placeLabel, timeRange, whenLabel } from './need-format'
@@ -47,7 +48,11 @@ function stateOf(app: Application, need?: Need): View {
   if (app.status === 'WITHDRAWN') return { label: 'Postulación retirada', tone: 'neutral', icon: 'x', lead: 'Retiraste tu postulación. Solo se permite una por persona en cada actividad.' }
   if (need && need.status !== 'PUBLISHED' && (app.status === 'APPLIED' || needsConfirm(app))) return { label: 'Sin compromiso', tone: 'neutral', icon: 'clock', lead: 'Esta actividad ya no admite confirmaciones.' }
   if (app.status === 'APPLIED') return { label: 'En revisión', tone: 'wait', icon: 'clock', lead: 'La organización revisa tu postulación. Te avisaremos cuando responda.' }
-  if (app.commitmentStatus === 'NOT_CONFIRMED') return started ? { label: 'Sin confirmar', tone: 'neutral', icon: 'clock', lead: 'La actividad ya empezó y tu compromiso no se confirmó.' } : { label: 'Pendiente de tu confirmación', tone: 'wait', icon: 'clock', lead: 'Tu postulación fue aceptada. Ahora solo falta que confirmes tu participación.' }
+  if (app.commitmentStatus === 'NOT_CONFIRMED') {
+    if (started) return { label: 'Sin confirmar', tone: 'neutral', icon: 'clock', lead: 'La actividad ya empezó y tu compromiso no se confirmó.' }
+    if (need && need.slotsAvailable === 0) return { label: 'Cupos completos', tone: 'neutral', icon: 'people', lead: need.slotsRequired === 1 ? 'Ya se ocupó el cupo de esta actividad. Puedes revisar otras oportunidades.' : `Ya se ocuparon los ${need.slotsRequired} cupos de esta actividad. Puedes revisar otras oportunidades.` }
+    return { label: 'Pendiente de tu confirmación', tone: 'wait', icon: 'clock', lead: 'Tu postulación fue aceptada. Ahora solo falta que confirmes tu participación.' }
+  }
   if (ended) return { label: 'Esperando registro de horas', tone: 'neutral', icon: 'calendar', lead: 'La actividad ya terminó. La organización registrará tus horas.' }
   if (started) return { label: 'En curso', tone: 'ok', icon: 'check', lead: 'La actividad está en curso.' }
   return { label: 'Compromiso confirmado', tone: 'ok', icon: 'checkCircle', lead: 'Confirmaste tu compromiso. Tu cupo está reservado.' }
@@ -78,17 +83,21 @@ function ConfirmDialog({ title, confirmLabel, busy, onConfirm, onClose, children
 /** Confirmar, retirar o cancelar según el estado. Informa el resultado al contenedor, que lo anuncia. */
 function ApplicationActions({ app, need, report }: { app: Application; need?: Need; report: Report }) {
   const client = useQueryClient(), [busy, setBusy] = useState(false), [dialog, setDialog] = useState<'withdraw' | 'cancel' | null>(null)
-  const started = !!need && isPast(need.startsAt), ended = !!need && isPast(need.endsAt)
-  const confirm = needsConfirm(app) && need?.status === 'PUBLISHED' && !started, withdraw = app.status === 'APPLIED' || needsConfirm(app), cancel = isConfirmed(app) && !ended
+  const started = !!need && isPast(need.startsAt), ended = !!need && isPast(need.endsAt), full = !!need && need.slotsAvailable === 0
+  const canConfirmState = needsConfirm(app) && need?.status === 'PUBLISHED' && !started
+  const confirm = canConfirmState && !full, fullBlocked = canConfirmState && full
+  const withdraw = app.status === 'APPLIED' || needsConfirm(app), cancel = isConfirmed(app) && !ended
   async function run(path: string, init: { method: 'PUT' | 'POST'; body?: unknown }, success: string) {
     setBusy(true); report({})
-    try { await api(path, init); setDialog(null); await refresh(client, app); report({ success }) } catch (error) { setDialog(null); report({ error }); void refresh(client, app) } finally { setBusy(false) }
+    try { await api(path, init); setDialog(null); await refresh(client, app); report({ success }) } catch (error) { setDialog(null); await refresh(client, app); report({ error }) } finally { setBusy(false) }
   }
-  if (!confirm && !withdraw && !cancel) return null
+  if (!confirm && !fullBlocked && !withdraw && !cancel) return null
   return <div className="act-actions">
     {confirm && <Notice icon="info">El cupo se reserva cuando confirmas.</Notice>}
+    {fullBlocked && <Notice tone="warning" icon="people">{need.slotsRequired === 1 ? 'Ya se ocupó el cupo disponible. Puedes revisar otras actividades.' : `Ya se ocuparon los ${need.slotsRequired} cupos. Puedes revisar otras actividades.`}</Notice>}
     <div className="act-buttons">
       {confirm && <button type="button" className="action primary" disabled={busy} onClick={() => void run(`/applications/${app.id}/commitment`, { method: 'PUT' }, 'Confirmaste tu compromiso. Tu cupo quedó reservado.')}>{busy && !dialog ? 'Confirmando…' : 'Confirmar compromiso'}</button>}
+      {fullBlocked && <Link className="action primary" to="/explorar">Ver otras actividades</Link>}
       {withdraw && <button type="button" className="action" disabled={busy} onClick={() => setDialog('withdraw')}>Retirar postulación</button>}
       {cancel && <button type="button" className="action" disabled={busy} onClick={() => setDialog('cancel')}>Cancelar compromiso</button>}
     </div>
@@ -123,13 +132,16 @@ export function ActivityList() {
   const query = useQuery(myApplications), territories = useQuery(territoriesQuery), [result, setResult] = useState<Result>({}), resultRef = useRef<HTMLDivElement>(null)
   const report: Report = value => { setResult(value); if (value.success) setTimeout(() => resultRef.current?.focus(), 60) } // tras cerrar el diálogo
   const items = query.data ?? [], open = items.filter(isOpen).sort((a, b) => Number(needsConfirm(b)) - Number(needsConfirm(a))), history = items.filter(app => !isOpen(app))
+  const capacity = useQueries({ queries: open.map(app => ({ ...needQuery(app.needId), enabled: needsConfirm(app) })) })
   const list = tab === 'activos' ? open : history, pages = Math.ceil(list.length / pageSize), shown = list.slice(page * pageSize, (page + 1) * pageSize), from = params.toString() ? `?${params}` : ''
-  const toConfirm = open.filter(needsConfirm).length
+  const awaitingConfirmation = open.filter((app, index) => needsConfirm(app) && (capacity[index]?.data?.slotsAvailable ?? -1) > 0).length
+  const withoutCapacity = open.filter((app, index) => needsConfirm(app) && capacity[index]?.data?.slotsAvailable === 0).length
   function pick(id: string) { const copy = new URLSearchParams(); if (id === 'historial') copy.set('vista', id); setParams(copy, { replace: true }); setResult({}) }
   const content = query.error ? <><Feedback error={query.error} /><button type="button" className="action" onClick={() => void query.refetch()}>Volver a intentar</button></>
     : query.isPending ? <><p className="sr-only" role="status">Cargando tu actividad…</p><Skeleton /></>
     : <>
-      {tab === 'activos' && toConfirm > 0 && <div className="act-alert"><Icon name="checkCircle" size={28} /><div><h2>{toConfirm === 1 ? 'Tu postulación fue aceptada' : `Te aceptaron en ${toConfirm} actividades`}</h2><p>Ahora solo falta que {toConfirm === 1 ? 'confirmes tu participación' : 'confirmes tu participación en cada una'}.</p></div></div>}
+      {tab === 'activos' && awaitingConfirmation > 0 && <div className="act-alert"><Icon name="checkCircle" size={28} /><div><h2>{awaitingConfirmation === 1 ? 'Tu postulación fue aceptada' : `Te aceptaron en ${awaitingConfirmation} actividades`}</h2><p>Ahora solo falta que {awaitingConfirmation === 1 ? 'confirmes tu participación' : 'confirmes tu participación en cada una'}.</p></div></div>}
+      {tab === 'activos' && withoutCapacity > 0 && <div className="act-alert" role="status"><Icon name="people" size={28} /><div><h2>{withoutCapacity === 1 ? 'Tu postulación fue aceptada, pero no hay cupo disponible' : `Te aceptaron en ${withoutCapacity} actividades sin cupo disponible`}</h2><p>No necesitas confirmar mientras la actividad esté completa. Si alguien libera un cupo, podrás confirmarlo.</p></div></div>}
       {shown.length === 0 ? (tab === 'activos'
         ? <EmptyState title={items.length ? 'No tienes actividades en curso' : 'Aún no tienes postulaciones'} action={features.opportunities ? <Link className="action primary" to="/explorar">Explorar oportunidades</Link> : undefined}>{items.length ? 'Tus actividades terminadas, retiradas o canceladas están en el historial.' : 'Cuando te postules a una actividad, la verás aquí con su estado.'}</EmptyState>
         : <EmptyState title="Tu historial aparecerá aquí">Aquí quedan las actividades que completes, retires o que se cancelen.</EmptyState>)
@@ -202,7 +214,7 @@ function FeedbackCard({ app, item }: { app: Application; item: Participation }) 
   const mine = query.data?.find(entry => entry.authorUserId === user?.id)
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(undefined); setNotice('')
-    if (!rating) { setMissing(true); return }
+    if (!rating) { setMissing(true); focusFieldElement(event.currentTarget.querySelector<HTMLElement>('input[name="rating"]')); return }
     setMissing(false); setBusy(true); const comment = String(new FormData(event.currentTarget).get('comment') ?? '').trim()
     try { await api(`/applications/${app.id}/feedback`, { method: 'POST', body: { rating, comment: comment || null } }); await client.invalidateQueries({ queryKey: ['feedback', app.id] }); setNotice('Enviamos tu feedback. Gracias por contarnos.') } catch (failure) { setError(failure); void client.invalidateQueries({ queryKey: ['feedback', app.id] }) } finally { setBusy(false) }
   }

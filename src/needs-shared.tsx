@@ -1,10 +1,12 @@
 // Piezas visuales comunes de causas y necesidades de una organización (planned: solo con features.needs).
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { useSession } from './session-context'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { dateTime } from './activity-format'
 import { api, ApiFailure, type Schemas } from './api/client'
 import { Feedback, StatusBadge, TextArea } from './components'
+import { focusFieldByName, focusFirstErrorField } from './form-focus'
 import { formValue } from './form-values'
 import { clientFailure, fieldMessage, isMember404, orgQuery, refreshWork, type Managed, type Org } from './needs-data'
 import { Card, EmptyState, Icon, Notice, RadioCards } from './ui'
@@ -22,11 +24,13 @@ export function Unavailable() {
   return <EmptyState headingLevel={1} title="Esta sección no está disponible." action={<Link className="action primary" to="/mis-organizaciones">Ir a mis organizaciones</Link>}>Puede que la organización no exista o que no hagas parte de su equipo.</EmptyState>
 }
 
-/** Carga la organización y decide si se puede ver: el contrato responde 404 a quien no es de su equipo. */
-export function OrgGate({ id, children }: { id: string; children: (org: Org) => ReactNode }) {
+/** El permiso de lectura administrativa no concede coordinación en esta organización. */
+export function OrgGate({ id, children, allowAdminRead = false }: { id: string; children: (org: Org) => ReactNode; allowAdminRead?: boolean }) {
+  const { user } = useSession()
   const query = useQuery(orgQuery(id))
-  if (query.isPending) return <p className="loading-state" role="status">Cargando tu organización…</p>
+  if (query.isPending || (!query.isFetchedAfterMount && query.isFetching)) return <p className="loading-state" role="status">Cargando tu organización…</p>
   if (query.error) return isMember404(query.error) ? <Unavailable /> : <><Feedback error={query.error} /><button type="button" className="action" onClick={() => void query.refetch()}>Volver a intentar</button></>
+  if (!(allowAdminRead && user?.roles.includes('ADMIN')) && query.data.myRole !== 'ORG_OWNER' && query.data.myRole !== 'ORG_COORDINATOR') return <Unavailable />
   return <>{children(query.data)}</>
 }
 
@@ -42,15 +46,18 @@ export function Dialog({ title, confirmLabel, busy, error, wide = false, danger 
   </dialog>
 }
 
-/** Resumen de errores de validación con enlaces a cada campo; recibe el foco al aparecer. Otros errores van al aviso común. */
+/** Resumen de errores de validación con enlaces a cada campo; mueve el foco al primer campo pendiente. Otros errores van al aviso común. */
 export function ErrorSummary({ error, labels }: { error?: unknown; labels: Record<string, string> }) {
   const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => { if (error) ref.current?.focus() }, [error])
+  useEffect(() => {
+    if (!error) return
+    if (!focusFirstErrorField(ref.current, error)) ref.current?.focus()
+  }, [error])
   const items = error instanceof ApiFailure && error.detail.code === 'VALIDATION_FAILED' ? error.detail.fieldErrors ?? [] : []
   if (!error) return null
   if (!items.length) return <Feedback error={error} />
   return <div ref={ref} tabIndex={-1} className="form-feedback error" role="alert"><Icon name="alert" size={22} /><div><p><strong>Revisa estos campos para continuar.</strong></p>
-    <ul className="error-list">{items.map((item, index) => <li key={index}><a href={`#${item.field}`} onClick={event => { event.preventDefault(); document.getElementById(item.field)?.focus() }}>{labels[item.field] ? `${labels[item.field]}: ` : ''}{item.message}</a></li>)}</ul></div></div>
+    <ul className="error-list">{items.map((item, index) => <li key={index}><a href={`#${item.field}`} onClick={event => { event.preventDefault(); focusFieldByName(ref.current, item.field) }}>{labels[item.field] ? `${labels[item.field]}: ` : ''}{item.message}</a></li>)}</ul></div></div>
 }
 
 const remapOutcome = (error: unknown) => error instanceof ApiFailure ? new ApiFailure(error.status, { ...error.detail, fieldErrors: error.detail.fieldErrors?.map(item => ({ ...item, field: item.field === 'summary' ? 'summaryOutcome' : item.field })) ?? [] }) : error

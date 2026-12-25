@@ -11,6 +11,8 @@
   margin-inline: auto;
 }
 
+.skip-link:not(:focus) { clip-path: inset(50%); pointer-events: none; }
+
 .skip-link {
   position: fixed;
   z-index: 10;
