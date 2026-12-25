@@ -10,30 +10,48 @@ export function ProfileCard({ name, description, subtitle, avatar, cover, headin
   return <Card as="article" className="profile-card"><div className="profile-cover">{cover ? <img src={cover.url} alt="Portada del perfil" /> : <Leaves variant="jardin" />}</div><div className="profile-body"><div className="profile-avatar">{avatar ? <img src={avatar.url} alt={`Imagen de ${name}`} /> : <Avatar name={name} size="xl" />}</div><div className="profile-identity"><Heading>{name}</Heading>{subtitle && <p className="profile-subtitle">{subtitle}</p>}</div>{description && <p className="profile-description">{description}</p>}{children}</div></Card>
 }
 
-export function ImageEditor({ base, images, onSaved }: { base: string; images: ProfileImages; onSaved: () => void }) {
-  return <Card as="section" className="section-card image-editor"><h2>Tu imagen en Hila</h2><p>Elige una foto o logotipo y una portada. JPEG o PNG, hasta 10 MiB y 16 megapíxeles. El recorte se centra automáticamente.</p><div className="image-editor-grid">{(['avatar', 'cover'] as const).map(slot => <ImageSlot key={slot} base={base} slot={slot} image={images[slot]} onSaved={onSaved} />)}</div></Card>
+type Slot = 'avatar' | 'cover'
+/** Vista previa de la cabecera del perfil; cada imagen se cambia sobre el lugar que ocupa. */
+export function ImageEditor({ base, name, images, avatarName = 'la foto', onSaved }: { base: string; name: string; images: ProfileImages; avatarName?: 'la foto' | 'el logotipo'; onSaved: () => void }) {
+  const avatar = useImageSlot(base, 'avatar', avatarName, onSaved), cover = useImageSlot(base, 'cover', 'la portada', onSaved)
+  const avatarUrl = avatar.preview || images.avatar?.url, coverUrl = cover.preview || images.cover?.url
+  return <Card as="section" className="section-card image-editor"><h2>Tu imagen en Hila</h2><p>Así se ve la parte de arriba de tu perfil. Usa JPEG o PNG de hasta 10 MB; centramos el recorte por ti.</p>
+    <div className="image-stage"><div className="profile-cover">{coverUrl ? <img src={coverUrl} alt="Vista previa de la portada" /> : <Leaves variant="jardin" />}</div>
+      <SlotActions className="is-cover" slot={cover} saved={!!images.cover} />
+      <div className="profile-avatar">{avatarUrl ? <img src={avatarUrl} alt={`Vista previa de ${avatarName}`} /> : <Avatar name={name} size="xl" />}</div>
+      <SlotActions className="is-avatar" slot={avatar} saved={!!images.avatar} /></div>
+    <Feedback error={cover.error} success={cover.notice} /><Feedback error={avatar.error} success={avatar.notice} /></Card>
 }
-function ImageSlot({ base, slot, image, onSaved }: { base: string; slot: 'avatar' | 'cover'; image: ImageRef | null; onSaved: () => void }) {
+function SlotActions({ slot, saved, className }: { slot: ReturnType<typeof useImageSlot>; saved: boolean; className: string }) {
+  const noun = slot.name.split(' ')[1]
+  return <div className={`image-actions ${className}`}>{slot.file
+    ? <><button className="action primary" type="button" disabled={slot.busy} onClick={() => void slot.upload()}>{slot.busy ? 'Guardando…' : `Guardar ${noun}`}</button><button className="action" type="button" disabled={slot.busy} onClick={() => slot.choose(undefined)}>Descartar</button></>
+    : <><FilePicker id={`file-${slot.slot}`} label={`${saved ? 'Cambiar' : 'Elegir'} ${noun}`} hideName disabled={slot.busy} accept="image/jpeg,image/png" onChange={slot.pick} />{saved && <button className="action" type="button" disabled={slot.busy} onClick={() => void slot.remove()}>Quitar {noun}</button>}</>}</div>
+}
+function useImageSlot(base: string, slot: Slot, name: string, onSaved: () => void) {
   const [file, setFile] = useState<File>(), [preview, setPreview] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState<unknown>(), [notice, setNotice] = useState('')
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview) }, [preview])
-  function chooseFile(value?: File) { setFile(value); setPreview(value ? URL.createObjectURL(value) : '') }
-  const label = slot === 'avatar' ? 'Foto o logotipo' : 'Portada'
+  function choose(value?: File) { setFile(value); setPreview(value ? URL.createObjectURL(value) : '') }
   async function upload() {
     if (!file) return
     setBusy(true); setError(undefined); setNotice('')
-    try { const body = new FormData(); body.set('file', file); await api<ImageRef>(`${base}/images/${slot}`, { method: 'PUT', body }); chooseFile(undefined); setNotice('Imagen guardada.'); onSaved() }
+    try { const body = new FormData(); body.set('file', file); await api<ImageRef>(`${base}/images/${slot}`, { method: 'PUT', body }); choose(undefined); setNotice(`Guardamos ${name}.`); onSaved() }
     catch (value) { setError(value) } finally { setBusy(false) }
   }
   async function remove() {
-    setBusy(true); setError(undefined)
-    try { await api(`${base}/images/${slot}`, { method: 'DELETE' }); chooseFile(undefined); setNotice('Imagen eliminada.'); onSaved() } catch (value) { setError(value) } finally { setBusy(false) }
+    setBusy(true); setError(undefined); setNotice('')
+    try { await api(`${base}/images/${slot}`, { method: 'DELETE' }); choose(undefined); setNotice(`Quitamos ${name}.`); onSaved() } catch (value) { setError(value) } finally { setBusy(false) }
   }
   function pick(event: ChangeEvent<HTMLInputElement>) {
-    const selected = event.target.files?.[0]; setError(undefined); setNotice('')
-    if (selected && (!['image/jpeg', 'image/png'].includes(selected.type) || selected.size > 10 * 1024 * 1024)) { setError(new Error('Elige un archivo JPEG o PNG de hasta 10 MiB.')); chooseFile(undefined); event.target.value = ''; return }
-    if (selected) { const url = URL.createObjectURL(selected); const img = new Image(); img.onload = () => { URL.revokeObjectURL(url); if (img.width * img.height > 16_000_000) { setError(new Error('La imagen supera 16 megapíxeles. Reduce su tamaño antes de subirla.')); chooseFile(undefined) } else chooseFile(selected) }; img.onerror = () => { URL.revokeObjectURL(url); setError(new Error('No pudimos leer esta imagen. Elige otro archivo.')) }; img.src = url }
+    const selected = event.target.files?.[0]; setError(undefined); setNotice(''); event.target.value = ''
+    if (!selected) return
+    if (!['image/jpeg', 'image/png'].includes(selected.type) || selected.size > 10 * 1024 * 1024) { setError(new Error('Elige un archivo JPEG o PNG de hasta 10 MB.')); return }
+    const url = URL.createObjectURL(selected), img = new Image()
+    img.onload = () => { URL.revokeObjectURL(url); if (img.width * img.height > 16_000_000) setError(new Error('La imagen es demasiado grande: supera 16 megapíxeles. Reduce su tamaño antes de subirla.')); else choose(selected) }
+    img.onerror = () => { URL.revokeObjectURL(url); setError(new Error('No pudimos leer esta imagen. Elige otro archivo.')) }
+    img.src = url
   }
-  return <div className="image-slot"><h3>{label}</h3><div className={`image-preview ${slot}`}>{preview || image ? <img src={preview || image!.url} alt={`Vista previa de ${label.toLowerCase()}`} /> : <span>Sin imagen</span>}</div><FilePicker id={`file-${slot}`} label={`Elegir ${slot === 'avatar' ? 'foto' : 'portada'}`} file={file} disabled={busy} accept="image/jpeg,image/png" onChange={pick} /><div className="actions"><button className="action primary" type="button" disabled={busy || !file} onClick={() => void upload()}>{busy ? 'Procesando…' : 'Guardar imagen'}</button>{image && <button className="text-button" disabled={busy} type="button" onClick={() => void remove()}>Eliminar</button>}</div><Feedback error={error} success={notice} /></div>
+  return { slot, name, file, preview, busy, error, notice, choose, upload, remove, pick }
 }
 
 const profileUrl = (link: string) => new URL(link, location.origin).href
@@ -56,10 +74,19 @@ export function ShareProfile({ link, name }: { link: string; name: string }) {
 export function Publication({ base, visibility, disabled, link, onSaved, children }: { children?: React.ReactNode; base: string; visibility: string; disabled?: boolean; link: string; onSaved: () => void }) {
   const [busy, setBusy] = useState(false), [error, setError] = useState<unknown>(), [notice, setNotice] = useState('')
   const isPublic = visibility === 'PUBLIC'
-  return <Card as="section" className="section-card publication"><h2>Tu perfil público</h2><p>{isPublic ? 'Tu perfil se puede consultar mediante su enlace. Puedes ocultarlo cuando quieras.' : 'Tu perfil es privado. Publicarlo permite consultar su presentación e imágenes mediante un enlace; los datos privados de tu cuenta no se comparten.'}</p>{children && <p>{children}</p>}{disabled && <Notice tone="warning">La organización necesita aprobación de Hila antes de publicar su perfil.</Notice>}<Feedback error={error} success={notice} /><div className="actions"><button className={isPublic ? 'action' : 'action primary'} disabled={busy || (disabled && !isPublic)} onClick={async () => {
+  async function toggle() {
     setBusy(true); setError(undefined); setNotice('')
     try { await api(`${base}/publication`, { method: 'PUT', body: { visible: !isPublic } }); onSaved(); setNotice(isPublic ? 'El perfil ahora es privado.' : 'Publicamos tu perfil.') } catch (value) { setError(value) } finally { setBusy(false) }
-  }}>{busy ? 'Guardando…' : isPublic ? 'Ocultar perfil' : 'Publicar perfil'}</button>{isPublic && <><Link className="action primary" to={link}>Ver perfil público</Link><button className="text-button" onClick={async () => { try { await navigator.clipboard.writeText(profileUrl(link)); setNotice('Enlace copiado.') } catch { setError(new Error('No se pudo copiar el enlace. Abre el perfil y copia su dirección.')) } }}>Copiar enlace</button></>}</div></Card>
+  }
+  async function copy() {
+    setError(undefined); setNotice('')
+    try { await navigator.clipboard.writeText(profileUrl(link)); setNotice('Enlace copiado.') } catch { setError(new Error('No se pudo copiar el enlace. Abre el perfil y copia su dirección.')) }
+  }
+  return <Card as="section" className="section-card publication"><div className="publication-copy"><h2>Quién puede verlo</h2><VisibilityBadge visibility={visibility} />
+      <p>{isPublic ? 'Cualquier persona con el enlace puede ver el perfil.' : 'Nadie puede ver el perfil con un enlace. Al publicarlo tendrás uno para compartir.'}</p>{children && <p className="publication-detail">{children}</p>}</div>
+    <div className="publication-actions"><button type="button" className={isPublic ? 'action' : 'action primary'} disabled={busy || (disabled && !isPublic)} onClick={() => void toggle()}>{busy ? 'Guardando…' : isPublic ? 'Ocultar perfil' : 'Publicar perfil'}</button>
+      {isPublic && <div><Link to={link}>Ver perfil público</Link><button type="button" className="text-button" onClick={() => void copy()}>Copiar enlace</button></div>}</div>
+    {disabled && <Notice tone="warning">La organización necesita aprobación de Hila antes de publicar su perfil.</Notice>}<Feedback error={error} success={notice} /></Card>
 }
 
 export function VisibilityBadge({ visibility }: { visibility: string }) { return <StatusBadge tone={visibility === 'PUBLIC' ? 'ok' : 'neutral'}>{visibility === 'PUBLIC' ? 'Perfil público' : 'Perfil privado'}</StatusBadge> }

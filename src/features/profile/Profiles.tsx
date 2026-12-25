@@ -9,12 +9,13 @@ import { usePageTitle } from '../../shared/page-title'
 import { ImageEditor, ProfileCard, Publication, ShareProfile, VisibilityBadge } from '../../shared/profile/ProfileCard'
 import { loadVolunteer, profileSteps } from '../../shared/profile/volunteer'
 import { safeReturnTo, useSession } from '../../shared/session-context'
-import { Avatar, Card, DefinitionList, EmptyState, Feedback, Field, Icon, Notice, PageHeading, RetryMessage, SectionNav, Select, Submit, TextArea, type IconName } from '../../ui'
+import { Avatar, Card, DefinitionList, EmptyState, Feedback, Field, Icon, Notice, PageHeading, RadioCards, RetryMessage, SectionNav, Submit, TextArea, type IconName } from '../../ui'
 import { ContributionTree } from '../../shared/activity/ContributionTree'
 import './capabilities.css'
 
 /** Límite al escribir. La API admite hasta 1200 para conservar presentaciones anteriores. */
 const biographyLimit = 400
+const modalityOptions = [{ value: 'IN_PERSON', label: 'Presencial', hint: 'En el lugar de la actividad' }, { value: 'REMOTE', label: 'Remoto', hint: 'Desde donde estés' }, { value: 'HYBRID', label: 'Híbrido', hint: 'Una mezcla de ambas' }, { value: '', label: 'Por definir', hint: 'Lo decides después' }]
 const profileIcons: IconName[] = ['person', 'leaf', 'tag', 'folder', 'calendar', 'pin']
 // Las secciones del perfil se cargan cuando la persona las abre.
 const CapabilityStep = features.capabilities ? lazy(() => import('./Capabilities').then(module => ({ default: module.CapabilityStep }))) : null
@@ -50,7 +51,7 @@ export function VolunteerPage() {
     try {
       if (formValue(data, 'displayName') !== session.user?.displayName) await api('/me', { method: 'PATCH', body: { displayName: formValue(data, 'displayName') } })
       await api('/me/volunteer-profile', { method: 'PUT', body: { biography: nullableValue(data, 'biography'), profession: nullableValue(data, 'profession'), educationLevel: nullableValue(data, 'educationLevel'), preferredModality: nullableValue(data, 'preferredModality') } })
-      refresh(); setEditing(false); setNotice('Tu perfil quedó guardado.')
+      refresh(); setEditing(false); setNotice('Tu perfil quedó guardado.'); window.scrollTo(0, 0)
     } catch (value) { setError(value) } finally { setBusy(false) }
   }
   if (query.isPending) return <p className="loading-state" role="status">Cargando tu perfil…</p>
@@ -58,19 +59,21 @@ export function VolunteerPage() {
   return <><PageHeading title="Mi perfil voluntario" lead={features.capabilities ? 'Cuéntanos sobre ti para encontrar oportunidades que se ajusten a tus intereses y disponibilidad.' : 'Tu forma de presentarte a la red.'} />{returnPath && <Notice tone={profile ? 'success' : 'info'} icon={profile ? 'checkCircle' : 'arrowLeft'}>{profile ? <>Tu perfil ya está listo. Puedes completar los demás pasos ahora o después. <Link to={returnPath}>Volver a {returnLabel || 'la convocatoria'}</Link></> : <>Completa estos datos básicos para postularte. Al guardar podrás volver a <Link to={returnPath}>{returnLabel || 'la convocatoria'}</Link>.</>}</Notice>}{features.capabilities && <SectionNav label="Secciones de mi perfil" current={step} onSelect={go} items={profileSteps.map((label, index) => ({ label, icon: profileIcons[index], disabled: !profile && index > 0 }))} />}{(!profile || editing || step > 0) && <Feedback error={error} success={notice} />}
     <div id="step-panel" className="step-panel" tabIndex={-1} role="group" aria-label={wizard ? `Paso ${step + 1} de ${profileSteps.length}: ${profileSteps[step]}` : undefined}>
     {CapabilityStep && step > 0 && profile && <Suspense fallback={<p className="loading-state" role="status">Cargando…</p>}><CapabilityStep step={step} profile={profile} onStep={go} onSaved={refresh} /></Suspense>}
-    {step === 0 && <>{(!profile || editing) ? <Card as="section" className="edit-panel">{profile ? <div className="selection-heading"><h2>Editar mi información</h2><button type="button" className="action" onClick={() => toggleEditing(false)}>Volver al perfil</button></div>
+    {step === 0 && <>{(!profile || editing) ? <div className="edit-stack">{profile && <><div className="edit-heading"><h2>Personaliza tu perfil</h2><button type="button" className="action" onClick={() => toggleEditing(false)}>Volver al perfil</button></div>
+      <Publication base="/me/volunteer-profile" visibility={profile.visibility} link={`/voluntarios/${profile.userId}`} onSaved={refresh}>Se ven tu nombre, presentación, oficio, modalidad e imágenes. Tu correo es privado y tu nivel educativo solo lo ve la coordinación mientras revisa tu postulación.</Publication>
+      <ImageEditor base="/me/volunteer-profile" name={session.user!.displayName} images={profile} onSaved={refresh} /></>}
+      <Card as="section" className="edit-panel">{profile ? <><h2>Tu información</h2><p className="panel-lead">Lo que cuentas de ti y cómo prefieres participar.</p></>
       : <><h2>Cuéntanos sobre ti</h2><p className="panel-lead">Tu perfil empieza privado. Podrás revisar su presentación antes de publicarlo.</p></>}<form onSubmit={event => void save(event)}>
-      <Field label="Tu nombre" name="displayName" defaultValue={session.user?.displayName} required maxLength={140} error={error} autoComplete="name" />
+      <div className="form-columns"><Field label="Tu nombre" name="displayName" defaultValue={session.user?.displayName} required maxLength={140} error={error} autoComplete="name" /><Field label="Profesión u oficio (opcional)" name="profession" defaultValue={profile?.profession ?? ''} maxLength={140} error={error} /></div>
       <TextArea label="Presentación" name="biography" defaultValue={profile?.biography ?? ''} maxLength={biographyLimit} counter rows={5} hint="Qué te mueve y qué te gustaría aportar." error={error} />
-      <div className="form-columns"><Field label="Profesión u oficio (opcional)" name="profession" defaultValue={profile?.profession ?? ''} maxLength={140} error={error} /><Field label="Nivel educativo (opcional)" name="educationLevel" defaultValue={profile?.educationLevel ?? ''} maxLength={80} hint="No sale en tu perfil público; lo ve la coordinación cuando te postulas." error={error} /></div>
-      <Select label="Modalidad preferida" name="preferredModality" defaultValue={profile?.preferredModality ?? ''} error={error}><option value="">Por definir</option><option value="IN_PERSON">Presencial</option><option value="REMOTE">Remoto</option><option value="HYBRID">Híbrido</option></Select>
-      <div className="form-actions"><Submit busy={busy}>Guardar perfil</Submit></div>
-    </form></Card> : <div className="profile-frame"><div className="profile-layout has-edit"><button type="button" className="action profile-edit" onClick={() => toggleEditing(true)}>Editar perfil</button><div className="profile-main"><Feedback error={error} success={notice} /><ProfileCard headingLevel={2} name={session.user!.displayName} description={profile.biography || 'Todavía no has escrito tu presentación.'} subtitle="Persona voluntaria" avatar={profile.avatar} cover={profile.cover}><DefinitionList items={[{ icon: 'tag', term: 'Profesión u oficio', children: profile.profession || 'Por completar' }, { icon: 'pin', term: 'Modalidad', children: modalityName(profile.preferredModality) }]} /></ProfileCard></div>
+      <Field label="Nivel educativo (opcional)" name="educationLevel" defaultValue={profile?.educationLevel ?? ''} maxLength={80} hint="No sale en tu perfil público; lo ve la coordinación cuando te postulas." error={error} />
+      <RadioCards name="preferredModality" legend="Modalidad preferida" className="modality-cards" defaultValue={profile?.preferredModality ?? ''} options={modalityOptions} />
+      <div className="form-actions"><Submit busy={busy} arrow={false}>Guardar perfil</Submit></div>
+    </form></Card></div> : <div className="profile-frame"><div className="profile-layout has-edit"><button type="button" className="action profile-edit" onClick={() => toggleEditing(true)}>Editar perfil</button><div className="profile-main"><Feedback error={error} success={notice} /><ProfileCard headingLevel={2} name={session.user!.displayName} description={profile.biography || 'Todavía no has escrito tu presentación.'} subtitle="Persona voluntaria" avatar={profile.avatar} cover={profile.cover}><DefinitionList items={[{ icon: 'tag', term: 'Profesión u oficio', children: profile.profession || 'Por completar' }, { icon: 'pin', term: 'Modalidad', children: modalityName(profile.preferredModality) }]} /></ProfileCard></div>
       <Card as="aside" className="profile-aside" aria-label="Tu árbol y lo que compartes"><ContributionTree compact /><section className="profile-side"><h2>Lo que compartes</h2><div><VisibilityBadge visibility={profile.visibility} /></div>
         {profile.visibility === 'PUBLIC' ? <><p>Tu correo y tu nivel educativo no aparecen en tu perfil público.</p><ShareProfile link={`/voluntarios/${profile.userId}`} name={session.user!.displayName} /><Link to={`/voluntarios/${profile.userId}`}>Ver perfil público</Link></>
           : <p>Nadie puede verlo con un enlace. Puedes publicarlo desde «Editar perfil».</p>}</section></Card></div></div>}
-    {profile && editing && <ImageEditor base="/me/volunteer-profile" images={profile} onSaved={refresh} />}
-    {profile && editing && <Publication base="/me/volunteer-profile" visibility={profile.visibility} link={`/voluntarios/${profile.userId}`} onSaved={refresh}>Se ven tu nombre, presentación, oficio, modalidad e imágenes. Tu correo es privado y tu nivel educativo solo lo ve la coordinación mientras revisa tu postulación.</Publication>}</>}
+    </>}
     {step === 0 && wizard && !editing && <div className="step-footer"><span /><button type="button" className="action" onClick={() => go(1)}>{profileSteps[1]}<Icon name="arrowRight" size={20} /></button></div>}
     </div>
   </>

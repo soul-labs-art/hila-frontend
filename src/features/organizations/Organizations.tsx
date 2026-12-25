@@ -24,7 +24,7 @@ function historyItems(items: Schemas['OrganizationVerification'][], moreInfo: st
 
 /** Límite al escribir. La API admite hasta 2000 para conservar presentaciones anteriores. */
 const descriptionLimit = 600
-export function OrganizationForm({ organization, onSaved, onBack }: { organization?: Organization; onSaved?: () => void; onBack?: () => void }) {
+export function OrganizationForm({ organization, onSaved }: { organization?: Organization; onSaved?: () => void }) {
   usePageTitle(organization ? 'Editar organización' : 'Registrar organización')
   const [type, setType] = useState(organization?.organizationType ?? 'FORMAL'), [busy, setBusy] = useState(false), [error, setError] = useState<unknown>()
   const territories = useTerritories()
@@ -39,17 +39,17 @@ export function OrganizationForm({ organization, onSaved, onBack }: { organizati
       await client.invalidateQueries({ queryKey: ['organizations'] }); await client.invalidateQueries({ queryKey: ['organization', result.id] }); onSaved?.(); navigate(`/organizaciones/${result.id}/editar`)
     } catch (value) { setError(value) } finally { setBusy(false) }
   }
-  return <section className={organization ? undefined : 'org-form'}><PageHeading title={organization ? 'Editar organización' : 'Tu organización tiene un lugar en Hila.'} lead={organization ? 'Cuida la información que presenta a tu organización.' : 'Registra una fundación o colectivo. Su perfil comienza privado y pasará por una revisión antes de poder publicarse.'}>{onBack && <button type="button" className="action" onClick={onBack}>Volver al perfil</button>}</PageHeading><Feedback error={error || territories.error} /><Card><form onSubmit={event => void save(event)}>
+  return <section className={organization ? undefined : 'org-form'}>{!organization && <PageHeading title="Tu organización tiene un lugar en Hila." lead="Registra una fundación o colectivo. Su perfil comienza privado y pasará por una revisión antes de poder publicarse." />}<Feedback error={error || territories.error} /><Card>{organization && <><h2>Información de la organización</h2><p className="panel-lead">Lo que hacen, dónde están y cómo contactarlos.</p></>}<form onSubmit={event => void save(event)}>
     <RadioCards name="organizationType" legend="Tipo de organización" value={type} onChange={value => setType(value as 'FORMAL' | 'COLLECTIVE')} disabled={organization?.verificationStatus === 'APPROVED'} options={[{ value: 'FORMAL', label: 'Organización formal', hint: 'Fundación o entidad con NIT' }, { value: 'COLLECTIVE', label: 'Colectivo comunitario', hint: 'Grupo sin NIT' }]} />
     <Field label="Nombre de la organización" name="name" required maxLength={180} defaultValue={organization?.name} error={error} />
     {type === 'FORMAL' && <Field label="NIT o identificador legal" name="legalIdentifier" required maxLength={40} readOnly={organization?.verificationStatus === 'APPROVED'} defaultValue={organization?.legalIdentifier ?? ''} error={error} hint="Esta información se utiliza para la revisión y no se publica." />}
     <TextArea label="Presentación de la organización" name="description" required maxLength={descriptionLimit} counter rows={5} hint="Qué hacen, con quiénes y dónde." defaultValue={organization?.description ?? ''} error={error} />
     <TextArea label={type === 'COLLECTIVE' ? 'Trayectoria y referencias del colectivo' : 'Contexto para la revisión (opcional)'} name="verificationContext" required={type === 'COLLECTIVE'} maxLength={2000} rows={4} defaultValue={organization?.verificationContext ?? ''} hint="Describe sus actividades y trayectoria. Solo el equipo y quienes revisan la solicitud tendrán acceso." error={error} />
-    {type === 'COLLECTIVE' && <Notice>Un colectivo puede solicitar revisión sin NIT.</Notice>}
+    {!organization && type === 'COLLECTIVE' && <Notice>Un colectivo puede solicitar revisión sin NIT.</Notice>}
     <Select label="Territorio principal" name="serviceTerritoryId" defaultValue={organization?.serviceTerritoryId ?? ''} error={error}><option value="">Por definir</option>{territories.data?.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</Select>
     <div className="form-columns"><Field label="Correo público (opcional)" name="publicEmail" type="email" maxLength={320} defaultValue={organization?.publicEmail ?? ''} error={error} /><Field label="Sitio web público (opcional)" name="publicWebsite" type="url" maxLength={500} placeholder="https://" defaultValue={organization?.publicWebsite ?? ''} error={error} /></div>
     <Notice icon="eye">El correo y sitio web anteriores se mostrarán si publicas el perfil. No utilices información que deba permanecer privada.</Notice>
-    <div className="form-actions"><Submit busy={busy}>{organization ? 'Guardar cambios' : 'Registrar y solicitar revisión'}</Submit></div>
+    <div className="form-actions"><Submit busy={busy} arrow={!organization}>{organization ? 'Guardar cambios' : 'Registrar y solicitar revisión'}</Submit></div>
   </form></Card></section>
 }
 /** `summary` añade el resumen de actividad, que pertenece a otra área y lo aporta la aplicación. */
@@ -69,9 +69,10 @@ function OrganizationWorkspace({ org, summary }: { org: Organization; summary?: 
   const territory = territories.data?.find(item => item.id === org.serviceTerritoryId)?.name
   const breadcrumbs = <div className="page-top"><Breadcrumbs items={[{ label: 'Mis organizaciones', to: '/mis-organizaciones' }, { label: org.name }]} /></div>
   function toggleEditing(value: boolean) { setEditing(value); setError(undefined); setNotice(''); window.scrollTo(0, 0) }
-  if (editing && owner) return <>{breadcrumbs}<OrganizationForm organization={org} onBack={() => toggleEditing(false)} onSaved={() => { toggleEditing(false); setNotice('La información quedó guardada.') }} />
-    <ImageEditor base={`/organizations/${id}`} images={org} onSaved={refresh} />
-    <Publication base={`/organizations/${id}`} visibility={org.visibility} disabled={org.verificationStatus !== 'APPROVED'} link={`/organizaciones/${id}`} onSaved={refresh}>Se ven el nombre, la presentación, el territorio, el correo y el sitio web públicos, y las imágenes. El identificador legal y las referencias de la revisión no se publican. La aprobación no constituye una certificación legal.</Publication></>
+  if (editing && owner) return <>{breadcrumbs}<PageHeading title="Personaliza la organización" lead="Cuida la información que presenta a tu organización."><button type="button" className="action" onClick={() => toggleEditing(false)}>Volver al perfil</button></PageHeading>
+    <div className="edit-stack"><Publication base={`/organizations/${id}`} visibility={org.visibility} disabled={org.verificationStatus !== 'APPROVED'} link={`/organizaciones/${id}`} onSaved={refresh}>Se ven el nombre, la presentación, el territorio, el correo y el sitio web públicos, y las imágenes. El identificador legal y las referencias de la revisión no se publican. La aprobación no constituye una certificación legal.</Publication>
+      <ImageEditor base={`/organizations/${id}`} name={org.name} images={org} avatarName="el logotipo" onSaved={refresh} />
+      <OrganizationForm organization={org} onSaved={() => { toggleEditing(false); setNotice('La información quedó guardada.') }} /></div></>
   const approved = org.verificationStatus === 'APPROVED', isPublic = org.visibility === 'PUBLIC'
   const canResubmit = owner && (org.verificationStatus === 'REJECTED' || (org.verificationStatus === 'PENDING' && history.data?.items[0]?.decision === 'MORE_INFO'))
   async function resubmit(event: FormEvent<HTMLFormElement>) {
