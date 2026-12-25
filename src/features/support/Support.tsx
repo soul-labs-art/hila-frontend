@@ -16,7 +16,7 @@ const kinds = {
   DATA_QUERY: 'Consulta sobre mis datos', DATA_CLAIM: 'Reclamo sobre mis datos',
 }
 const states = { OPEN: 'Recibida', IN_PROGRESS: 'En atención', CLOSED: 'Respondida' }
-const contact = <a href="mailto:contact+hila@soul-labs.art">contact+hila@soul-labs.art</a>
+const contact = <a href="mailto:soporte-hila@soul-labs.art">soporte-hila@soul-labs.art</a>
 
 export function Support() {
   usePageTitle('Ayuda y PQR')
