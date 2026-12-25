@@ -7,8 +7,8 @@ type NativeProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'childre
 export function Chip({ type = 'checkbox', children, className = '', ...props }: NativeProps & { type?: 'checkbox' | 'radio'; children: ReactNode }) {
   return <label className={`chip ${className}`.trim()}><input type={type} {...props} /><span><Icon name="check" size={16} />{children}</span></label>
 }
-export function ChipGroup({ legend, hint, children, className = '' }: { legend: string; hint?: string; children: ReactNode; className?: string }) {
-  return <fieldset className={`choice-group ${className}`.trim()}><legend>{legend}</legend>{hint && <p className="choice-hint">{hint}</p>}<div className="chip-group">{children}</div></fieldset>
+export function ChipGroup({ legend, hint, children, className = '', hideLegend }: { legend: string; hint?: string; children: ReactNode; className?: string; hideLegend?: boolean }) {
+  return <fieldset className={`choice-group ${className}`.trim()}><legend className={hideLegend ? 'sr-only' : undefined}>{legend}</legend>{hint && <p className="choice-hint">{hint}</p>}<div className="chip-group">{children}</div></fieldset>
 }
 
 /** Interruptor real (checkbox con role="switch"). El texto de estado evita depender solo del color. */

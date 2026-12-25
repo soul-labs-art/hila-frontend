@@ -43,7 +43,7 @@ export default function Shell() {
   </Menu>
   const userMenu = user && <Menu className="user-menu" label={`Menú de cuenta de ${user.displayName}`} trigger={<Avatar name={user.displayName} size="sm" />}>
     <p className="menu-account-name">{user.displayName}</p>
-    <ul aria-label="Cuenta"><li><Link to="/mi-cuenta"><Icon name="home" size={20} />Inicio</Link></li><li><Link to="/mi-perfil"><Icon name="person" size={20} />Mi perfil voluntario</Link></li><li><Link to="/mis-organizaciones"><Icon name="people" size={20} />Mis organizaciones</Link></li><li><Link to="/mi-cuenta/privacidad"><Icon name="lock" size={20} />Privacidad y avisos</Link></li>{user.roles.includes('ADMIN') && <li><Link to="/admin/organizaciones"><Icon name="checkCircle" size={20} />Revisión de organizaciones</Link></li>}<li><button className="menu-signout" type="button" disabled={busy} onClick={() => void logout()}><Icon name="logout" size={20} />{busy ? 'Cerrando…' : 'Cerrar sesión'}</button></li></ul>
+    <ul aria-label="Cuenta"><li><Link to="/mi-cuenta"><Icon name="home" size={20} />Inicio</Link></li><li><Link to="/mi-perfil"><Icon name="person" size={20} />Mi perfil voluntario</Link></li><li><Link to="/mis-organizaciones"><Icon name="people" size={20} />Mis organizaciones</Link></li><li><Link to="/mi-cuenta/privacidad"><Icon name="lock" size={20} />Privacidad y avisos</Link></li><li><Link to="/pqr"><Icon name="info" size={20} />Ayuda y PQR</Link></li><li><Link to="/legal"><Icon name="document" size={20} />Legal</Link></li>{user.roles.includes('ADMIN') && <li><Link to="/admin/organizaciones"><Icon name="checkCircle" size={20} />Revisión de organizaciones</Link></li>}<li><button className="menu-signout" type="button" disabled={busy} onClick={() => void logout()}><Icon name="logout" size={20} />{busy ? 'Cerrando…' : 'Cerrar sesión'}</button></li></ul>
   </Menu>
   const bell = user && features.notifications && <Link className="bell" to="/avisos" aria-label={pending ? `Avisos, ${pending} sin leer` : 'Avisos'}><Icon name="bell" size={24} />{pending > 0 && <span className="bell-dot" aria-hidden="true" />}</Link>
   const tabs = user ? tabBar(user) : []
@@ -53,7 +53,7 @@ export default function Shell() {
     ...(effectiveArea === 'plain' ? sideNav('org') : side),
   ]
   const mobileLinks = drawerItems.filter((item, index) => drawerItems.findIndex(other => other.to === item.to) === index)
-  return <div className={`app-shell area-${effectiveArea}${pathname === '/ingresar' ? ' is-login' : ''}`}><a className="skip-link" href="#workspace-content">Saltar al contenido</a>
+  return <div className={`app-shell area-${effectiveArea}${pathname === '/ingresar' ? ' is-login' : ''}${pathname === '/mi-perfil' ? ' is-compact' : ''}`}><a className="skip-link" href="#workspace-content">Saltar al contenido</a>
     {side.length > 0 && <div className={`side side-${effectiveArea}`}><nav aria-label={effectiveArea === 'admin' ? 'Administración' : 'Mi organización'}><Brand dark={effectiveArea === 'admin'} className="side-brand" /><ul>{side.map(item => <li key={item.to}><Item item={item} pathname={pathname} className="side-link" /></li>)}</ul></nav><Leaves variant={effectiveArea === 'admin' ? 'salvia' : 'barrio'} className="side-leaves" /></div>}
     <div className="app-main">
       <header className="topbar"><div className={`topbar-inner${user ? "" : " is-guest"}`}>

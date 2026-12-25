@@ -72,18 +72,12 @@ function CategoryChips({ kind, entries, selected, onToggle }: { kind: 'habilidad
   const normalize = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es')
   const visible = entries.filter(entry => (!category || entry.category === category) && normalize(entry.name).includes(normalize(search)))
   return <div className="capacity-browser">
-    <Field label={`Buscar ${kind}`} name="capacity-search" type="search" value={search}
+    <div className="catalog-tools"><Field label={`Buscar ${kind}`} name="capacity-search" type="search" value={search}
       onChange={event => setSearch(event.target.value)} placeholder={kind === 'habilidades' ? 'Por ejemplo, fotografía' : 'Por ejemplo, bicicleta'} autoComplete="off" />
+      <Select label="Filtrar por categoría" name="capacity-category" value={category} onChange={event => setCategory(event.target.value)}>
+        <option value="">Todas</option>{groups.map(group => <option key={group.category}>{group.category}</option>)}
+      </Select></div>
     <div className="panel-scroll">
-    <div className="filter-box" role="group" aria-labelledby="category-filter-title"><p id="category-filter-title" className="filter-title"><Icon name="filter" size={18} />Filtrar por categoría</p><div className="category-filter">
-      <button type="button" aria-pressed={!category} onClick={() => setCategory('')}>
-        <Icon name="grid" size={18} />Todas
-      </button>
-      {groups.map(group => <button key={group.category} type="button"
-        aria-pressed={category === group.category} onClick={() => setCategory(category === group.category ? '' : group.category)}>
-        <Icon name={categoryIcons[group.category] ?? 'tag'} size={18} />{group.category}
-      </button>)}
-    </div></div>
     <p className="capacity-note" role="status">Mostrando {visible.length} de {entries.length} {kind}</p>
     <ChipGroup legend={`Elige tus ${kind}`}>
       {visible.map(entry => <Chip key={entry.id} name={entry.slug} checked={selected(entry.id)}

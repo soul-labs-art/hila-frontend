@@ -33,10 +33,10 @@ function ExtrasForm({section,initial}:{section:'causes'|'commitment'|'preference
   }
   const title=section==='causes'?'¿Qué causas te mueven?':section==='commitment'?'Tu compromiso de tiempo':'Cómo quieres aportar'
   return <Card as="section"><h2>{title}</h2><form onSubmit={event=>void save(event)}>
-    {section==='causes'&&<><p>Puedes elegir varias y cambiarlas cuando quieras.</p><ChipGroup legend="Mis causas">
+    {section==='causes'&&<><ChipGroup legend="Mis causas" hideLegend>
       {socialCauses.map(([id,label])=><Chip key={id} checked={value.causes.includes(id as Preferences['causes'][number])}
         onChange={event=>change({causes:event.target.checked?[...value.causes,id as Preferences['causes'][number]]:value.causes.filter(item=>item!==id)})}>{label}</Chip>)}
-    </ChipGroup></>}
+    </ChipGroup><p className="causes-hint">Puedes elegir varias y cambiarlas cuando quieras.</p></>}
     {section==='preferences'&&<ChipGroup legend="Tipo de participación">
       {[['FIELD','Apoyo en actividades'],['TEACHING','Enseñar y acompañar'],['PROFESSIONAL','Aportar conocimientos profesionales']].map(([id,label])=>
         <Chip key={id} checked={value.types.includes(id as Preferences['types'][number])} onChange={event=>change({types:event.target.checked?[...value.types,id as Preferences['types'][number]]:value.types.filter(item=>item!==id)})}>{label}</Chip>)}
