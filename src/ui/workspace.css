@@ -156,9 +156,11 @@ form { display: grid; gap: 20px; }
 /* «Editar perfil» encabeza la segunda columna; en móvil queda antes de la portada. */
 .profile-edit { width: 100%; justify-content: center; }
 @media (min-width: 961px) {
-  .profile-layout.has-edit { grid-template-rows: auto 1fr; row-gap: 20px; }
+  /* Ambas columnas terminan a la misma altura, sea cual sea la más larga. */
+  .profile-layout.has-edit { grid-template-rows: auto 1fr; row-gap: 20px; align-items: stretch; }
   .has-edit > .profile-edit { grid-area: 1 / 2; }
-  .has-edit > .profile-main { grid-area: 1 / 1 / span 2; }
+  .has-edit > .profile-main { grid-area: 1 / 1 / span 2; display: flex; flex-direction: column; }
+  .has-edit .profile-card { flex: 1; }
   .has-edit > .profile-aside { grid-area: 2 / 2; }
 }
 .profile-aside .def-list { margin: 0; }
