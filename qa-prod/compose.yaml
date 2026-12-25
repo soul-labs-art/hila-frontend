@@ -1,0 +1,71 @@
+name: hila-navidad
+services:
+  db:
+    image: postgres:18.6
+    environment:
+      POSTGRES_USER: hila
+      POSTGRES_DB: hila
+      POSTGRES_PASSWORD: ${QA_DB_KEY:?}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "hila"]
+      interval: 2s
+      retries: 30
+    volumes:
+      - pg:/var/lib/postgresql
+  mail:
+    image: axllent/mailpit:v1.27.4
+    ports: ["127.0.0.1:8036:8025"]
+  storage:
+    image: adobe/s3mock:4.10.0
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: hila-ensayo
+      initialBuckets: hila-ensayo
+  api:
+    build: ../../hila-backend
+    depends_on:
+      db:
+        condition: service_healthy
+      storage:
+        condition: service_started
+      mail:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/hila
+      SPRING_DATASOURCE_USERNAME: hila
+      SPRING_DATASOURCE_PASSWORD: ${QA_DB_KEY:?}
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      SPRINGDOC_API_DOCS_ENABLED: "false"
+      SPRINGDOC_SWAGGER_UI_ENABLED: "false"
+      WEB_ORIGIN: https://127.0.0.1:8446
+      SMTP_HOST: mail
+      SMTP_PORT: "1025"
+      SMTP_FROM: Hila <correo@example.test>
+      SUPPORT_INBOX: soporte@example.test
+      OUTBOX_ENCRYPTION_KEY: ${QA_OUTBOX_KEY:?}
+      STORAGE_PROVIDER: r2
+      R2_ENDPOINT: http://storage:9090
+      R2_BUCKET: hila-ensayo
+      R2_ACCESS_KEY_ID: local-only
+      R2_SECRET_ACCESS_KEY: ${QA_STORAGE_KEY:?}
+      POLICY_VERSION: qa-navidad-01
+      POLICY_PUBLISHED_AT: ${QA_PUBLISHED_AT:?}
+      POLICY_CONTENT: |-
+        Hila es una iniciativa del equipo de Soul Labs. En este ensayo de donación de regalos se utilizan exclusivamente cuentas ficticias de personas adultas. Usa datos de ejemplo. No subas fotos, listados ni información de niños, familias o personas beneficiarias.
+
+        El nombre y el correo permiten gestionar el acceso y verificar la cuenta. La presentación, formación, modalidad, habilidades, horarios, zonas y recursos se usan para recomendar oportunidades. El perfil empieza privado. Al postularte, la coordinación verá esos datos y tu mensaje mientras la postulación esté activa. Se conservará el historial de participación.
+
+        Puedes solicitar información, rectificación o eliminación por Ayuda y PQR. En Privacidad y avisos puedes eliminar la cuenta. El correo y los archivos de este ejercicio se guardan en el entorno local.
+      ALERTS_POLICY_CONTENT: |-
+        Autorizo a Hila a usar mi correo y mi perfil para avisarme de oportunidades compatibles. Puedo desactivar los avisos en Privacidad y avisos. Seguiré recibiendo los mensajes de mi cuenta y mis actividades.
+  web:
+    build: ..
+    depends_on: [api]
+    environment:
+      API_UPSTREAM: http://api:8080
+    ports: ["127.0.0.1:8446:443"]
+    volumes:
+      - ${QA_TLS_DIR:?}:/etc/hila-tls:ro
+      - ./https.conf:/etc/nginx/conf.d/https.conf:ro
+volumes:
+  pg:
