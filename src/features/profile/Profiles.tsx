@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type FormEvent, type ReactNode } from 'react'
+import { lazy, Suspense, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, ApiFailure, type Schemas } from '../../api/client'
@@ -6,7 +6,7 @@ import { features } from '../../shared/feature-flags'
 import { formValue, nullableValue } from '../../shared/form-values'
 import { modalityName } from '../../shared/labels'
 import { usePageTitle } from '../../shared/page-title'
-import { ImageEditor, ProfileCard, Publication, ShareProfile, VisibilityBadge } from '../../shared/profile/ProfileCard'
+import { ImageEditor, ProfileCard, Publication, ShareProfile, VisibilityBadge, type PendingImages } from '../../shared/profile/ProfileCard'
 import { loadVolunteer, profileSteps } from '../../shared/profile/volunteer'
 import { safeReturnTo, useSession } from '../../shared/session-context'
 import { Avatar, Card, DefinitionList, EmptyState, Feedback, Field, Icon, Notice, PageHeading, RadioCards, RetryMessage, SectionNav, Submit, TextArea, type IconName } from '../../ui'
@@ -42,6 +42,7 @@ export function VolunteerPage() {
   const query = useQuery({ queryKey: ['volunteer'], queryFn: loadVolunteer, retry: false }), [params, setParams] = useSearchParams(), location = useLocation()
   const rawReturn = params.get('returnTo'), returnPath = rawReturn ? safeReturnTo(rawReturn) : null
   const returnLabel = (location.state as { returnLabel?: string } | null)?.returnLabel
+  const images = useRef<PendingImages>(null)
   const profile = query.data, wizard = features.capabilities && !!profile, slugs = ['datos', 'causas', 'capacidades', 'recursos', 'disponibilidad', 'preferencias'], step = wizard ? Math.max(0, slugs.indexOf(params.get('paso') ?? '')) : 0
   function go(next: number) { const nextParams: Record<string, string> = {}; if (next) nextParams.paso = slugs[next]; if (rawReturn) nextParams.returnTo = rawReturn; setParams(nextParams); setEditing(false); setError(undefined); setNotice(''); requestAnimationFrame(() => document.getElementById('step-panel')?.focus()) }
   function toggleEditing(value: boolean) { setEditing(value); setError(undefined); requestAnimationFrame(() => document.getElementById('step-panel')?.focus({ preventScroll: true })) }
@@ -49,6 +50,7 @@ export function VolunteerPage() {
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); const data = new FormData(event.currentTarget); setBusy(true); setError(undefined); setNotice('')
     try {
+      if (images.current && !await images.current.save()) return
       if (formValue(data, 'displayName') !== session.user?.displayName) await api('/me', { method: 'PATCH', body: { displayName: formValue(data, 'displayName') } })
       await api('/me/volunteer-profile', { method: 'PUT', body: { biography: nullableValue(data, 'biography'), profession: nullableValue(data, 'profession'), educationLevel: nullableValue(data, 'educationLevel'), preferredModality: nullableValue(data, 'preferredModality') } })
       refresh(); setEditing(false); setNotice('Tu perfil quedó guardado.'); window.scrollTo(0, 0)
@@ -61,7 +63,7 @@ export function VolunteerPage() {
     {CapabilityStep && step > 0 && profile && <Suspense fallback={<p className="loading-state" role="status">Cargando…</p>}><CapabilityStep step={step} profile={profile} onStep={go} onSaved={refresh} /></Suspense>}
     {step === 0 && <>{(!profile || editing) ? <div className="edit-stack">{profile && <><div className="edit-heading"><h2>Personaliza tu perfil</h2><button type="button" className="action" onClick={() => toggleEditing(false)}>Volver al perfil</button></div>
       <Publication base="/me/volunteer-profile" visibility={profile.visibility} link={`/voluntarios/${profile.userId}`} onSaved={refresh}>Se ven tu nombre, presentación, oficio, modalidad e imágenes. Tu correo es privado y tu nivel educativo solo lo ve la coordinación mientras revisa tu postulación.</Publication>
-      <ImageEditor base="/me/volunteer-profile" name={session.user!.displayName} images={profile} onSaved={refresh} /></>}
+      <ImageEditor ref={images} base="/me/volunteer-profile" name={session.user!.displayName} images={profile} onSaved={refresh} /></>}
       <Card as="section" className="edit-panel">{profile ? <><h2>Tu información</h2><p className="panel-lead">Lo que cuentas de ti y cómo prefieres participar.</p></>
       : <><h2>Cuéntanos sobre ti</h2><p className="panel-lead">Tu perfil empieza privado. Podrás revisar su presentación antes de publicarlo.</p></>}<form onSubmit={event => void save(event)}>
       <div className="form-columns"><Field label="Tu nombre" name="displayName" defaultValue={session.user?.displayName} required maxLength={140} error={error} autoComplete="name" /><Field label="Profesión u oficio (opcional)" name="profession" defaultValue={profile?.profession ?? ''} maxLength={140} error={error} /></div>

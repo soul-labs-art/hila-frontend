@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, type Schemas } from '../../api/client'
@@ -7,7 +7,7 @@ import { formValue, nullableValue } from '../../shared/form-values'
 import { reviewName, reviewTone } from '../../shared/labels'
 import { OrgGate } from '../../shared/organization/OrgGate'
 import { usePageTitle } from '../../shared/page-title'
-import { ImageEditor, ProfileCard, Publication, ShareProfile, VisibilityBadge, type Organization } from '../../shared/profile/ProfileCard'
+import { ImageEditor, ProfileCard, Publication, ShareProfile, VisibilityBadge, type Organization, type PendingImages } from '../../shared/profile/ProfileCard'
 import type { OrganizationPage } from './OrganizationList'
 import { Avatar, Breadcrumbs, Card, Chip, ChipGroup, DefinitionList, EmptyState, Feedback, Field, Icon, Notice, PageHeading, Pagination, RadioCards, Row, Select, StatusBadge, Submit, TextArea, Timeline, type IconName, type TimelineItem } from '../../ui'
 
@@ -24,7 +24,7 @@ function historyItems(items: Schemas['OrganizationVerification'][], moreInfo: st
 
 /** Límite al escribir. La API admite hasta 2000 para conservar presentaciones anteriores. */
 const descriptionLimit = 600
-export function OrganizationForm({ organization, onSaved }: { organization?: Organization; onSaved?: () => void }) {
+export function OrganizationForm({ organization, beforeSave, onSaved }: { organization?: Organization; beforeSave?: () => Promise<boolean>; onSaved?: () => void }) {
   usePageTitle(organization ? 'Editar organización' : 'Registrar organización')
   const [type, setType] = useState(organization?.organizationType ?? 'FORMAL'), [busy, setBusy] = useState(false), [error, setError] = useState<unknown>()
   const territories = useTerritories()
@@ -32,6 +32,7 @@ export function OrganizationForm({ organization, onSaved }: { organization?: Org
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); const data = new FormData(event.currentTarget); setBusy(true); setError(undefined)
     try {
+      if (beforeSave && !await beforeSave()) return
       const body: Schemas['OrganizationWrite'] = { name: formValue(data, 'name'), organizationType: type,
         legalIdentifier: nullableValue(data, 'legalIdentifier'), description: formValue(data, 'description'), verificationContext: nullableValue(data, 'verificationContext'),
         publicEmail: nullableValue(data, 'publicEmail'), publicWebsite: nullableValue(data, 'publicWebsite'), serviceTerritoryId: nullableValue(data, 'serviceTerritoryId') }
@@ -60,7 +61,7 @@ export function OrganizationDetail({ summary }: { summary?: (id: string) => Reac
 }
 function OrganizationWorkspace({ org, summary }: { org: Organization; summary?: ReactNode }) {
   const { id } = org, owner = org.myRole === 'ORG_OWNER'
-  const [editing, setEditing] = useState(false)
+  const [editing, setEditing] = useState(false), images = useRef<PendingImages>(null)
   const members = useQuery({ queryKey: ['memberships', id], queryFn: () => api<Page<Schemas['Membership']>>(`/organizations/${id}/memberships?size=100`), enabled: owner, retry: false })
   const territories = useTerritories()
   const [error, setError] = useState<unknown>(), [busy, setBusy] = useState(false), [notice, setNotice] = useState('')
@@ -71,8 +72,8 @@ function OrganizationWorkspace({ org, summary }: { org: Organization; summary?: 
   function toggleEditing(value: boolean) { setEditing(value); setError(undefined); setNotice(''); window.scrollTo(0, 0) }
   if (editing && owner) return <>{breadcrumbs}<PageHeading title="Personaliza la organización" lead="Cuida la información que presenta a tu organización."><button type="button" className="action" onClick={() => toggleEditing(false)}>Volver al perfil</button></PageHeading>
     <div className="edit-stack"><Publication base={`/organizations/${id}`} visibility={org.visibility} disabled={org.verificationStatus !== 'APPROVED'} link={`/organizaciones/${id}`} onSaved={refresh}>Se ven el nombre, la presentación, el territorio, el correo y el sitio web públicos, y las imágenes. El identificador legal y las referencias de la revisión no se publican. La aprobación no constituye una certificación legal.</Publication>
-      <ImageEditor base={`/organizations/${id}`} name={org.name} images={org} avatarName="el logotipo" onSaved={refresh} />
-      <OrganizationForm organization={org} onSaved={() => { toggleEditing(false); setNotice('La información quedó guardada.') }} /></div></>
+      <ImageEditor ref={images} base={`/organizations/${id}`} name={org.name} images={org} avatarName="el logotipo" onSaved={refresh} />
+      <OrganizationForm organization={org} beforeSave={async () => await images.current?.save() ?? true} onSaved={() => { toggleEditing(false); setNotice('La información quedó guardada.') }} /></div></>
   const approved = org.verificationStatus === 'APPROVED', isPublic = org.visibility === 'PUBLIC'
   const canResubmit = owner && (org.verificationStatus === 'REJECTED' || (org.verificationStatus === 'PENDING' && history.data?.items[0]?.decision === 'MORE_INFO'))
   async function resubmit(event: FormEvent<HTMLFormElement>) {

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState, type ChangeEvent, type Ref } from 'react'
 import { Link } from 'react-router-dom'
 import { api, type Schemas } from '../../api/client'
 import { Avatar, Card, Feedback, FilePicker, Leaves, Notice, StatusBadge } from '../../ui'
@@ -11,11 +11,21 @@ export function ProfileCard({ name, description, subtitle, avatar, cover, headin
 }
 
 type Slot = 'avatar' | 'cover'
+/** Guarda las imágenes elegidas que siguen sin guardar; `false` si alguna falla, con el motivo a la vista. */
+export type PendingImages = { save: () => Promise<boolean> }
 /** Vista previa de la cabecera del perfil; cada imagen se cambia sobre el lugar que ocupa. */
-export function ImageEditor({ base, name, images, avatarName = 'la foto', onSaved }: { base: string; name: string; images: ProfileImages; avatarName?: 'la foto' | 'el logotipo'; onSaved: () => void }) {
+export function ImageEditor({ base, name, images, avatarName = 'la foto', onSaved, ref }: { ref?: Ref<PendingImages>; base: string; name: string; images: ProfileImages; avatarName?: 'la foto' | 'el logotipo'; onSaved: () => void }) {
   const avatar = useImageSlot(base, 'avatar', avatarName, onSaved), cover = useImageSlot(base, 'cover', 'la portada', onSaved)
+  const heading = useRef<HTMLHeadingElement>(null)
+  useImperativeHandle(ref, () => ({ save: async () => {
+    // Una tras otra: ambas modifican el mismo perfil.
+    const coverSaved = await cover.upload(), avatarSaved = await avatar.upload()
+    if (coverSaved && avatarSaved) return true
+    heading.current?.focus({ preventScroll: true }); heading.current?.scrollIntoView({ block: 'center' })
+    return false
+  } }))
   const avatarUrl = avatar.preview || images.avatar?.url, coverUrl = cover.preview || images.cover?.url
-  return <Card as="section" className="section-card image-editor"><h2>Tu imagen en Hila</h2><p>Así se ve la parte de arriba de tu perfil. Usa JPEG o PNG de hasta 10 MB; centramos el recorte por ti.</p>
+  return <Card as="section" className="section-card image-editor"><h2 ref={heading} tabIndex={-1}>Tu imagen en Hila</h2><p>Así se ve la parte de arriba de tu perfil. Usa JPEG o PNG de hasta 10 MB; centramos el recorte por ti.</p>
     <div className="image-stage"><div className="profile-cover">{coverUrl ? <img src={coverUrl} alt="Vista previa de la portada" /> : <Leaves variant="jardin" />}</div>
       <SlotActions className="is-cover" slot={cover} saved={!!images.cover} />
       <div className="profile-avatar">{avatarUrl ? <img src={avatarUrl} alt={`Vista previa de ${avatarName}`} /> : <Avatar name={name} size="xl" />}</div>
@@ -32,11 +42,14 @@ function useImageSlot(base: string, slot: Slot, name: string, onSaved: () => voi
   const [file, setFile] = useState<File>(), [preview, setPreview] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState<unknown>(), [notice, setNotice] = useState('')
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview) }, [preview])
   function choose(value?: File) { setFile(value); setPreview(value ? URL.createObjectURL(value) : '') }
-  async function upload() {
-    if (!file) return
+  const running = useRef<Promise<boolean>>(undefined)
+  /** Si ya se está guardando, espera ese mismo envío en lugar de repetirlo. */
+  function upload() { return running.current ??= send().finally(() => { running.current = undefined }) }
+  async function send() {
+    if (!file) return true
     setBusy(true); setError(undefined); setNotice('')
-    try { const body = new FormData(); body.set('file', file); await api<ImageRef>(`${base}/images/${slot}`, { method: 'PUT', body }); choose(undefined); setNotice(`Guardamos ${name}.`); onSaved() }
-    catch (value) { setError(value) } finally { setBusy(false) }
+    try { const body = new FormData(); body.set('file', file); await api<ImageRef>(`${base}/images/${slot}`, { method: 'PUT', body }); choose(undefined); setNotice(`Guardamos ${name}.`); onSaved(); return true }
+    catch (value) { setError(value); return false } finally { setBusy(false) }
   }
   async function remove() {
     setBusy(true); setError(undefined); setNotice('')
