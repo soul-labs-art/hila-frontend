@@ -60,7 +60,7 @@ function AlertsBox() {
   if (volunteer.isPending || policies.isPending) return null
   if (volunteer.error || policies.error) return <Feedback error={volunteer.error ?? policies.error} />
   return <div className="alerts-box"><Notice icon="sprout">Puedes preparar tu perfil sin pertenecer a una organización. <Link to="/mi-perfil">Ir a mi perfil</Link></Notice>
-    {volunteer.data ? <><Feedback error={error} success={notice} /><Card tone="flat" className="alerts-card"><Toggle icon="mail" label="Recibir avisos por correo" hint="Te escribimos cuando haya oportunidades que encajen con tu perfil." checked={!!volunteer.data.emailOpportunityAlerts} disabled={busy || !policy} onChange={value => void change(value)} onText="Activados" offText="Desactivados" /></Card></>
+    {volunteer.data ? <><Feedback error={error} success={notice} /><Card tone="flat" className="alerts-card">{policy && <details className="policy"><summary>{policy.title}</summary><div tabIndex={0}>{policy.content}</div></details>}<Toggle icon="mail" label="Recibir avisos por correo" hint="Te escribimos cuando haya oportunidades que encajen con tu perfil." checked={!!volunteer.data.emailOpportunityAlerts} disabled={busy || !policy} onChange={value => void change(value)} onText="Activados" offText="Desactivados" /></Card></>
       : <Notice icon="person">Para recibir avisos necesitas tu perfil voluntario. <Link to="/mi-perfil">Crear mi perfil</Link></Notice>}
   </div>
 }
@@ -154,7 +154,9 @@ export function Explore() {
       <div className="explore-results" aria-busy={needs.isFetching}>
         {needs.error ? <><Feedback error={needs.error} /><button type="button" className="action" onClick={() => void needs.refetch()}>Volver a intentar</button></>
           : needs.isPending ? <><p className="sr-only" role="status">Cargando oportunidades…</p><Skeleton /></>
-          : bare ? <EmptyState className="explore-empty" title="Aún no hay oportunidades publicadas">Cuando las organizaciones publiquen necesidades, las verás aquí.{user && features.notifications && ' Activa los avisos si quieres enterarte primero.'}</EmptyState>
+          : bare ? <EmptyState className="explore-empty" title="Aún no hay oportunidades publicadas" action={
+            !user && <Link className="action primary" to="/">Conocer Hila</Link>
+          }>Aquí encontrarás las próximas convocatorias de voluntariado.</EmptyState>
           : <><div className="result-bar"><p className="result-count" role="status">{badRange ? 'Revisa el rango de fechas.' : `${total} ${total === 1 ? 'oportunidad encontrada' : 'oportunidades encontradas'}`}</p><p className="result-order">Primero las más próximas</p></div>
             {empty ? <EmptyState title="Ninguna oportunidad coincide con tus filtros" action={<button type="button" className="action primary" onClick={clear}>Limpiar filtros</button>}>Prueba con otro territorio, otra fecha o quita alguna habilidad.</EmptyState>
               : <ul className="need-grid">{items.map(need => <NeedCard key={need.id} need={need} territories={territories.data?.items ?? []} from={from} />)}</ul>}
@@ -194,7 +196,7 @@ function Compatibility({ need, hasProfile }: { need: Need; hasProfile: boolean }
 }
 
 const statusCopy = { ACCEPTED: 'Te aceptaron en esta actividad', REJECTED: 'Esta vez no continuaron con tu postulación', WITHDRAWN: 'Retiraste tu postulación' } as const
-function Apply({ need, hasProfile }: { need: Need; hasProfile: boolean }) {
+function Apply({ need, hasProfile, returnTo }: { need: Need; hasProfile: boolean; returnTo: string }) {
   const client = useQueryClient(), [form, setForm] = useState(false), [confirm, setConfirm] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState<unknown>(), [notice, setNotice] = useState('')
   const mine = useQuery(myApplications)
   const current = mine.data?.find(item => item.needId === need.id)
@@ -210,20 +212,22 @@ function Apply({ need, hasProfile }: { need: Need; hasProfile: boolean }) {
   }
   if (mine.isPending) return <p className="loading-state" role="status">Consultando tu postulación…</p>
   if (mine.error) return <><Feedback error={mine.error} /><button type="button" className="action" onClick={() => void mine.refetch()}>Volver a intentar</button></>
-  const feedback = <><Feedback error={error} success={notice} />{code === 'PROFILE_NOT_FOUND' && <p><Link to="/mi-perfil">Crear mi perfil</Link></p>}</>
+  const feedback = <><Feedback error={error} success={notice} />{code === 'PROFILE_NOT_FOUND' && <p><Link to={`/mi-perfil?returnTo=${returnTo}`} state={{ returnLabel: need.title }}>Crear mi perfil</Link></p>}</>
   if (current) return <div className="apply-box">{feedback}
     {current.status === 'APPLIED' ? <><Notice icon="people"><strong>La organización revisa tu postulación.</strong> Te avisaremos cuando responda.</Notice>
       {features.applications && <Link className="text-button" to={`/actividad/${current.id}`}>Ver el estado en Mi actividad</Link>}
       {confirm ? <div className="confirm-box" role="group" aria-label="Confirmar retiro"><Notice tone="warning">Si retiras tu postulación no podrás volver a postularte a esta actividad.</Notice><div className="actions"><button type="button" className="action primary" disabled={busy} onClick={() => void withdraw(current.id)}>{busy ? 'Retirando…' : 'Sí, retirar'}</button><button type="button" className="action" disabled={busy} onClick={() => setConfirm(false)}>Mejor no</button></div></div>
         : <button type="button" className="action block" onClick={() => { setConfirm(true); setNotice('') }}>Retirar postulación</button>}</>
-      : <><div role="status"><Notice tone={current.status === 'ACCEPTED' ? 'success' : 'info'} icon={current.status === 'ACCEPTED' ? 'checkCircle' : 'info'}><strong>{statusCopy[current.status]}.</strong>{current.status === 'ACCEPTED' && current.commitmentStatus === 'NOT_CONFIRMED' && need.status === 'PUBLISHED' && !isPast(need.startsAt) && ' Confirma tu compromiso si puedes asistir: aceptar no reserva tu cupo.'}{current.status === 'WITHDRAWN' && ' Solo se permite una postulación por persona en cada actividad.'}{current.decisionReason && <> Motivo: {current.decisionReason}</>}</Notice></div>
+      : <><div role="status"><Notice tone={current.status === 'ACCEPTED' ? 'success' : 'info'} icon={current.status === 'ACCEPTED' ? 'checkCircle' : 'info'}><strong>{statusCopy[current.status]}.</strong>{current.status === 'ACCEPTED' && current.commitmentStatus === 'NOT_CONFIRMED' && need.status === 'PUBLISHED' && !isPast(need.startsAt) && (need.slotsAvailable === 0 ? ' No quedan cupos disponibles para confirmar tu compromiso.' : ' Confirma tu compromiso si puedes asistir: aceptar no reserva tu cupo.')}{current.status === 'WITHDRAWN' && ' Solo se permite una postulación por persona en cada actividad.'}{current.decisionReason && <> Motivo: {current.decisionReason}</>}</Notice></div>
         {current.status === 'ACCEPTED' && <Link className="action primary block" to={`/actividad/${current.id}`}>Ver mi actividad<Icon name="arrowRight" size={20} /></Link>}</>}</div>
   if (need.status !== 'PUBLISHED') return <div className="apply-box">{feedback}<Notice icon="clock">Esta actividad ya no recibe postulaciones.</Notice></div>
   if (isPast(need.startsAt)) return <div className="apply-box">{feedback}<Notice icon="clock">Esta actividad ya empezó, así que no recibe más postulaciones.</Notice></div>
-  if (!hasProfile) return <div className="apply-box">{feedback}<Notice icon="person">Para postularte necesitas tu perfil voluntario.</Notice><Link className="action primary block" to="/mi-perfil">Crear mi perfil<Icon name="arrowRight" size={20} /></Link></div>
+  if (!hasProfile) return <div className="apply-box">{feedback}<Notice icon="person">Para postularte necesitas crear primero tu perfil voluntario. Al guardarlo podrás volver a esta actividad.</Notice><Link className="action primary block" to={`/mi-perfil?returnTo=${returnTo}`} state={{ returnLabel: need.title }}>Crear mi perfil<Icon name="arrowRight" size={20} /></Link></div>
   return <div className="apply-box">{feedback}
-    {need.slotsAvailable === 0 ? <Notice tone="warning" icon="people">Los cupos de esta actividad están completos por ahora.</Notice> : <Notice icon="people">La organización revisa tu postulación y decide. Postularte no reserva un cupo.</Notice>}
-    {form ? <form className="apply-form" onSubmit={event => void submit(event)}><TextArea label="Mensaje para la organización (opcional)" name="message" rows={4} maxLength={1200} autoFocus hint="Cuéntales por qué te interesa. Hasta 1200 caracteres." error={error} /><div className="form-actions"><Submit busy={busy} busyLabel="Enviando…">Enviar postulación</Submit><button type="button" className="text-button" disabled={busy} onClick={() => setForm(false)}>Cancelar</button></div></form>
+    {need.slotsAvailable === 0 ? <Notice tone="warning" icon="people">Los cupos de esta actividad están completos por ahora.</Notice> : <Notice icon="people">Te postulas para participar como voluntario en este turno. {need.organization.name} revisa tu solicitud y te avisa; postularte no reserva el cupo.</Notice>}
+    {form ? <form className="apply-form" onSubmit={event => void submit(event)}>
+      <Notice icon="lock"><p><strong>Qué compartes con {need.organization.name}:</strong> tu nombre, presentación, habilidades, disponibilidad, ocupación, modalidad y nivel educativo mientras tu postulación esté abierta o confirmada. Si la retiras o se cierra, dejarán de ver cambios nuevos en tu perfil.</p><p><Link to={`/mi-perfil?returnTo=${returnTo}`} state={{ returnLabel: need.title }}>Revisar mi perfil antes de enviar</Link></p></Notice>
+      <TextArea label="Mensaje para la organización (opcional)" name="message" rows={4} maxLength={1200} autoFocus hint="Cuéntales por qué te interesa ayudar en este turno. Hasta 1200 caracteres." error={error} /><div className="form-actions"><Submit busy={busy} busyLabel="Enviando…">Enviar postulación</Submit><button type="button" className="text-button" disabled={busy} onClick={() => setForm(false)}>Cancelar</button></div></form>
       : <button type="button" className="action primary block" disabled={need.slotsAvailable === 0} onClick={() => { setForm(true); setNotice(''); setError(undefined) }}>Postularme<Icon name="arrowRight" size={20} /></button>}
   </div>
 }
@@ -273,13 +277,6 @@ export function NeedDetail() {
       <div className="need-hero"><img src={photoSrc(pic, 1600)} alt={photo(pic).alt} style={{ objectPosition: photo(pic).focus }} /></div>
       <h1>{need.title}</h1>
       <ul className="need-meta"><Meta icon="people">{organization}</Meta><Meta icon="pin">{placeLabel(need, territories.data?.items ?? [])}</Meta><Meta icon="calendar">{whenLabel(need)}</Meta><Meta icon="person">{slotsLabel(need)}</Meta></ul></div>
-    <aside className="need-aside" aria-label="Tu participación"><Card>{loading ? <p className="loading-state" role="status">Consultando tu sesión…</p> : user ? <>
-      {need.status === 'PUBLISHED' && <Compatibility need={need} hasProfile={hasProfile} />}
-      {features.applications && <Apply need={need} hasProfile={hasProfile} />}
-    </> : canSignInToApply && features.applications ? <>
-      <Notice icon="person">Ingresa para postularte a esta actividad.</Notice>
-      <Link className="action primary block" to={`/ingresar?returnTo=${returnTo}`}>Ingresar para postularme<Icon name="arrowRight" size={20} /></Link>
-    </> : <Notice icon="clock">{takingApplications ? 'Los cupos de esta actividad están completos.' : 'Esta actividad ya no recibe postulaciones.'}</Notice>}</Card></aside>
     <div className="need-main">
       <Card as="section" aria-labelledby="about-title"><h2 id="about-title">Sobre esta actividad</h2><p className="need-summary">{need.summary}</p><p className="preserve-lines">{need.description}</p>
         <DefinitionList items={[{ icon: 'pin', term: 'Modalidad', children: modalityName(need.modality) }, { icon: 'alert', term: 'Nivel de riesgo', children: need.riskLevel === 'LOW' ? 'Bajo' : 'Moderado' }, { icon: 'people', term: 'Organización', children: <>{need.organization.organizationType === 'FORMAL' ? 'Organización formal' : 'Colectivo comunitario'}: {organization}</> }]} /></Card>
@@ -290,5 +287,12 @@ export function NeedDetail() {
       {need.conditions && <Card as="section" aria-labelledby="conditions-title"><h2 id="conditions-title">Condiciones</h2><p className="preserve-lines">{need.conditions}</p></Card>}
       {user && <ReportOpportunity key={need.id} needId={need.id} />}
     </div>
+    <aside className="need-aside" aria-label="Tu participación"><Card>{loading ? <p className="loading-state" role="status">Consultando tu sesión…</p> : user ? <>
+      {need.status === 'PUBLISHED' && <Compatibility need={need} hasProfile={hasProfile} />}
+      {features.applications && <Apply need={need} hasProfile={hasProfile} returnTo={returnTo} />}
+    </> : canSignInToApply && features.applications ? <>
+      <Notice icon="person">Ingresa para postularte a esta actividad.</Notice>
+      <Link className="action primary block" to={`/ingresar?returnTo=${returnTo}`}>Ingresar para postularme<Icon name="arrowRight" size={20} /></Link>
+    </> : <Notice icon="clock">{takingApplications ? 'Los cupos de esta actividad están completos.' : 'Esta actividad ya no recibe postulaciones.'}</Notice>}</Card></aside>
   </article>
 }

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Link, Route, Routes } from 'react-router-dom'
+import { Link, Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import Landing from './Landing'
 import { CheckEmail, ForgotAccess, Login, Register, ResetAccess, VerifyEmail } from './Access'
 import { Account, OrganizationList, PublicProfile, VolunteerPage } from './Profiles'
@@ -14,6 +14,9 @@ import './App.css'
 import './workspace.css'
 import './ui/ui.css'
 
+const Support = lazy(() => import('./Support').then(module => ({ default: module.Support })))
+const Tracking = lazy(() => import('./Support').then(module => ({ default: module.Tracking })))
+const SupportInbox = lazy(() => import('./Support').then(module => ({ default: module.SupportInbox })))
 const Gallery = import.meta.env.DEV ? lazy(() => import('./ui/Gallery')) : null
 const Explore = features.opportunities ? lazy(() => import('./Explore').then(module => ({ default: module.Explore }))) : null
 const NeedDetail = features.opportunities ? lazy(() => import('./Explore').then(module => ({ default: module.NeedDetail }))) : null
@@ -39,6 +42,8 @@ function NotFound() {
 }
 export default function App() {
   return <Routes><Route path="/" element={<Landing />} /><Route element={<Shell />}>
+    <Route path="pqr" element={<Suspense fallback={null}><Support /></Suspense>} />
+    <Route path="pqr/seguimiento" element={<Suspense fallback={null}><Tracking /></Suspense>} />
     <Route path="ingresar" element={<GuestOnly><Login /></GuestOnly>} /><Route path="registro" element={<GuestOnly><Register /></GuestOnly>} />
     <Route path="registro/enviado" element={<CheckEmail />} /><Route path="verificar-correo" element={<VerifyEmail />} />
     <Route path="recuperar-acceso" element={<ForgotAccess />} /><Route path="restablecer-acceso" element={<ResetAccess />} />
@@ -46,7 +51,6 @@ export default function App() {
     <Route path="mis-organizaciones" element={<Protected><OrganizationList /></Protected>} /><Route path="organizaciones/nueva" element={<Protected><OrganizationForm /></Protected>} />
     <Route path="organizaciones/:id/editar" element={<Protected><OrganizationDetail /></Protected>} />
     <Route path="voluntarios/:id" element={<PublicProfile />} /><Route path="organizaciones/:id" element={<PublicProfile organization />} />
-    <Route path="admin/organizaciones" element={<Protected admin><AdminOrganizations /></Protected>} /><Route path="admin/organizaciones/:id" element={<Protected admin><AdminReview /></Protected>} />
     {Explore && NeedDetail && <><Route path="explorar" element={<Suspense fallback={null}><Explore /></Suspense>} /><Route path="explorar/:needId" element={<Suspense fallback={null}><NeedDetail /></Suspense>} /></>}
     {ActivityList && ActivityDetail && <><Route path="actividad" element={<Protected><Suspense fallback={null}><ActivityList /></Suspense></Protected>} /><Route path="actividad/:applicationId" element={<Protected><Suspense fallback={null}><ActivityDetail /></Suspense></Protected>} /></>}
     {Notices && <Route path="avisos" element={<Protected><Suspense fallback={null}><Notices /></Suspense></Protected>} />}
@@ -54,8 +58,13 @@ export default function App() {
     {ApplicationNeeds && ApplicationBoard && <><Route path="organizaciones/:id/postulaciones" element={<Protected><Suspense fallback={null}><ApplicationNeeds /></Suspense></Protected>} /><Route path="organizaciones/:id/necesidades/:needId/postulaciones" element={<Protected><Suspense fallback={null}><ApplicationBoard /></Suspense></Protected>} /></>}
     {ParticipationNeeds && Closure && <><Route path="organizaciones/:id/participacion" element={<Protected><Suspense fallback={null}><ParticipationNeeds /></Suspense></Protected>} /><Route path="organizaciones/:id/necesidades/:needId/cierre" element={<Protected><Suspense fallback={null}><Closure /></Suspense></Protected>} /></>}
     {Team && <Route path="organizaciones/:id/equipo" element={<Protected><Suspense fallback={null}><Team /></Suspense></Protected>} />}
-    {AdminPilot && <Route path="admin/piloto" element={<Protected admin><Suspense fallback={null}><AdminPilot /></Suspense></Protected>} />}
-    {AdminCatalogs && AdminUsers && AdminAudit && <><Route path="admin/catalogos" element={<Protected admin><Suspense fallback={null}><AdminCatalogs /></Suspense></Protected>} /><Route path="admin/usuarios" element={<Protected admin><Suspense fallback={null}><AdminUsers /></Suspense></Protected>} /><Route path="admin/trazabilidad" element={<Protected admin><Suspense fallback={null}><AdminAudit /></Suspense></Protected>} /></>}
+    <Route path="admin" element={<Protected admin><Outlet /></Protected>}>
+      <Route index element={<Navigate replace to="/admin/organizaciones" />} />
+      <Route path="pqr" element={<Suspense fallback={null}><SupportInbox /></Suspense>} />
+      <Route path="organizaciones" element={<AdminOrganizations />} /><Route path="organizaciones/:id" element={<AdminReview />} />
+      {AdminPilot && <Route path="piloto" element={<Suspense fallback={null}><AdminPilot /></Suspense>} />}
+      {AdminCatalogs && AdminUsers && AdminAudit && <><Route path="catalogos" element={<Suspense fallback={null}><AdminCatalogs /></Suspense>} /><Route path="usuarios" element={<Suspense fallback={null}><AdminUsers /></Suspense>} /><Route path="trazabilidad" element={<Suspense fallback={null}><AdminAudit /></Suspense>} /></>}
+    </Route>
     {Gallery && <Route path="guia-ui" element={<Suspense fallback={null}><Gallery /></Suspense>} />}
     <Route path="*" element={<NotFound />} />
   </Route></Routes>

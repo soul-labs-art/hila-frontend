@@ -63,12 +63,12 @@
 @media (max-width: 520px) { .evidence-list li { grid-template-columns: 44px minmax(0, 1fr); } .evidence-list .action { grid-column: 1 / -1; } }
 
 /* Diálogo de confirmación (<dialog> nativo) */
-.dialog { width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--paper); color: var(--ink); box-shadow: var(--shadow-lift); }
+.dialog { width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--paper); color: var(--ink); box-shadow: var(--shadow-lift); overflow-y: auto; }
 .dialog::backdrop { background: rgb(46 38 35 / .55); }
-.dialog-body { display: grid; gap: 14px; padding: 24px; }
+.dialog-body { display: grid; gap: 14px; padding: 24px 24px 0; }
 .workspace-content .dialog-body h2 { margin: 0; font-size: 1.4rem; color: var(--clay-deep); }
 .dialog-body p { margin: 0; }
-.dialog-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+.dialog-actions { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; padding: 14px 0 20px; border-top: 1px solid var(--hairline); background: var(--paper); }
 .dialog-actions .action { flex: 1 1 150px; }
 
 @media (min-width: 960px) {

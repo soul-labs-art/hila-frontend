@@ -69,6 +69,53 @@ html {
   scroll-behavior: smooth;
 }
 
+/* La barra de página solo se sustituye cuando el control compartido está disponible. */
+html.has-page-scrollbar, html:has(.is-login) { scrollbar-width: none; }
+html.has-page-scrollbar::-webkit-scrollbar, html:has(.is-login)::-webkit-scrollbar { display: none; }
+html:has(.is-login) .page-scrollbar { display: none; }
+
+.page-scrollbar {
+  position: fixed; z-index: 100; top: 8px; right: 2px; bottom: 8px;
+  width: 16px; display: grid; place-items: center;
+  background: transparent;
+}
+.page-scrollbar input {
+  appearance: none; writing-mode: vertical-lr; direction: ltr;
+  width: 16px; height: 100%; margin: 0; padding: 0;
+  border: 0; background: transparent; cursor: pointer;
+}
+.page-scrollbar input::-webkit-slider-runnable-track {
+  width: 12px; height: 100%; border-radius: 9999px; background: transparent;
+}
+.page-scrollbar input::-webkit-slider-thumb {
+  appearance: none; width: 12px; height: var(--thumb-size);
+  border: 3px solid transparent; border-radius: 9999px;
+  background-color: rgb(140 64 46 / 0.42); background-clip: padding-box;
+  transition: background-color 180ms ease, border-width 180ms ease;
+}
+.page-scrollbar input:hover::-webkit-slider-thumb {
+  border-width: 2px; background-color: rgb(140 64 46 / 0.72);
+}
+.page-scrollbar input:active::-webkit-slider-thumb {
+  border-width: 2px; background-color: rgb(111 49 35 / 0.9);
+}
+.page-scrollbar input::-moz-range-track {
+  width: 12px; border-radius: 9999px; background: transparent;
+}
+.page-scrollbar input::-moz-range-thumb {
+  width: 12px; height: var(--thumb-size);
+  border: 3px solid transparent; border-radius: 9999px;
+  background-color: rgb(140 64 46 / 0.42); background-clip: padding-box;
+  transition: background-color 180ms ease, border-width 180ms ease;
+}
+.page-scrollbar input:hover::-moz-range-thumb {
+  border-width: 2px; background-color: rgb(140 64 46 / 0.72);
+}
+.page-scrollbar input:active::-moz-range-thumb {
+  border-width: 2px; background-color: rgb(111 49 35 / 0.9);
+}
+.page-scrollbar input:focus-visible { outline: 3px solid var(--sun); outline-offset: -2px; border-radius: 9999px; }
+
 body {
   min-width: 320px;
   min-height: 100vh;

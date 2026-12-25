@@ -34,7 +34,7 @@ function Landing() {
           <div className="hero-copy">
             <p className="hero-location">
               <span className="location-mark" aria-hidden="true" />
-              Piloto en preparación · Medellín y Valle de Aburrá
+              Medellín y Valle de Aburrá
             </p>
             <h1 id="hero-title">Lo que sabes hacer puede encontrar dónde hace falta.</h1>
             <p className="hero-description">
@@ -117,18 +117,17 @@ function Landing() {
           </article>
         </section>
 
-        <section className="pilot-section" id="estado" aria-labelledby="pilot-title">
+        <section className="pilot-section" id="participar" aria-labelledby="participate-title">
           <div className="pilot-inner content-width">
             <div>
-              <p className="section-kicker">Hila está preparando su piloto</p>
-              <h2 id="pilot-title">Las primeras oportunidades se abrirán con organizaciones del territorio.</h2>
+              <h2 id="participate-title">Encuentra dónde aportar.</h2>
             </div>
             <div className="pilot-aside">
               <p className="pilot-note">
-                Ya puedes crear tu cuenta y preparar tu perfil. Las organizaciones del territorio publican sus convocatorias en Explorar.
+                Completa tu perfil para encontrar convocatorias que encajen con lo que sabes hacer.
               </p>
               <Link className="button button-light" to={user ? '/mi-perfil' : '/registro'}>
-                {user ? 'Preparar mi perfil' : 'Crear mi cuenta'}
+                {user ? 'Ir a mi perfil' : 'Crear mi cuenta'}
               </Link>
             </div>
           </div>
@@ -140,6 +139,7 @@ function Landing() {
           <img src="/brand/hila-wordmark-delgado.png" alt="" />
         </a>
         <p>Una red para que el apoyo llegue con claridad y cuidado.</p>
+        <Link to="/pqr">Ayuda y PQR</Link>
         <a href="#inicio">Volver al inicio</a>
       </footer>
     </div>

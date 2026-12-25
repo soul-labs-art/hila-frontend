@@ -65,6 +65,8 @@
 .inline-note svg { flex: none; margin-top: 2px; color: var(--clay); }
 .ne-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; align-items: start; }
 .ne-grid > * { grid-column: span 12; min-width: 0; }
+.workspace-content .ne-section { margin: 8px 0 -6px; padding-top: 14px; border-top: 1px solid var(--hairline); font: 700 1.05rem/1.3 'DM Sans', sans-serif; letter-spacing: 0; color: var(--clay-deep); }
+.ne-grid > .f-full:first-child .ne-section { margin-top: 0; padding-top: 0; border-top: 0; }
 .ne-grid > .f-time { grid-column: span 6; }
 .ne-form .form-field textarea { min-height: 88px; }
 .input-wrap .lead-icon { position: absolute; left: 14px; color: var(--clay); pointer-events: none; }

@@ -71,12 +71,12 @@ export function OrgSummary({ id }: { id: string }) {
   const org = query.data, list = needs.data ?? [], cs = causes.data ?? [], by = (fn: (need: Managed) => boolean) => list.filter(fn).length
   const drafts = by(need => need.status === 'DRAFT'), live = by(need => need.status === 'PUBLISHED' && needLook(need).label === 'Publicada'), toClose = by(need => needLook(need).label === 'Por cerrar'), closed = by(need => need.status === 'CLOSED'), cancelled = by(need => need.status === 'CANCELLED')
   const base = `/organizaciones/${id}`
-  const next: { text: string; to: string; label: string } = !cs.length ? { text: 'Empieza creando la primera causa de tu organización.', to: `${base}/causas`, label: 'Crear una causa' }
+  const next: { text: string; to: string; label: string } = !cs.length ? { text: 'Las causas agrupan las convocatorias de un mismo tema. Crea la primera para empezar.', to: `${base}/causas`, label: 'Crear una causa' }
     : toClose ? { text: `${toClose === 1 ? 'Una actividad ya terminó' : `${toClose} actividades ya terminaron`}: registra su resultado para cerrarlas.`, to: `${base}/necesidades?estado=publicada`, label: 'Ver las que faltan' }
-    : !list.length ? { text: 'Ya tienes causas. Ahora describe la primera necesidad.', to: `${base}/necesidades/nueva`, label: 'Crear una necesidad' }
+    : !list.length ? { text: 'Ya tienes causas. Ahora crea la primera convocatoria para recibir voluntarios.', to: `${base}/necesidades/nueva`, label: 'Crear convocatoria' }
     : drafts && org.verificationStatus === 'APPROVED' ? { text: `Tienes ${drafts === 1 ? 'un borrador listo' : `${drafts} borradores`} para revisar y publicar.`, to: `${base}/necesidades?estado=borrador`, label: 'Ver borradores' }
-    : org.verificationStatus !== 'APPROVED' ? { text: 'Mientras Hila revisa tu organización puedes preparar borradores y causas.', to: `${base}/necesidades/nueva`, label: 'Preparar una necesidad' }
-    : { text: 'Todo está al día. Cuando surja otra necesidad, créala desde aquí.', to: `${base}/necesidades/nueva`, label: 'Crear una necesidad' }
+    : org.verificationStatus !== 'APPROVED' ? { text: 'Mientras Hila revisa tu organización puedes preparar borradores y causas.', to: `${base}/necesidades/nueva`, label: 'Preparar convocatoria' }
+    : { text: 'Todo está al día. Cuando necesites apoyo, crea una nueva convocatoria desde aquí.', to: `${base}/necesidades/nueva`, label: 'Crear convocatoria' }
   const stat = (value: number, label: string, to: string) => <li><Link to={to}><strong>{value}</strong><span>{label}</span></Link></li>
   return <Card as="section" className="org-summary" aria-labelledby="summary-title"><h2 id="summary-title">Causas y necesidades</h2>
     <ul className="stat-grid" aria-label="Conteos">{stat(cs.filter(item => item.status === 'ACTIVE').length, cs.filter(item => item.status === 'ACTIVE').length === 1 ? 'causa activa' : 'causas activas', `${base}/causas`)}{stat(drafts, drafts === 1 ? 'borrador' : 'borradores', `${base}/necesidades?estado=borrador`)}{stat(live + toClose, live + toClose === 1 ? 'publicada' : 'publicadas', `${base}/necesidades?estado=publicada`)}{stat(closed, closed === 1 ? 'cerrada' : 'cerradas', `${base}/necesidades?estado=cerrada`)}{cancelled > 0 && stat(cancelled, cancelled === 1 ? 'cancelada' : 'canceladas', `${base}/necesidades?estado=cancelada`)}</ul>

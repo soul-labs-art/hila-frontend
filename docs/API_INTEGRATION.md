@@ -1,8 +1,14 @@
 # Integración con la API
 
-El backend es dueño del contrato. La copia en [openapi/hila-v1.json](../openapi/hila-v1.json) permite generar [tipos TypeScript](../src/api/schema.d.ts) sin una API ejecutándose. OpenAPI 1.0.0 define las 106 operaciones del MVP como implementadas.
+El backend es dueño del contrato. La copia en [openapi/hila-v1.json](../openapi/hila-v1.json) permite generar [tipos TypeScript](../src/api/schema.d.ts) sin una API ejecutándose. OpenAPI 1.0.0 define las 113 operaciones del MVP como implementadas.
 
 La fuente canónica y las reglas de sesión, transiciones y privacidad están en `hila-backend/openapi/hila-v1.json` y `hila-backend/docs/API_CONTRACT.md`. En GitHub: [contrato](https://github.com/soul-labs-art/hila-backend/blob/main/openapi/hila-v1.json) y [guía](https://github.com/soul-labs-art/hila-backend/blob/main/docs/API_CONTRACT.md).
+
+## Navegación y permisos
+
+Desde el ingreso, «Inicio» abre la portada. El catálogo y los enlaces a convocatorias públicas se pueden consultar sin sesión. Una ruta privada dirige al ingreso y conserva la ruta interna y sus parámetros en `returnTo`. Un destino externo o que vuelva al formulario de acceso se descarta.
+
+La sección `/admin` exige `ADMIN`. Para gestionar una organización, `OrgGate` consulta el detalle privado y exige `myRole` igual a `ORG_OWNER` o `ORG_COORDINATOR`. Solo el responsable edita el perfil y administra integrantes. Una cuenta de administración sin membresía conserva la lectura del equipo para revisión. La API decide los permisos sobre los datos en cada solicitud.
 
 ## Actualizar los tipos
 
@@ -45,7 +51,7 @@ Los tipos describen compilación, no validan JSON recibido ni prueban que un end
 - Sesión mediante cookie `HttpOnly`, `SameSite=Lax`, `Secure` en producción. No guardar credenciales ni tokens de acceso en `localStorage`.
 - Obtener `GET /auth/csrf` antes de cualquier escritura, incluidas las públicas, y enviar `X-CSRF-TOKEN` con la cookie. Renovar el token después de login/logout o expiración y conservarlo solo en memoria.
 - Restaurar cuenta con `GET /me`; un `401` significa sesión ausente/vencida. Un `403` puede ser CSRF o permiso, y se distingue por `code`. No reintentar automáticamente una escritura tras un fallo de red.
-- Leer políticas vigentes antes del registro o activar avisos; enviar su versión y consentimiento explícito. No precargar casillas de aceptación. Los contenidos legales aún están pendientes en backend.
+- Leer políticas vigentes antes del registro o activar avisos; enviar su versión y consentimiento explícito. No precargar casillas de aceptación. El registro exige `dataProcessingAccepted: true` y una versión vigente. Las políticas son públicas y provienen de la API.
 - Registro y solicitudes de correo responden de forma genérica, evitando enumerar cuentas. Verificación y recuperación consumen el token por POST; las páginas `/verificar-correo` y `/restablecer-acceso` lo reciben en `#token=...`, limpian el fragmento y no lo envían a analítica.
 - `GET /me/volunteer-profile` puede responder `404 PROFILE_NOT_FOUND` como estado inicial. Tener perfil no implica tener habilidades/horarios/zonas completos. Los avisos se gestionan por `/me/opportunity-alerts` para registrar su consentimiento.
 - Errores: `{code, message, fieldErrors, traceId}`. Asociar `fieldErrors` al campo mediante `aria-invalid` y `aria-describedby`. El resumen de error usa `role="alert"` y recibe foco; la confirmación usa `role="status"`. Nunca inferir comportamiento a partir del texto de `message`.
@@ -82,8 +88,14 @@ Pruebas reales con PostgreSQL, API en 8080 y Mailpit en 8025 (iniciados desde el
 ```powershell
 npm ci
 npx playwright install chromium
-npm run test:e2e
+npm run test:e2e -- tests/navigation.spec.ts
 ```
+
+Con credenciales de administración, ejecutar por grupos en bases de prueba independientes o esperar a que se renueve el límite de intentos entre grupos. La API admite cinco registros y diez inicios de sesión por IP cada 15 minutos. No cambiar esos límites para ejecutar las pruebas.
+
+- `npm run test:e2e -- tests/navigation.spec.ts` comprueba portada, catálogo público, retorno tras el ingreso, administración, roles de equipo y revocación.
+- `npm run test:e2e -- tests/accounts.spec.ts tests/privacy.spec.ts` cubre cuenta, organización, PQR y eliminación.
+- `npm run test:e2e -- tests/mvp.spec.ts` recorre una actividad desde la publicación hasta el cierre.
 
 CI ejecuta solo `npm run lint`, `npm run api:check` y `npm run build`; estas pruebas necesitan el backend y no corren en CI. Playwright inicia `npm run dev` si no hay un servidor en `127.0.0.1:5173`. Si defines `E2E_BASE_URL`, Playwright usa ese frontend ya iniciado. Usa esa opción para comprobar el límite de evidencia a través de Nginx y configura `WEB_ORIGIN` en el backend con ese mismo origen. `E2E_MAILPIT_URL` apunta por defecto a `http://127.0.0.1:8025`.
 

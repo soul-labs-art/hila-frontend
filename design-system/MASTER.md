@@ -28,6 +28,8 @@ Fraunces se usa en titulares; DM Sans en navegación, cuerpo e interfaz. Las dos
 
 ## Composición e interacción
 
+La barra de desplazamiento de la página usa el control compartido `src/ui/PageScrollbar.tsx` en dispositivos con puntero fino; mantiene la barra del navegador para entrada táctil y colores forzados. Los paneles con desplazamiento propio conservan su barra. La pantalla de ingreso se compacta para caber en escritorio cuando hay altura suficiente; si el contenido crece, mantiene el desplazamiento.
+
 - Dar espacio al emblema de Hila; limitar bordes y contenedores a los que aporten agrupación o acción.
 - Mantener texto corriente en tinta sobre lino o lino sobre una superficie oscura. Revisar contraste para cada estado y no poner texto pequeño en coral sobre arcilla ni en mostaza sobre lino.
 - Usar enlaces para navegar, botones para acciones, etiquetas asociadas en formularios y mensajes de error junto al campo.

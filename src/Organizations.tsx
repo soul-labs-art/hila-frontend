@@ -1,3 +1,4 @@
+import { CloseAccount } from './Privacy'
 import { features } from './features'
 import { usePageTitle } from './page-title'
 import { formValue, nullableValue } from './form-values'
@@ -8,10 +9,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, type Schemas } from './api/client'
 import { Field, Select, TextArea, Feedback, PageHeading, Row, StatusBadge, Submit } from './components'
 import { ImageEditor, ProfileCard, Publication, VisibilityBadge, type Organization } from './ProfileCard'
-import { photoFor } from './cover-photo'
 import { Pagination, type OrganizationPage } from './Profiles'
-import { photo, photoSrc } from './photos'
-import { useSession } from './session-context'
+import { OrgGate } from './needs-shared'
 import { Avatar, Breadcrumbs, Card, Chip, ChipGroup, DefinitionList, EmptyState, Icon, Notice, RadioCards, Timeline, type IconName, type TimelineItem } from './ui'
 
 const OrgSummary = features.needs ? lazy(() => import('./Needs').then(module => ({ default: module.OrgSummary }))) : null
@@ -56,26 +55,29 @@ export function OrganizationForm({ organization, onSaved }: { organization?: Org
 }
 export function OrganizationDetail() {
   usePageTitle('Mi organización')
-  const { id } = useParams(), session = useSession(), [editing, setEditing] = useState(false)
-  const query = useQuery({ queryKey: ['organization', id], queryFn: () => api<Organization>(`/organizations/${id}`), retry: false })
-  const members = useQuery({ queryKey: ['memberships', id], queryFn: () => api<Page<Schemas['Membership']>>(`/organizations/${id}/memberships?size=100`), retry: false })
+  const { id = '' } = useParams()
+  return <OrgGate id={id}>{org => <OrganizationWorkspace key={org.id} org={org} />}</OrgGate>
+}
+function OrganizationWorkspace({ org }: { org: Organization }) {
+  const { id } = org, owner = org.myRole === 'ORG_OWNER'
+  const [editing, setEditing] = useState(false)
+  const members = useQuery({ queryKey: ['memberships', id], queryFn: () => api<Page<Schemas['Membership']>>(`/organizations/${id}/memberships?size=100`), enabled: owner, retry: false })
   const territories = useTerritories()
-  const owner = members.data?.items.some(member => member.userId === session.user?.id && member.role === 'ORG_OWNER' && member.status === 'ACTIVE')
   const [error, setError] = useState<unknown>(), [busy, setBusy] = useState(false), [notice, setNotice] = useState('')
   const history = useQuery({ queryKey: ['organization-history', id], queryFn: () => api<Page<Schemas['OrganizationVerification']>>(`/organizations/${id}/verifications?size=100`), retry: false })
   const client = useQueryClient(), refresh = () => { void client.invalidateQueries({ queryKey: ['organization', id] }); void client.invalidateQueries({ queryKey: ['organization-history', id] }); setEditing(false) }
-  if (query.isPending) return <p role="status">Cargando la organización…</p>
-  if (query.error) return <Feedback error={query.error} />
-  const org = query.data!, territory = territories.data?.find(item => item.id === org.serviceTerritoryId)?.name
+  const territory = territories.data?.find(item => item.id === org.serviceTerritoryId)?.name
   if (editing && owner) return <><button className="text-button" onClick={() => setEditing(false)}><Icon name="arrowLeft" size={18} /> Volver al perfil</button><OrganizationForm organization={org} onSaved={() => setEditing(false)} /></>
   const badge = <StatusBadge tone={reviewTone(org.verificationStatus)}>{reviewName(org.verificationStatus)}</StatusBadge>
   return <><div className="page-top"><Breadcrumbs items={[{ label: 'Mis organizaciones', to: '/mis-organizaciones' }, { label: org.name }]} />{owner && <button className="action" onClick={() => setEditing(true)}><Icon name="gear" size={20} />Editar organización</button>}</div><Feedback error={members.error} />
     {OrgSummary && id && <Suspense fallback={null}><OrgSummary id={id} /></Suspense>}
-    <div className="profile-layout"><ProfileCard name={org.name} subtitle={org.organizationType === 'FORMAL' ? 'Organización formal' : 'Colectivo comunitario'} description={org.description} avatar={org.avatar} cover={org.cover} fallbackPhoto={photoFor(org.id)}><div className="profile-badges">{badge}<VisibilityBadge visibility={org.visibility} /></div><DefinitionList items={[{ icon: 'pin', term: 'Territorio', children: territory ?? 'Por definir' }, ...(org.publicEmail ? [{ icon: 'mail' as const, term: 'Correo público', children: org.publicEmail }] : []), ...(org.publicWebsite ? [{ icon: 'eye' as const, term: 'Sitio web', children: org.publicWebsite }] : [])]} /></ProfileCard><Card as="aside" tone="soft" className="profile-side"><h2>Estado de la revisión</h2><div>{badge}</div>{org.statusReason && <p>{org.statusReason}</p>}<Notice>La aprobación habilita el perfil público en el piloto; no constituye una certificación legal.</Notice></Card></div>
+    <div className="profile-layout"><ProfileCard name={org.name} subtitle={org.organizationType === 'FORMAL' ? 'Organización formal' : 'Colectivo comunitario'} description={org.description} avatar={org.avatar} cover={org.cover}><div className="profile-badges">{badge}<VisibilityBadge visibility={org.visibility} /></div><DefinitionList items={[{ icon: 'pin', term: 'Territorio', children: territory ?? 'Por definir' }, ...(org.publicEmail ? [{ icon: 'mail' as const, term: 'Correo público', children: org.publicEmail }] : []), ...(org.publicWebsite ? [{ icon: 'eye' as const, term: 'Sitio web', children: org.publicWebsite }] : [])]} /></ProfileCard><Card as="aside" tone="soft" className="profile-side"><h2>Estado de la revisión</h2><div>{badge}</div>{org.statusReason && <p>{org.statusReason}</p>}<Notice>La aprobación habilita la publicación del perfil; no constituye una certificación legal.</Notice></Card></div>
     {owner && <><ImageEditor base={`/organizations/${id}`} images={org} onSaved={refresh} /><Publication base={`/organizations/${id}`} visibility={org.visibility} disabled={org.verificationStatus !== 'APPROVED'} link={`/organizaciones/${id}`} onSaved={refresh} /></>}
     <Card as="section" className="section-card history-card"><h2>Historial de revisión</h2><Feedback error={history.error || error} success={notice} />{history.isPending ? <p role="status">Consultando el historial…</p> : <Timeline label="Historial de revisión" items={historyItems(history.data?.items ?? [], 'Hace falta información', value => new Date(value).toLocaleDateString('es-CO'))} />}
       {owner && (org.verificationStatus === 'REJECTED' || (org.verificationStatus === 'PENDING' && history.data?.items[0]?.decision === 'MORE_INFO')) && <form onSubmit={async event => { event.preventDefault(); const data = new FormData(event.currentTarget); setBusy(true); setError(undefined); try { await api(`/organizations/${id}/verification-requests`, { method: 'POST', body: { context: formValue(data, 'context') } }); refresh(); setNotice('Enviamos la información para una nueva revisión.') } catch (value) { setError(value) } finally { setBusy(false) } }}><TextArea label="Información adicional para la revisión" name="context" required rows={4} maxLength={2000} error={error} /><div className="form-actions"><Submit busy={busy}>Reenviar a revisión</Submit></div></form>}
     </Card>
+    {owner && members.data?.items.filter(m => m.status === 'ACTIVE').length === 1 &&
+      <CloseAccount organization={{ id: org.id, name: org.name }} />}
   </>
 }
 
@@ -84,7 +86,7 @@ export function AdminOrganizations() {
   usePageTitle('Revisión de organizaciones')
   const [status, setStatus] = useState('PENDING'), [page, setPage] = useState(0)
   const query = useQuery({ queryKey: ['admin-organizations', status, page], queryFn: () => api<OrganizationPage>(`/admin/organizations?status=${status}&page=${page}`), retry: false })
-  return <><PageHeading title="Revisión de organizaciones" lead="Acompaña la incorporación de las organizaciones al piloto." /><div className="status-filter"><ChipGroup legend="Estado">{statuses.map(value => <Chip key={value} type="radio" name="status" value={value} checked={status === value} onChange={() => { setStatus(value); setPage(0) }}>{reviewName(value)}</Chip>)}</ChipGroup></div>{query.isPending ? <p role="status">Consultando solicitudes…</p> : query.error ? <Feedback error={query.error} /> : query.data?.items.length ? <><ul className="row-list">{query.data.items.map(org => <Row key={org.id} leading={<Avatar name={org.name} size="lg" />} badge={<StatusBadge tone={reviewTone(org.verificationStatus)}>{reviewName(org.verificationStatus)}</StatusBadge>} title={org.name} action={<Link className="action" to={`/admin/organizaciones/${org.id}`} aria-label={`Revisar solicitud de ${org.name}`}>Revisar solicitud<Icon name="arrowRight" size={20} /></Link>}>{org.description}</Row>)}</ul><Pagination page={page} totalPages={query.data.totalPages} setPage={setPage} /></> : <EmptyState title="No hay organizaciones en este estado.">Cuando lleguen nuevas solicitudes las verás aquí.</EmptyState>}</>
+  return <><PageHeading title="Revisión de organizaciones" lead="Revisa las solicitudes de las organizaciones que quieren participar en Hila." /><div className="status-filter"><ChipGroup legend="Estado">{statuses.map(value => <Chip key={value} type="radio" name="status" value={value} checked={status === value} onChange={() => { setStatus(value); setPage(0) }}>{reviewName(value)}</Chip>)}</ChipGroup></div>{query.isPending ? <p role="status">Consultando solicitudes…</p> : query.error ? <Feedback error={query.error} /> : query.data?.items.length ? <><ul className="row-list">{query.data.items.map(org => <Row key={org.id} leading={<Avatar name={org.name} size="lg" />} badge={<StatusBadge tone={reviewTone(org.verificationStatus)}>{reviewName(org.verificationStatus)}</StatusBadge>} title={org.name} action={<Link className="action" to={`/admin/organizaciones/${org.id}`} aria-label={`Revisar solicitud de ${org.name}`}>Revisar solicitud<Icon name="arrowRight" size={20} /></Link>}>{org.description}</Row>)}</ul><Pagination page={page} totalPages={query.data.totalPages} setPage={setPage} /></> : <EmptyState title="No hay organizaciones en este estado.">Cuando lleguen nuevas solicitudes las verás aquí.</EmptyState>}</>
 }
 export function AdminReview() {
   usePageTitle('Revisión de organización')
@@ -96,7 +98,7 @@ export function AdminReview() {
   if (query.error) return <Feedback error={query.error} />
   const org = query.data!, decisions = org.verificationStatus === 'PENDING' ? ['APPROVED', 'MORE_INFO', 'REJECTED'] : org.verificationStatus === 'APPROVED' ? ['SUSPENDED'] : org.verificationStatus === 'SUSPENDED' ? ['APPROVED'] : []
   const labels: Record<string, string> = { MORE_INFO: 'Pedir información', APPROVED: org.verificationStatus === 'SUSPENDED' ? 'Rehabilitar' : 'Aprobar', REJECTED: 'Rechazar', SUSPENDED: 'Suspender' }
-  const territory = territories.data?.find(item => item.id === org.serviceTerritoryId)?.name, picture = org.cover?.url ?? photoSrc(photoFor(org.id), 800)
+  const territory = territories.data?.find(item => item.id === org.serviceTerritoryId)?.name
   async function decide(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); const form = event.currentTarget, decision = (event.nativeEvent as SubmitEvent).submitter?.getAttribute('value'), data = new FormData(form)
     if (!decision) return
@@ -104,7 +106,7 @@ export function AdminReview() {
     try { await api(`/admin/organizations/${id}/reviews`, { method: 'POST', body: { decision, reason: formValue(data, 'reason') } }); form.reset(); await client.invalidateQueries({ queryKey: ['organization', id] }); await client.invalidateQueries({ queryKey: ['organization-history', id] }); await client.invalidateQueries({ queryKey: ['admin-organizations'] }); setNotice('La decisión quedó registrada.') } catch (value) { setError(value) } finally { setBusy(false) }
   }
   return <section className="review-layout"><Breadcrumbs items={[{ label: 'Organizaciones', to: '/admin/organizaciones' }, { label: 'Revisar organización' }]} /><PageHeading title="Revisar organización" />
-    <Card className="review-head"><div className="review-photo"><img src={picture} alt={org.cover ? 'Portada de la organización' : ''} style={org.cover ? undefined : { objectPosition: photo(photoFor(org.id)).focus }} /></div><div><h2>{org.name}</h2><StatusBadge tone={reviewTone(org.verificationStatus)}>{reviewName(org.verificationStatus)}</StatusBadge><p className="preserve-lines">{org.description}</p>
+    <Card className={org.cover ? "review-head" : "review-head review-head-text"}>{org.cover && <div className="review-photo"><img src={org.cover.url} alt="Portada de la organización" /></div>}<div><h2>{org.name}</h2><StatusBadge tone={reviewTone(org.verificationStatus)}>{reviewName(org.verificationStatus)}</StatusBadge><p className="preserve-lines">{org.description}</p>
       <DefinitionList items={[{ icon: 'people', term: 'Tipo de organización', children: org.organizationType === 'FORMAL' ? 'Organización formal' : 'Colectivo comunitario' }, { icon: 'pin', term: 'Territorio', children: territory ?? 'Por definir' }, { icon: 'document', term: 'Identificador legal', children: org.legalIdentifier || 'No aplica' }, { icon: 'book', term: 'Contexto para revisión', children: <span className="preserve-lines">{org.verificationContext || 'No se adjuntó contexto adicional.'}</span> }]} /></div></Card>
     <Feedback error={error || history.error} success={notice} />
     {decisions.length > 0 && <form className="card decision-panel" onSubmit={event => void decide(event)}><h2>Decisión</h2><TextArea label="Motivo de la decisión" name="reason" rows={5} required maxLength={1000} placeholder="Escribe el motivo de la decisión…" error={error} /><div className="decision-buttons">{decisions.map((value, index) => <button key={value} type="submit" name="decision" value={value} disabled={busy} className={value === 'APPROVED' ? 'action primary' : decisions.length > 1 && index > 0 && value !== 'MORE_INFO' ? 'action tertiary' : 'action'}>{labels[value]}</button>)}</div><Notice>Solo las organizaciones aprobadas pueden publicar.</Notice></form>}

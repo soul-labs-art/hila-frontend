@@ -55,7 +55,7 @@ function ReportCard({ report }: { report: Report }) {
 }
 
 export function AdminPilot() {
-  usePageTitle('Seguimiento del piloto')
+  usePageTitle('Indicadores y reportes')
   const [status, setStatus] = useState('OPEN')
   const [page, setPage] = useState(0)
   const query = useQuery({
@@ -64,8 +64,8 @@ export function AdminPilot() {
     retry: false,
   })
   return <div className="work pilot-admin">
-    <Breadcrumbs items={[{ label: 'Administración', to: '/admin/organizaciones' }, { label: 'Seguimiento del piloto' }]} />
-    <PageHeading title="Seguimiento del piloto" />
+    <Breadcrumbs items={[{ label: 'Administración', to: '/admin/organizaciones' }, { label: 'Indicadores y reportes' }]} />
+    <PageHeading title="Indicadores y reportes" />
     <section aria-labelledby="pilot-indicators"><h2 id="pilot-indicators">Indicadores</h2><Indicators /></section>
     <section aria-labelledby="pilot-reports">
       <h2 id="pilot-reports">Reportes de convocatorias</h2>
