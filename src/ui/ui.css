@@ -143,6 +143,7 @@
 .timeline li > div:last-child { grid-column: 3; min-width: 0; padding-top: 2px; }
 .timeline strong { display: block; overflow-wrap: anywhere; font: 600 1.02rem/1.3 'Fraunces', Georgia, serif; }
 .timeline-meta { display: block; overflow-wrap: anywhere; margin-top: 2px; color: var(--muted); font-size: .88rem; }
+.timeline summary { margin-top: 6px; min-height: 28px; color: var(--clay); font-size: .92rem; cursor: pointer; }
 .timeline p { margin: 6px 0 0; max-width: 62ch; font-size: .95rem; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-wrap; }
 .table-wrap { overflow-x: auto; border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--paper); box-shadow: var(--shadow-card); }
 .data-table { width: 100%; border-collapse: collapse; min-width: 520px; }

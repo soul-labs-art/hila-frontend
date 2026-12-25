@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 import { Icon, type IconName } from './icons'
 
-export type TimelineItem = { id: string; title: string; meta?: ReactNode; text?: ReactNode; tone?: 'ok' | 'wait' | 'no' | 'neutral' | 'plum'; icon?: IconName }
+export type TimelineItem = { id: string; title: string; meta?: ReactNode; text?: ReactNode; details?: { label: string; text: ReactNode }; tone?: 'ok' | 'wait' | 'no' | 'neutral' | 'plum'; icon?: IconName }
 /** Línea de tiempo vertical con puntos de color; el título y la fecha llevan el significado, el color acompaña. */
 export function Timeline({ items, label }: { items: TimelineItem[]; label?: string }) {
-  return <ol className="timeline" aria-label={label}>{items.map(item => <li key={item.id} className={`tone-${item.tone ?? 'neutral'}`}><span className="timeline-icon" aria-hidden="true"><Icon name={item.icon ?? 'document'} size={20} /></span><div><strong>{item.title}</strong>{item.meta && <span className="timeline-meta">{item.meta}</span>}{item.text && <p>{item.text}</p>}</div></li>)}</ol>
+  return <ol className="timeline" aria-label={label}>{items.map(item => <li key={item.id} className={`tone-${item.tone ?? 'neutral'}`}><span className="timeline-icon" aria-hidden="true"><Icon name={item.icon ?? 'document'} size={20} /></span><div><strong>{item.title}</strong>{item.meta && <span className="timeline-meta">{item.meta}</span>}{item.text && <p>{item.text}</p>}{item.details && <details><summary>{item.details.label}</summary><p>{item.details.text}</p></details>}</div></li>)}</ol>
 }
 
 export type Column<T> = { key: string; header: string; render: (row: T) => ReactNode; className?: string }
