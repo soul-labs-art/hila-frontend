@@ -9,7 +9,7 @@ import { weekdays } from '../../shared/format'
 import type { Volunteer } from '../../shared/profile/ProfileCard'
 import { profileSteps } from '../../shared/profile/volunteer'
 import { ProfileExtras } from './ProfileExtras'
-import { Card, Chip, ChipGroup, Feedback, Field, Icon, Notice, RadioCards, RetryMessage, Select, Submit, type IconName } from '../../ui'
+import { Card, Chip, ChipGroup, Feedback, Field, Icon, Notice, Picker, RadioCards, RetryMessage, Select, Submit, type IconName } from '../../ui'
 import './capabilities.css'
 
 type Save = { busy: boolean; error?: unknown; notice: string }
@@ -74,9 +74,8 @@ function CategoryChips({ kind, entries, selected, onToggle }: { kind: 'habilidad
   return <div className="capacity-browser">
     <div className="catalog-tools"><Field label={`Buscar ${kind}`} name="capacity-search" type="search" value={search}
       onChange={event => setSearch(event.target.value)} placeholder={kind === 'habilidades' ? 'Por ejemplo, fotografía' : 'Por ejemplo, bicicleta'} autoComplete="off" />
-      <Select label="Filtrar por categoría" name="capacity-category" value={category} onChange={event => setCategory(event.target.value)}>
-        <option value="">Todas</option>{groups.map(group => <option key={group.category}>{group.category}</option>)}
-      </Select></div>
+      <Picker label="Filtrar por categoría" value={category} onChange={setCategory} options={[{ value: '', label: 'Todas', icon: 'grid' },
+        ...groups.map(group => ({ value: group.category, label: group.category, icon: categoryIcons[group.category] ?? 'tag' }))]} /></div>
     <div className="panel-scroll">
     <p className="capacity-note" role="status">Mostrando {visible.length} de {entries.length} {kind}</p>
     <ChipGroup legend={`Elige tus ${kind}`}>
