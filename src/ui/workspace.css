@@ -25,6 +25,9 @@ form { display: grid; gap: 20px; }
 .form-field label, .file-label { font-size: .95rem; font-weight: 550; }
 .form-field input, .form-field textarea, .form-field select { width: 100%; min-width: 0; min-height: 52px; padding: 12px 16px; border: 1.5px solid var(--control-line); border-radius: 12px; color: var(--ink); background: var(--paper); caret-color: var(--clay); transition: border-color var(--ease), background var(--ease); }
 .form-field select { appearance: none; padding-right: 44px; background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%238c402e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center; }
+
+.field-notes { display: flex; justify-content: space-between; gap: 16px; }
+.field-counter { flex: none; margin-inline-start: auto; font-variant-numeric: tabular-nums; }
 .form-field textarea { resize: vertical; min-height: 120px; line-height: 1.55; }
 .form-field input::placeholder, .form-field textarea::placeholder { color: #75665b; }
 .form-field input:hover, .form-field textarea:hover, .form-field select:hover { border-color: var(--clay); }
@@ -126,6 +129,7 @@ form { display: grid; gap: 20px; }
 /* Perfiles */
 .edit-panel { max-width: 760px; }
 .edit-panel > h2 { margin-bottom: 6px; }
+.edit-panel > h2:has(+ form) { margin-bottom: 18px; }
 .edit-panel > p, .card > p.panel-lead { color: var(--muted); margin: 0 0 22px; }
 .profile-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; }
 .card.profile-card { padding: 0; overflow: hidden; }
@@ -144,6 +148,10 @@ form { display: grid; gap: 20px; }
 .profile-description { margin: 20px 0; }
 .profile-body .def-list { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--hairline); }
 .profile-body .def-list > div:first-child { border-top: 0; }
+.profile-aside { display: grid; gap: 20px; min-width: 0; }
+.profile-facts .def-list { margin: 0; }
+.profile-facts .def-list > div { grid-template-columns: 26px minmax(0, 1fr); }
+.profile-facts .def-list dd { grid-column: 2; }
 .profile-side { display: grid; gap: 14px; }
 .profile-side h2 { margin: 0; font-size: 1.2rem; }
 .profile-side p { margin: 0; font-size: .95rem; color: var(--muted); }
