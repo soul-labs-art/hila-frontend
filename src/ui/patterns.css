@@ -33,3 +33,10 @@
 button.back-link { padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; justify-self: start; }
 .muted { color: var(--muted); }
 .error-list a { display: inline-flex; align-items: center; min-height: 44px; }
+.section-nav { position: relative; display: flex; gap: 8px 28px; margin-block: 0 24px; border-bottom: 1px solid var(--hairline); }
+.section-nav button { position: relative; flex: none; min-height: 48px; display: inline-flex; align-items: center; gap: 8px; padding: 0 4px; border: 0; background: transparent; color: var(--muted); font: 600 1rem 'DM Sans', sans-serif; white-space: nowrap; cursor: pointer; transition: color var(--ease); }
+.section-nav button:hover:not(:disabled), .section-nav [aria-current] { color: var(--clay); }
+.section-nav [aria-current]::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 2px 2px 0 0; background: var(--clay); }
+.section-nav button:disabled { opacity: .55; cursor: default; }
+.section-nav button:focus-visible { outline-offset: -3px; box-shadow: none; }
+@media (max-width: 1099px) { .section-nav { gap: 24px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; } .section-nav::-webkit-scrollbar { display: none; } }

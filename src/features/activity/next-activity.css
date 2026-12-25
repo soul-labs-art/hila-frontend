@@ -1,0 +1,11 @@
+/* Lo que sigue en Mi cuenta (NextActivity). */
+.next-lead { margin: 6px 0 0; color: var(--muted); line-height: 1.5; }
+.next-action { margin-top: 20px; }
+.next-more { margin: 14px 0 0; font-weight: 600; }
+.next-more a { min-height: 44px; display: inline-flex; align-items: center; }
+.next-skeleton { justify-items: stretch; gap: 14px; }
+.card.next-empty { display: grid; justify-items: start; gap: 8px; }
+.next-empty h3, .next-empty p { margin: 0; }
+.next-empty p { color: var(--muted); }
+.next-empty .action { margin-top: 10px; }
+@media (max-width: 520px) { .next-action, .next-empty .action { width: 100%; } }

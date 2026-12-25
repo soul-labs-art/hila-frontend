@@ -59,7 +59,6 @@
 }
 
 .main-nav a,
-.header-link,
 .site-footer a {
   color: var(--ink);
   font-size: 14px;
@@ -74,18 +73,8 @@
   text-decoration: underline;
 }
 
-.header-link {
+.site-header .header-link {
   justify-self: end;
-  min-height: 46px;
-  padding: 12px 18px;
-  border: 1px solid var(--clay);
-  color: var(--clay);
-  transition: color 160ms ease, background-color 160ms ease;
-}
-
-.header-link:hover {
-  color: var(--linen);
-  background: var(--clay);
 }
 
 .hero {
@@ -152,29 +141,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 14px 26px;
-}
-
-.button {
-  min-height: 50px;
-  padding: 13px 21px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.4;
-  text-decoration: none;
-  transition: background-color 160ms ease, color 160ms ease;
-  cursor: pointer;
-}
-
-.button-primary {
-  color: var(--linen);
-  background: var(--clay);
-}
-
-.button-primary:hover {
-  background: var(--plum);
 }
 
 .hero-text-link {
@@ -377,12 +343,14 @@
   line-height: 1.75;
 }
 
-.button-light {
+.pilot-section .button-light {
+  border-color: var(--linen);
   color: var(--plum);
   background: var(--linen);
 }
 
-.button-light:hover {
+.pilot-section .button-light:hover {
+  border-color: var(--sun);
   color: var(--ink);
   background: var(--sun);
 }
@@ -486,10 +454,10 @@
     width: 98px;
   }
 
-  .header-link {
+  .site-header .header-link {
     min-height: 44px;
-    padding: 10px 12px;
-    font-size: 13px;
+    padding: 8px 14px;
+    font-size: 14px;
   }
 
   .main-nav {

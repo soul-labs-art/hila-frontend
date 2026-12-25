@@ -60,7 +60,7 @@ Los campos enlazan su etiqueta, ayuda y error por identificadores. El resumen de
 
 ## Diseño v2 (aplicación)
 
-La portada no cambia. El resto de la aplicación sigue las referencias visuales del piloto:
+La portada conserva su composición y usa los mismos botones que la aplicación (`.action`, radio 12 px). El resto de la aplicación sigue las referencias visuales del piloto:
 
 - **Estructura**: `src/app/shell/` (barra superior, selector de contexto, campana, menú de usuario, lateral de organización y de administración, barra de pestañas inferior en móvil). Las rutas y entradas de funciones pendientes solo existen con su bandera en `src/shared/feature-flags.ts`.
 - **Superficie**: fondo lino con degradado cálido, hojas botánicas decorativas (`src/ui/Leaves.tsx`) solo en los márgenes de pantallas anchas, tarjetas `#FFFAF3` con radio 16 px, borde tenue y sombra suave.
@@ -83,6 +83,8 @@ Estas soluciones son comunes a toda la aplicación. Antes de crear una nueva, us
 | Falló la carga de datos | Mensaje de error y botón «Volver a intentar». | `RetryMessage` |
 | Lista mientras carga | Siluetas con la forma de la tarjeta real. | `SkeletonList`, `SkeletonLine` |
 | Pestañas en móvil | Una sola fila que se desliza de lado; la activa siempre queda visible. | `Tabs` |
+| Secciones de una misma pantalla con dirección propia (Mi perfil) | Fila de enlaces con icono y línea arcilla bajo la sección activa. En móvil se desliza de lado y la activa siempre queda visible. | `SectionNav` |
+| Inicio de la cuenta | Primero «Lo que sigue»: una sola tarjeta con lo más urgente y su acción. Debajo, «Tu espacio» con accesos compactos. | `NextActivity`, `.quick-links` |
 | Interruptor en móvil | Texto a la izquierda, estado debajo del texto e interruptor a la derecha. | `Toggle` |
 | Nombre largo | Se recorta con «…» solo en rutas, selectores y etiquetas. El nombre completo se lee en el título de la pantalla. | `.crumb-text`, `.cause-chip`, `.context-name` |
 | Título largo en móvil | El título de una actividad o un saludo con nombre baja a `1.75rem`. | `.need-head h1`, `ActivityHeader`, `.hello h1` |
@@ -113,7 +115,7 @@ Las fotografías de ambiente vienen de Unsplash (Unsplash License) y se sirven c
 
 ## Perfil voluntario modular
 
-Seis accesos con iconos y estado activo arcilla permiten editar secciones independientes. Los catálogos combinan búsqueda inmediata, categorías y chips nativos. La selección se resume con acciones explícitas para quitar. La disponibilidad usa tabla semanal con botones de estado anunciado y un panel desplegable de horas exactas. La matriz, las tarjetas y los campos conservan Fraunces, DM Sans y los colores de Hila.
+Seis secciones independientes se recorren con `SectionNav`. Los catálogos combinan búsqueda inmediata, categorías y chips nativos. La selección se resume con acciones explícitas para quitar. La disponibilidad usa tabla semanal con botones de estado anunciado y un panel desplegable de horas exactas. La matriz, las tarjetas y los campos conservan Fraunces, DM Sans y los colores de Hila.
 
 El catálogo del perfil ocupa todo el ancho disponible. Las categorías se presentan como tarjetas con iconos y estado seleccionado. En escritorio, las habilidades seleccionadas aparecen en un panel independiente a la derecha, fuera de la tarjeta del catálogo. Cada fila muestra la habilidad y su nivel actual y se despliega para editar su caracterización. En móvil, las categorías usan tres columnas y el resumen se apila.
 

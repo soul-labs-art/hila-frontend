@@ -23,6 +23,7 @@ const Explore = features.opportunities ? lazy(() => import('../features/explore/
 const NeedDetail = features.opportunities ? lazy(() => import('../features/explore/Explore').then(module => ({ default: module.NeedDetail }))) : null
 const ActivityList = features.applications ? lazy(() => import('../features/activity/Activity').then(module => ({ default: module.ActivityList }))) : null
 const ActivityDetail = features.applications ? lazy(() => import('../features/activity/Activity').then(module => ({ default: module.ActivityDetail }))) : null
+const NextActivity = features.applications ? lazy(() => import('../features/activity/NextActivity').then(module => ({ default: module.NextActivity }))) : null
 const Causes = features.needs ? lazy(() => import('../features/needs/Causes').then(module => ({ default: module.Causes }))) : null
 const OrgSummary = features.needs ? lazy(() => import('../features/needs/Needs').then(module => ({ default: module.OrgSummary }))) : null
 const Needs = features.needs ? lazy(() => import('../features/needs/Needs').then(module => ({ default: module.Needs }))) : null
@@ -50,7 +51,7 @@ export default function App() {
     <Route path="ingresar" element={<GuestOnly><Login /></GuestOnly>} /><Route path="registro" element={<GuestOnly><Register /></GuestOnly>} />
     <Route path="registro/enviado" element={<CheckEmail />} /><Route path="verificar-correo" element={<VerifyEmail />} />
     <Route path="recuperar-acceso" element={<ForgotAccess />} /><Route path="restablecer-acceso" element={<ResetAccess />} />
-    <Route path="mi-cuenta" element={<Protected><Account /></Protected>} /><Route path="mi-cuenta/privacidad" element={<Protected><Privacy /></Protected>} /><Route path="mi-perfil" element={<Protected><VolunteerPage /></Protected>} />
+    <Route path="mi-cuenta" element={<Protected><Account next={NextActivity && <Suspense fallback={null}><NextActivity /></Suspense>} /></Protected>} /><Route path="mi-cuenta/privacidad" element={<Protected><Privacy /></Protected>} /><Route path="mi-perfil" element={<Protected><VolunteerPage /></Protected>} />
     <Route path="mis-organizaciones" element={<Protected><OrganizationList /></Protected>} /><Route path="organizaciones/nueva" element={<Protected><OrganizationForm /></Protected>} />
     <Route path="organizaciones/:id/editar" element={<Protected><OrganizationDetail summary={OrgSummary ? id => <Suspense fallback={null}><OrgSummary id={id} /></Suspense> : undefined} /></Protected>} />
     <Route path="voluntarios/:id" element={<PublicProfile />} /><Route path="organizaciones/:id" element={<PublicProfile organization />} />

@@ -29,7 +29,7 @@
 .guestnav { justify-self: end; display: flex; align-items: center; gap: 4px; }
 .guestnav a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; color: var(--ink); font-weight: 600; font-size: .95rem; text-decoration: none; border-radius: 999px; }
 .guestnav a[aria-current=page] { color: var(--clay); }
-.guestnav .guest-cta { padding: 0 16px; background: var(--clay); color: var(--paper); transition: background var(--ease); }
+.guestnav .guest-cta { padding: 0 16px; border-radius: 12px; background: var(--clay); color: var(--paper); transition: background var(--ease); }
 .guestnav .guest-cta:hover { background: var(--clay-deep); }
 @media (max-width: 420px) {
   .is-guest .topbar-brand { width: 58px; }

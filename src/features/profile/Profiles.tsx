@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type FormEvent } from 'react'
+import { lazy, Suspense, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, ApiFailure, type Schemas } from '../../api/client'
@@ -9,23 +9,27 @@ import { usePageTitle } from '../../shared/page-title'
 import { ImageEditor, ProfileCard, Publication, VisibilityBadge } from '../../shared/profile/ProfileCard'
 import { loadVolunteer, profileSteps } from '../../shared/profile/volunteer'
 import { safeReturnTo, useSession } from '../../shared/session-context'
-import { Avatar, Card, DefinitionList, EmptyState, Feedback, Field, Icon, Notice, PageHeading, RetryMessage, Select, StatusBadge, Submit, TextArea, type IconName } from '../../ui'
+import { Avatar, Card, DefinitionList, EmptyState, Feedback, Field, Icon, Notice, PageHeading, RetryMessage, SectionNav, Select, Submit, TextArea, type IconName } from '../../ui'
 import './capabilities.css'
 
+const profileIcons: IconName[] = ['person', 'leaf', 'tag', 'folder', 'calendar', 'pin']
 // Las secciones del perfil se cargan cuando la persona las abre.
 const CapabilityStep = features.capabilities ? lazy(() => import('./Capabilities').then(module => ({ default: module.CapabilityStep }))) : null
-export function Account() {
+/** `next` muestra lo que sigue; pertenece a otra área y lo aporta la aplicación. */
+export function Account({ next }: { next?: ReactNode }) {
   usePageTitle('Mi cuenta')
-  const { user } = useSession()
-  const hasProfile = !!user?.volunteerProfileExists
-  return <section className="account-welcome"><div className="hello"><Avatar name={user?.displayName ?? ''} size="lg" /><PageHeading title={`Qué bueno encontrarte, ${user?.displayName}.`} lead="Este es tu espacio para compartir lo que puedes aportar y acompañar a tus organizaciones." /></div><ul className="feature-cards">
-    <FeatureCard icon="person" title="Mi perfil voluntario" badge={<StatusBadge tone={hasProfile ? 'ok' : 'neutral'}>{hasProfile ? 'Perfil creado' : 'Sin crear'}</StatusBadge>} action={<Link className="action primary" to="/mi-perfil">{hasProfile ? 'Ver mi perfil' : 'Crear mi perfil'}<Icon name="arrowRight" size={20} /></Link>}>Cuenta quién eres, lo que sabes hacer y cómo te gustaría participar.</FeatureCard>
-    <FeatureCard icon="people" title="Mis organizaciones" action={<Link className="action" to="/mis-organizaciones">Ver mis organizaciones<Icon name="arrowRight" size={20} /></Link>}>Registra una fundación o colectivo y gestiona su perfil en Hila.</FeatureCard>
-    <FeatureCard icon="lock" title="Privacidad y avisos" action={<Link className="action" to="/mi-cuenta/privacidad">Revisar mi privacidad<Icon name="arrowRight" size={20} /></Link>}>Consulta lo que aceptaste y decide si quieres recibir avisos de oportunidades por correo.</FeatureCard>
-  </ul>{!features.opportunities && <Notice icon="sprout">Por ahora, puedes completar tu perfil y gestionar tus organizaciones.</Notice>}</section>
+  const { user } = useSession(), hasProfile = !!user?.volunteerProfileExists
+  return <section className="account-welcome"><div className="hello"><Avatar name={user?.displayName ?? ''} size="lg" /><PageHeading title={`Qué bueno encontrarte, ${user?.displayName}.`} /></div>
+    <section className="account-next" aria-labelledby="next-heading"><h2 id="next-heading">Lo que sigue</h2>
+      {hasProfile ? next ?? <Notice>Tu perfil está listo. Pronto podrás ver aquí tus actividades.</Notice>
+        : <Card className="start-profile"><h3>Crea tu perfil voluntario</h3><p>Cuenta quién eres, lo que sabes hacer y cómo te gustaría participar. Lo necesitas para postularte.</p><Link className="action primary" to="/mi-perfil">Crear mi perfil<Icon name="arrowRight" size={20} /></Link></Card>}</section>
+    <section aria-labelledby="space-heading"><h2 id="space-heading">Tu espacio</h2><ul className="quick-links">
+      {hasProfile && <QuickLink icon="person" to="/mi-perfil" title="Mi perfil">Lo que sabes hacer y cuándo puedes</QuickLink>}
+      <QuickLink icon="people" to="/mis-organizaciones" title="Mis organizaciones">Registra o gestiona una organización</QuickLink>
+      <QuickLink icon="lock" to="/mi-cuenta/privacidad" title="Privacidad y avisos">Tus datos y los correos que recibes</QuickLink></ul></section></section>
 }
-function FeatureCard({ icon, title, badge, action, children }: { icon: IconName; title: string; badge?: React.ReactNode; action: React.ReactNode; children: React.ReactNode }) {
-  return <Card as="li" className="feature-card"><span className="row-icon" aria-hidden="true"><Icon name={icon} size={26} /></span><h2>{title}</h2>{badge}<p>{children}</p>{action}</Card>
+function QuickLink({ icon, to, title, children }: { icon: IconName; to: string; title: string; children: ReactNode }) {
+  return <li><Link className="quick-link" to={to}><span className="quick-link-icon" aria-hidden="true"><Icon name={icon} size={22} /></span><span className="quick-link-text"><strong>{title}</strong><small>{children}</small></span><Icon name="chevronRight" size={20} /></Link></li>
 }
 export function VolunteerPage() {
   usePageTitle('Mi perfil')
@@ -46,7 +50,7 @@ export function VolunteerPage() {
   }
   if (query.isPending) return <p className="loading-state" role="status">Cargando tu perfil…</p>
   if (query.error) return <RetryMessage error={query.error} onRetry={() => query.refetch()} />
-  return <><PageHeading title="Mi perfil voluntario" lead={features.capabilities ? 'Cuéntanos sobre ti para encontrar oportunidades que se ajusten a tus intereses y disponibilidad.' : 'Tu forma de presentarte a la red.'}>{profile && step === 0 && <button className="action" onClick={() => { setEditing(!editing); setError(undefined) }}>{editing ? 'Volver al perfil' : 'Editar perfil'}</button>}</PageHeading>{returnPath && <Notice tone={profile ? 'success' : 'info'} icon={profile ? 'checkCircle' : 'arrowLeft'}>{profile ? <>Tu perfil ya está listo. Puedes completar los demás pasos ahora o después. <Link to={returnPath}>Volver a {returnLabel || 'la convocatoria'}</Link></> : <>Completa estos datos básicos para postularte. Al guardar podrás volver a <Link to={returnPath}>{returnLabel || 'la convocatoria'}</Link>.</>}</Notice>}{features.capabilities && <nav className="profile-sections" aria-label="Secciones de mi perfil">{profileSteps.map((label, index) => <button key={label} type="button" className="profile-section" aria-current={step === index ? 'step' : undefined} disabled={!profile && index > 0} onClick={() => go(index)}><Icon name={(['person', 'leaf', 'tag', 'folder', 'calendar', 'pin'] as IconName[])[index]} size={22} /><span>{label}</span><Icon name="chevronRight" size={18} /></button>)}</nav>}<Feedback error={error} success={notice} />
+  return <><PageHeading title="Mi perfil voluntario" lead={features.capabilities ? 'Cuéntanos sobre ti para encontrar oportunidades que se ajusten a tus intereses y disponibilidad.' : 'Tu forma de presentarte a la red.'}>{profile && step === 0 && <button className="action" onClick={() => { setEditing(!editing); setError(undefined) }}>{editing ? 'Volver al perfil' : 'Editar perfil'}</button>}</PageHeading>{returnPath && <Notice tone={profile ? 'success' : 'info'} icon={profile ? 'checkCircle' : 'arrowLeft'}>{profile ? <>Tu perfil ya está listo. Puedes completar los demás pasos ahora o después. <Link to={returnPath}>Volver a {returnLabel || 'la convocatoria'}</Link></> : <>Completa estos datos básicos para postularte. Al guardar podrás volver a <Link to={returnPath}>{returnLabel || 'la convocatoria'}</Link>.</>}</Notice>}{features.capabilities && <SectionNav label="Secciones de mi perfil" current={step} onSelect={go} items={profileSteps.map((label, index) => ({ label, icon: profileIcons[index], disabled: !profile && index > 0 }))} />}<Feedback error={error} success={notice} />
     <div id="step-panel" className="step-panel" tabIndex={-1} role="group" aria-label={wizard ? `Paso ${step + 1} de ${profileSteps.length}: ${profileSteps[step]}` : undefined}>
     {CapabilityStep && step > 0 && profile && <Suspense fallback={<p className="loading-state" role="status">Cargando…</p>}><CapabilityStep step={step} profile={profile} onStep={go} onSaved={refresh} /></Suspense>}
     {step === 0 && <>{(!profile || editing) ? <Card as="section" className="edit-panel"><h2>{profile ? 'Editar mi información' : 'Cuéntanos sobre ti'}</h2><p className="panel-lead">Tu perfil empieza privado. Podrás revisar su presentación antes de publicarlo.</p><form onSubmit={event => void save(event)}>

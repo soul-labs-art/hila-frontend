@@ -24,7 +24,7 @@ function Landing() {
           <a href="#organizaciones">Organizaciones</a>
         </nav>
 
-        <Link className="header-link" to={user ? '/mi-cuenta' : '/ingresar'}>
+        <Link className="action header-link" to={user ? '/mi-cuenta' : '/ingresar'}>
           {user ? 'Ir a mi cuenta' : 'Ingresar'}
         </Link>
       </header>
@@ -41,7 +41,7 @@ function Landing() {
               Hila acerca las capacidades de las personas a necesidades concretas de organizaciones y colectivos comunitarios.
             </p>
             <div className="hero-actions">
-              <Link className="button button-primary" to={user ? '/mi-cuenta' : '/registro'}>
+              <Link className="action primary" to={user ? '/mi-cuenta' : '/registro'}>
                 {user ? 'Ir a mi cuenta' : 'Crear mi cuenta'}
               </Link>
               {features.opportunities ? <Link className="hero-text-link" to="/explorar">Explorar oportunidades</Link>
@@ -126,7 +126,7 @@ function Landing() {
               <p className="pilot-note">
                 Completa tu perfil para encontrar convocatorias que encajen con lo que sabes hacer.
               </p>
-              <Link className="button button-light" to={user ? '/mi-perfil' : '/registro'}>
+              <Link className="action button-light" to={user ? '/mi-perfil' : '/registro'}>
                 {user ? 'Ir a mi perfil' : 'Crear mi cuenta'}
               </Link>
             </div>

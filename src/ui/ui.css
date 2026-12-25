@@ -8,7 +8,7 @@
 .card-flat { box-shadow: none; }
 .notice { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: 12px; background: var(--info-bg); color: var(--ink); font-size: .93rem; line-height: 1.5; }
 .notice > svg { margin-top: 1px; color: var(--clay); }
-.notice > div { min-width: 0; }
+.notice > div { min-width: 0; overflow-wrap: anywhere; }
 .notice p { margin: 0; max-width: none; line-height: 1.5; }
 .notice p + p { margin-top: 6px; }
 .notice-success { background: var(--ok-bg); color: var(--ok-ink); }
@@ -140,7 +140,7 @@
 .timeline .tone-no .timeline-icon { background: var(--no-bg); color: var(--no-ink); }
 .timeline .tone-plum .timeline-icon { background: #ead9e1; color: var(--plum); }
 .timeline li > div:last-child { grid-column: 3; min-width: 0; padding-top: 2px; }
-.timeline strong { display: block; font: 600 1.02rem/1.3 'Fraunces', Georgia, serif; }
+.timeline strong { display: block; overflow-wrap: anywhere; font: 600 1.02rem/1.3 'Fraunces', Georgia, serif; }
 .timeline-meta { display: block; overflow-wrap: anywhere; margin-top: 2px; color: var(--muted); font-size: .88rem; }
 .timeline p { margin: 6px 0 0; max-width: 62ch; font-size: .95rem; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-wrap; }
 .table-wrap { overflow-x: auto; border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--paper); box-shadow: var(--shadow-card); }

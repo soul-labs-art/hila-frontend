@@ -10,7 +10,9 @@
 .workspace-content .activity-header-name a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .activity-header-meta { justify-self: stretch; display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--hairline); }
 .activity-header-meta li { display: inline-grid; }
+.workspace-content h3.activity-header-name { margin: 4px 0 0; font: 550 1.45rem/1.25 'Fraunces', Georgia, serif; }
 @media (max-width: 719px) {
+  .workspace-content h3.activity-header-name { font-size: 1.2rem; }
   .workspace-content .activity-header-body h1 { font-size: 1.75rem; line-height: 1.16; }
   .activity-header-name { font-size: 1.2rem; }
 }
