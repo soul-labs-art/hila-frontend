@@ -149,7 +149,10 @@ form { display: grid; gap: 20px; }
 .profile-body .def-list { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--hairline); }
 .profile-body .def-list > div:first-child { border-top: 0; }
 .profile-aside { min-width: 0; }
-.profile-aside > .tree-badge { margin-top: 0; }
+.profile-aside > .tree-badge { margin-top: 0; padding-top: 0; border-top: 0; }
+.profile-aside .action { width: 100%; justify-content: center; }
+.profile-aside .form-feedback { margin: 0; }
+.profile-aside .profile-side > a { justify-self: center; }
 .profile-aside > .profile-side { margin-top: 16px; padding-top: 20px; border-top: 1px solid var(--hairline); }
 .profile-main { min-width: 0; }
 .profile-main > .form-feedback { max-width: none; }
@@ -161,11 +164,15 @@ form { display: grid; gap: 20px; }
   .has-edit > .profile-edit { grid-area: 1 / 2; }
   .has-edit > .profile-main { grid-area: 1 / 1 / span 2; display: flex; flex-direction: column; }
   .has-edit .profile-card { flex: 1; }
-  .has-edit > .profile-aside { grid-area: 2 / 2; }
+  .has-edit > .profile-aside { grid-area: 2 / 2; display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+  /* El árbol ocupa el alto disponible; lo que se comparte queda siempre abajo. */
+  .has-edit .tree-badge { flex: 1; flex-direction: column; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: linear-gradient(115deg, #efd3ae, var(--linen)); }
+  .has-edit > .profile-aside > :is(p, .form-feedback, .action) { width: auto; margin: 24px 24px 0; }
+  .has-edit .tree-badge .tree-art { width: 210px; }
+  .has-edit .tree-badge strong { font: 550 1.3rem 'Fraunces', serif; }
+  .has-edit .tree-badge small { margin: 2px 0 6px; }
+  .has-edit .profile-aside > .profile-side { margin: 0; padding: 20px 24px 24px; border-top: 0; }
 }
-.profile-aside .def-list { margin: 0; }
-.profile-aside .def-list > div { grid-template-columns: 26px minmax(0, 1fr); }
-.profile-aside .def-list dd { grid-column: 2; }
 .profile-side { display: grid; gap: 14px; }
 .profile-side h2 { margin: 0; font-size: 1.2rem; }
 .profile-side p { margin: 0; font-size: .95rem; color: var(--muted); }

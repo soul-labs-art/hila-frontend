@@ -36,13 +36,30 @@ function ImageSlot({ base, slot, image, onSaved }: { base: string; slot: 'avatar
   return <div className="image-slot"><h3>{label}</h3><div className={`image-preview ${slot}`}>{preview || image ? <img src={preview || image!.url} alt={`Vista previa de ${label.toLowerCase()}`} /> : <span>Sin imagen</span>}</div><FilePicker id={`file-${slot}`} label={`Elegir ${slot === 'avatar' ? 'foto' : 'portada'}`} file={file} disabled={busy} accept="image/jpeg,image/png" onChange={pick} /><div className="actions"><button className="action primary" type="button" disabled={busy || !file} onClick={() => void upload()}>{busy ? 'Procesando…' : 'Guardar imagen'}</button>{image && <button className="text-button" disabled={busy} type="button" onClick={() => void remove()}>Eliminar</button>}</div><Feedback error={error} success={notice} /></div>
 }
 
-export function Publication({ base, visibility, disabled, link, onSaved }: { base: string; visibility: string; disabled?: boolean; link: string; onSaved: () => void }) {
+const profileUrl = (link: string) => new URL(link, location.origin).href
+/** Abre el menú de compartir en pantallas táctiles que lo admiten; en las demás copia el enlace. */
+export function ShareProfile({ link, name }: { link: string; name: string }) {
+  const [error, setError] = useState<unknown>(), [copied, setCopied] = useState(false)
+  async function share() {
+    setError(undefined); setCopied(false)
+    const url = profileUrl(link)
+    if (typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches) {
+      try { await navigator.share({ title: `${name} en Hila`, url }); return }
+      catch (value) { if (value instanceof DOMException && value.name === 'AbortError') return }
+    }
+    try { await navigator.clipboard.writeText(url); setCopied(true) }
+    catch { setError(new Error('No se pudo copiar el enlace. Abre el perfil y copia su dirección.')) }
+  }
+  return <><button type="button" className="action primary" onClick={() => void share()}>Compartir perfil</button><Feedback error={error} success={copied ? 'Enlace copiado.' : undefined} /></>
+}
+
+export function Publication({ base, visibility, disabled, link, onSaved, children }: { children?: React.ReactNode; base: string; visibility: string; disabled?: boolean; link: string; onSaved: () => void }) {
   const [busy, setBusy] = useState(false), [error, setError] = useState<unknown>(), [notice, setNotice] = useState('')
   const isPublic = visibility === 'PUBLIC'
-  return <Card as="section" className="section-card publication"><h2>Tu perfil público</h2><p>{isPublic ? 'Tu perfil se puede consultar mediante su enlace. Puedes ocultarlo cuando quieras.' : 'Tu perfil es privado. Publicarlo permite consultar su presentación e imágenes mediante un enlace; los datos privados de tu cuenta no se comparten.'}</p>{disabled && <Notice tone="warning">La organización necesita aprobación de Hila antes de publicar su perfil.</Notice>}<Feedback error={error} success={notice} /><div className="actions"><button className={isPublic ? 'action' : 'action primary'} disabled={busy || (disabled && !isPublic)} onClick={async () => {
+  return <Card as="section" className="section-card publication"><h2>Tu perfil público</h2><p>{isPublic ? 'Tu perfil se puede consultar mediante su enlace. Puedes ocultarlo cuando quieras.' : 'Tu perfil es privado. Publicarlo permite consultar su presentación e imágenes mediante un enlace; los datos privados de tu cuenta no se comparten.'}</p>{children && <p>{children}</p>}{disabled && <Notice tone="warning">La organización necesita aprobación de Hila antes de publicar su perfil.</Notice>}<Feedback error={error} success={notice} /><div className="actions"><button className={isPublic ? 'action' : 'action primary'} disabled={busy || (disabled && !isPublic)} onClick={async () => {
     setBusy(true); setError(undefined); setNotice('')
     try { await api(`${base}/publication`, { method: 'PUT', body: { visible: !isPublic } }); onSaved(); setNotice(isPublic ? 'El perfil ahora es privado.' : 'Publicamos tu perfil.') } catch (value) { setError(value) } finally { setBusy(false) }
-  }}>{busy ? 'Guardando…' : isPublic ? 'Ocultar perfil' : 'Publicar perfil'}</button>{isPublic && <><Link className="action primary" to={link}>Ver perfil público</Link><button className="text-button" onClick={async () => { try { await navigator.clipboard.writeText(new URL(link, location.origin).href); setNotice('Enlace copiado.') } catch { setError(new Error('No se pudo copiar el enlace. Abre el perfil y copia su dirección.')) } }}>Copiar enlace</button></>}</div></Card>
+  }}>{busy ? 'Guardando…' : isPublic ? 'Ocultar perfil' : 'Publicar perfil'}</button>{isPublic && <><Link className="action primary" to={link}>Ver perfil público</Link><button className="text-button" onClick={async () => { try { await navigator.clipboard.writeText(profileUrl(link)); setNotice('Enlace copiado.') } catch { setError(new Error('No se pudo copiar el enlace. Abre el perfil y copia su dirección.')) } }}>Copiar enlace</button></>}</div></Card>
 }
 
 export function VisibilityBadge({ visibility }: { visibility: string }) { return <StatusBadge tone={visibility === 'PUBLIC' ? 'ok' : 'neutral'}>{visibility === 'PUBLIC' ? 'Perfil público' : 'Perfil privado'}</StatusBadge> }
