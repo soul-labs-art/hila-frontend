@@ -65,16 +65,17 @@ const categoryIcons: Record<string, IconName> = {
   'Organización': 'people', 'Transporte': 'car', 'Equipo': 'tools',
   'Tecnología y equipo': 'computer', 'Espacios': 'home',
 }
-function CategoryChips({ entries, selected, onToggle }: { entries: Schemas['Skill'][]; selected: (id: string) => boolean; onToggle: (id: string, on: boolean) => void }) {
+function CategoryChips({ kind, entries, selected, onToggle }: { kind: 'habilidades' | 'recursos'; entries: Schemas['Skill'][]; selected: (id: string) => boolean; onToggle: (id: string, on: boolean) => void }) {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('')
   const groups = byCategory(entries)
   const normalize = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es')
   const visible = entries.filter(entry => (!category || entry.category === category) && normalize(entry.name).includes(normalize(search)))
   return <div className="capacity-browser">
-    <Field label="Buscar en el catálogo" name="capacity-search" type="search" value={search}
-      onChange={event => setSearch(event.target.value)} placeholder="Escribe una habilidad o recurso…" autoComplete="off" />
-    <div className="category-filter" role="group" aria-label="Categorías">
+    <Field label={`Buscar ${kind}`} name="capacity-search" type="search" value={search}
+      onChange={event => setSearch(event.target.value)} placeholder={kind === 'habilidades' ? 'Por ejemplo, fotografía' : 'Por ejemplo, bicicleta'} autoComplete="off" />
+    <div className="panel-scroll">
+    <div className="filter-box" role="group" aria-labelledby="category-filter-title"><p id="category-filter-title" className="filter-title"><Icon name="filter" size={18} />Filtrar por categoría</p><div className="category-filter">
       <button type="button" aria-pressed={!category} onClick={() => setCategory('')}>
         <Icon name="grid" size={18} />Todas
       </button>
@@ -82,13 +83,14 @@ function CategoryChips({ entries, selected, onToggle }: { entries: Schemas['Skil
         aria-pressed={category === group.category} onClick={() => setCategory(category === group.category ? '' : group.category)}>
         <Icon name={categoryIcons[group.category] ?? 'tag'} size={18} />{group.category}
       </button>)}
-    </div>
-    <p className="capacity-note" role="status">{visible.length} {visible.length === 1 ? 'opción disponible' : 'opciones disponibles'}</p>
-    <ChipGroup legend={search ? 'Sugerencias del catálogo' : category || 'Opciones del catálogo'}>
+    </div></div>
+    <p className="capacity-note" role="status">Mostrando {visible.length} de {entries.length} {kind}</p>
+    <ChipGroup legend={`Elige tus ${kind}`}>
       {visible.map(entry => <Chip key={entry.id} name={entry.slug} checked={selected(entry.id)}
         onChange={event => onToggle(entry.id, event.target.checked)}>{entry.name}</Chip>)}
     </ChipGroup>
     {visible.length === 0 && <p>Prueba otra palabra o categoría.</p>}
+    </div>
   </div>
 }
 
@@ -96,29 +98,32 @@ function CategoryChips({ entries, selected, onToggle }: { entries: Schemas['Skil
 function SelectedItem({ name, category, summary, failed, onRemove, children }: { name: string; category?: string; summary: string; failed: boolean; onRemove: () => void; children: ReactNode }) {
   const details = useRef<HTMLDetailsElement>(null)
   useEffect(() => { if (failed && details.current) details.current.open = true }, [failed])
-  return <div className="selected-skill-item"><details ref={details} className="selected-skill">
+  return <div className="selected-skill-item"><details ref={details} className="selected-skill" onToggle={event => { if (event.currentTarget.open) event.currentTarget.scrollIntoView({ block: 'nearest' }) }}>
     <summary><Icon name={categoryIcons[category ?? ''] ?? 'tag'} size={20} /><span>{name}<small>{summary}</small></span><Icon name="chevronDown" size={18} /></summary>
     <div className="selected-skill-body">{children}</div>
   </details><button type="button" className="skill-remove" aria-label={`Quitar ${name}`} title={`Quitar ${name}`} onClick={onRemove}><Icon name="trash" size={18} /></button></div>
 }
-/** Catálogo a la izquierda y selección a la derecha, con un solo guardado. */
-function CatalogLayout({ id, title, lead, help, catalog: list, count, empty, save, label, onSubmit, children }: { id: string; title: string; lead: string; help?: ReactNode; catalog: ReactNode; count: number; empty: string; save: Save; label: string; onSubmit: () => void; children: ReactNode }) {
+/** Dos paneles iguales, catálogo y selección, con un solo guardado. En escritorio cada lista se desplaza por dentro para no perder de vista la otra. */
+function CatalogLayout({ id, title, lead, help, catalog, count, empty, save, label, onSubmit, children }: { id: string; title: string; lead: string; help?: ReactNode; catalog: ReactNode; count: number; empty: string; save: Save; label: string; onSubmit: () => void; children: ReactNode }) {
+  const list = useRef<HTMLDivElement>(null), before = useRef(count)
+  // Lo recién elegido queda al final: se muestra sin mover la página.
+  useEffect(() => { if (count > before.current) list.current?.scrollTo({ top: list.current.scrollHeight }); before.current = count }, [count])
   return <form className="skills-layout" noValidate onSubmit={(event: FormEvent) => { event.preventDefault(); onSubmit() }}>
-    <Card as="section" className="capacity-card" aria-labelledby={id}>{help}<h2 id={id}>{title}</h2><p className="panel-lead">{lead}</p>{list}</Card>
-    <aside className="capacity-selection skill-selection" aria-labelledby={`${id}-selection`}>
-      <div className="selection-heading"><h3 id={`${id}-selection`}>Mi selección</h3><span className="selection-count" aria-live="polite">{count}</span></div>
-      {count ? <div className="level-list">{children}</div> : <p className="capacity-note">{empty}</p>}
+    <Card as="section" className="capacity-card" aria-labelledby={id}>{help}<h2 id={id}>{title}</h2><p className="panel-lead">{lead}</p>{catalog}</Card>
+    <Card as="section" className="capacity-card skill-selection" aria-labelledby={`${id}-selection`}>
+      <div className="selection-heading"><h2 id={`${id}-selection`}>Mi selección</h2><span className="selection-count" aria-live="polite">{count} en total</span></div>
+      {count ? <div ref={list} className="level-list panel-scroll">{children}</div> : <p className="capacity-note">{empty}</p>}
       <Feedback error={save.error} success={save.notice} /><div className="form-actions"><Submit busy={save.busy} arrow={false}>{label}</Submit></div>
-    </aside></form>
+    </Card></form>
 }
 
-const catalog = (kind: 'skills' | 'resources') => ({ queryKey: ['catalog', kind], queryFn: () => api<Schemas['SkillPage']>(`/catalogs/${kind}?size=100`), staleTime: 300_000, retry: false })
+const catalogQuery = (kind: 'skills' | 'resources') => ({ queryKey: ['catalog', kind], queryFn: () => api<Schemas['SkillPage']>(`/catalogs/${kind}?size=100`), staleTime: 300_000, retry: false })
 type TransportUse = NonNullable<Schemas['VolunteerResourceInput']['transportUses']>[number]
 const transportUses: [TransportUse, string][] = [['PEOPLE', 'Personas'], ['FOOD', 'Alimentos'], ['DONATIONS', 'Donaciones'], ['ANIMALS', 'Animales']]
 const hint = (count: number, one: string, many: string) => <p className="capacity-count" aria-live="polite">{count ? `${count} ${count === 1 ? one : many}` : 'Aún no has elegido ninguna.'}</p>
 
 export function SkillsSection() {
-  const skills = useQuery(catalog('skills')), mine = useQuery({ queryKey: ['me', 'skills'], queryFn: () => api<Schemas['VolunteerSkill'][]>('/me/skills'), retry: false })
+  const skills = useQuery(catalogQuery('skills')), mine = useQuery({ queryKey: ['me', 'skills'], queryFn: () => api<Schemas['VolunteerSkill'][]>('/me/skills'), retry: false })
   return <Gate queries={[skills, mine]} label="Cargando tus habilidades…">{() => <SkillsForm options={skills.data!.items} current={mine.data!} />}</Gate>
 }
 function SkillsForm({ options, current }: { options: Schemas['Skill'][]; current: Schemas['VolunteerSkill'][] }) {
@@ -129,7 +134,7 @@ function SkillsForm({ options, current }: { options: Schemas['Skill'][]; current
   const edit = (index: number, patch: Partial<Schemas['VolunteerSkillInput']>) => { reset(); setItems(list => list.map((item, at) => at === index ? { ...item, ...patch } : item)) }
   const categoryOf = (id: string) => entries.find(entry => entry.id === id)?.category
   return <CatalogLayout id="skills-title" title="¿En qué te gustaría apoyar?" lead="Elige lo que sabes hacer. Las organizaciones lo usan para ver si encajas; tú decides a qué te postulas." help={<LevelHelp />}
-    catalog={<CategoryChips entries={entries} selected={id => items.some(item => item.skillId === id)} onToggle={toggle} />}
+    catalog={<CategoryChips entries={entries} kind="habilidades" selected={id => items.some(item => item.skillId === id)} onToggle={toggle} />}
     count={items.length} empty="Selecciona una habilidad para indicar cómo puedes aportar." save={save} label="Guardar habilidades"
     onSubmit={() => void run(async () => { client.setQueryData(['me', 'skills'], await api<Schemas['VolunteerSkill'][]>('/me/skills', { method: 'PUT', body: { items } })) }, 'Tus habilidades quedaron guardadas.')}>
     {items.map((item, index) => <SelectedItem key={item.skillId} name={nameOf(item.skillId)} category={categoryOf(item.skillId)} failed={hasFieldError(save.error, `items[${index}]`)} onRemove={() => toggle(item.skillId, false)}
@@ -150,7 +155,7 @@ function SkillsForm({ options, current }: { options: Schemas['Skill'][]; current
 }
 
 export function ResourcesSection() {
-  const resources = useQuery(catalog('resources')), mine = useQuery({ queryKey: ['me', 'resources'], queryFn: () => api<Schemas['VolunteerResource'][]>('/me/resources'), retry: false })
+  const resources = useQuery(catalogQuery('resources')), mine = useQuery({ queryKey: ['me', 'resources'], queryFn: () => api<Schemas['VolunteerResource'][]>('/me/resources'), retry: false })
   return <Gate queries={[resources, mine]} label="Cargando tus recursos…">{() => <ResourcesForm options={resources.data!.items} current={mine.data!} />}</Gate>
 }
 function ResourcesForm({ options, current }: { options: Schemas['Resource'][]; current: Schemas['VolunteerResource'][] }) {
@@ -161,7 +166,7 @@ function ResourcesForm({ options, current }: { options: Schemas['Resource'][]; c
   const edit = (index: number, patch: Partial<Schemas['VolunteerResourceInput']>) => { reset(); setItems(list => list.map((item, at) => at === index ? { ...item, ...patch } : item)) }
   const categoryOf = (id: string) => entries.find(entry => entry.id === id)?.category
   return <CatalogLayout id="resources-title" title="Recursos que puedes aportar" lead="Opcional. Si tienes equipo, herramientas o un espacio que prestarías, cuéntalo. Nadie te lo exige para postularte."
-    catalog={<CategoryChips entries={entries} selected={id => items.some(item => item.resourceId === id)} onToggle={toggle} />}
+    catalog={<CategoryChips entries={entries} kind="recursos" selected={id => items.some(item => item.resourceId === id)} onToggle={toggle} />}
     count={items.length} empty="Selecciona un recurso para agregarlo. Después puedes contar los detalles." save={save} label="Guardar recursos"
     onSubmit={() => void run(async () => { client.setQueryData(['me', 'resources'], await api<Schemas['VolunteerResource'][]>('/me/resources', { method: 'PUT', body: { items } })) }, 'Tus recursos quedaron guardados.')}>
     {items.map((item, index) => { const uses = item.transportUses ?? []

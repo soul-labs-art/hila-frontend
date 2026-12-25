@@ -59,19 +59,21 @@
 /* Catálogo: buscador, filtro por categoría y opciones. */
 .step-panel > .edit-panel { max-width: none; }
 .capacity-browser { min-width: 0; }
-.capacity-browser > .capacity-note { margin: 0 0 16px; }
-.category-filter { display: flex; flex-wrap: wrap; gap: 4px; margin: 12px 0 16px -10px; }
+.capacity-browser .capacity-note { margin: 0 0 16px; }
+.capacity-browser .choice-group legend { margin-bottom: 10px; }
+.filter-box { margin: 16px 0; padding: 12px; border: 1px solid var(--hairline); border-radius: 14px; background: rgb(246 235 221 / .5); }
+.filter-title { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; padding-inline: 4px; font-size: .92rem; font-weight: 550; }
+.filter-title svg { color: var(--clay); }
+.category-filter { display: flex; flex-wrap: wrap; gap: 0 2px; }
 .category-filter button { flex: none; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: 500 .92rem 'DM Sans', sans-serif; cursor: pointer; }
 .category-filter button:hover { color: var(--clay); }
-.category-filter button[aria-pressed="true"] { background: var(--selected-bg); color: var(--clay-deep); }
+.category-filter button[aria-pressed="true"] { background: var(--soft-clay); color: var(--clay-deep); }
 .category-filter button:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
-.capacity-selection { min-width: 0; padding: 20px; border: 1px solid var(--hairline); border-radius: 18px; background: rgb(255 250 243 / .6); }
 .selection-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.selection-heading h3 { margin: 0; font: 550 1.2rem 'Fraunces', Georgia, serif; }
+.selection-heading h2 { margin: 0; }
 .selection-count { color: var(--muted); font-size: .95rem; }
 @media (max-width: 620px) {
-  .category-filter { flex-wrap: nowrap; margin-inline: -18px; padding-inline: 8px; overflow-x: auto; scrollbar-width: none; }
-  .capacity-selection { padding: 16px; }
+  .category-filter { flex-wrap: nowrap; margin-inline: -12px; padding-inline: 8px; overflow-x: auto; scrollbar-width: none; }
 }
 
 /* Ayuda de niveles y caracterización junto al catálogo. */
@@ -90,7 +92,7 @@
 .skill-selection .form-actions { margin-top: 16px; }
 .skill-selection .choice-group { min-width: 0; }
 .skill-selection .choice-group > legend { font-size: .85rem; color: var(--muted); font-weight: 400; }
-.skill-remove { position: absolute; top: 8px; right: -6px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--clay); cursor: pointer; }
+.skill-remove { position: absolute; top: 10px; right: 0; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--clay); cursor: pointer; }
 .skill-remove:hover { background: var(--soft-clay); }
 .skill-remove:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
 
@@ -98,7 +100,7 @@
 .skills-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
 .selected-skill { border-top: 1px solid var(--hairline); }
 .selected-skill-item { position: relative; }
-.selected-skill > summary { display: flex; align-items: center; gap: 10px; padding: 16px 42px 16px 0; cursor: pointer; list-style: none; }
+.selected-skill > summary { display: flex; align-items: center; gap: 10px; padding: 16px 52px 16px 0; cursor: pointer; list-style: none; }
 .selected-skill > summary::-webkit-details-marker { display: none; }
 .selected-skill > summary > span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
 .selected-skill > summary small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; color: var(--muted); font-size: .82rem; font-weight: 400; margin-top: 4px; }
@@ -117,8 +119,12 @@
 .skill-sharing-choices .chip > span { justify-content: center; min-height: 44px; padding: 8px 4px; border-radius: 9px; font-size: .8rem; font-weight: 500; }
 .skill-sharing-choices .chip input:checked + span svg { display: none; }
 @media (min-width: 1000px) {
-  .skills-layout { grid-template-columns: minmax(0, 1fr) 340px; }
-  .skills-layout > .skill-selection { position: sticky; top: 105px; }
+  .skills-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  .skills-layout > .card { display: flex; flex-direction: column; max-height: max(560px, calc(100vh - 48px)); }
+  .capacity-browser { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .panel-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: auto; margin-inline: -8px; padding-inline: 8px; scrollbar-width: thin; scrollbar-color: var(--selected-line) transparent; }
+  .skill-selection .radio-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .skill-selection .form-actions { padding-top: 16px; margin-top: 0; border-top: 1px solid var(--hairline); }
 }
 
 /* Inicio */
