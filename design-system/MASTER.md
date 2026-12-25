@@ -72,7 +72,7 @@ La portada conserva su composición y usa los mismos botones que la aplicación 
 Usar `Leaves` y `Sprout` de `src/ui/Leaves.tsx`. Los originales de ImageGen se conservan en PNG transparente en `public/brand/`. La interfaz usa las copias WebP. Mantener la textura de papel y las proporciones. No dibujar plantas con código.
 
 - La rama de siete hojas (`barrio`) nace al pie del menú de organizaciones. En administración se usa `salvia`. Ceden espacio a los enlaces si la ventana es baja.
-- En acceso, `salvia` y `hojas-calidas` enmarcan el mensaje o el emblema cuando caben. En la portada, `hojas-ciruela` acompaña la franja final.
+- En acceso, `salvia` nace del borde inferior izquierdo del área de contenido y `hojas-calidas` asoma por detrás del formulario. En móvil enmarcan el emblema. Evitar ramas sueltas entre columnas. En la portada, `hojas-ciruela` acompaña la franja final.
 - `jardin` ocupa la portada del perfil solo cuando falta una imagen propia. El brote dorado acompaña los estados vacíos.
 - Mantener libres los márgenes generales, campos y acciones. Las imágenes decorativas llevan texto alternativo vacío y no reciben interacción.
 
