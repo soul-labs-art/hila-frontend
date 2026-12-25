@@ -148,7 +148,9 @@ form { display: grid; gap: 20px; }
 .profile-description { margin: 20px 0; }
 .profile-body .def-list { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--hairline); }
 .profile-body .def-list > div:first-child { border-top: 0; }
-.profile-aside { display: grid; gap: 20px; min-width: 0; }
+.profile-aside { min-width: 0; }
+.profile-aside > .tree-badge { margin-top: 0; }
+.profile-aside > .profile-side { margin-top: 16px; padding-top: 20px; border-top: 1px solid var(--hairline); }
 .profile-main { min-width: 0; }
 .profile-main > .form-feedback { max-width: none; }
 /* «Editar perfil» encabeza la segunda columna; en móvil queda antes de la portada. */
@@ -159,9 +161,9 @@ form { display: grid; gap: 20px; }
   .has-edit > .profile-main { grid-area: 1 / 1 / span 2; }
   .has-edit > .profile-aside { grid-area: 2 / 2; }
 }
-.profile-facts .def-list { margin: 0; }
-.profile-facts .def-list > div { grid-template-columns: 26px minmax(0, 1fr); }
-.profile-facts .def-list dd { grid-column: 2; }
+.profile-aside .def-list { margin: 0; }
+.profile-aside .def-list > div { grid-template-columns: 26px minmax(0, 1fr); }
+.profile-aside .def-list dd { grid-column: 2; }
 .profile-side { display: grid; gap: 14px; }
 .profile-side h2 { margin: 0; font-size: 1.2rem; }
 .profile-side p { margin: 0; font-size: .95rem; color: var(--muted); }
