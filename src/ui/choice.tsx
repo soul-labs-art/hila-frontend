@@ -1,5 +1,5 @@
 import type { InputHTMLAttributes, ReactNode } from 'react'
-import { Icon, type IconName } from '../icons'
+import { Icon, type IconName } from './icons'
 
 type NativeProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'children'>
 

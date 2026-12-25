@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Icon } from '../icons'
+import { Icon } from './icons'
 
 /** Indicador de pasos. `current` es el índice (desde 0) del paso activo. Con `onStep` cada paso es un botón para ir directo a él. */
 export function Stepper({ steps, current, label = 'Progreso del perfil', onStep }: { steps: string[]; current: number; label?: string; onStep?: (index: number) => void }) {

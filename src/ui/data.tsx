@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Icon, type IconName } from '../icons'
+import { Icon, type IconName } from './icons'
 
 export type TimelineItem = { id: string; title: string; meta?: ReactNode; text?: ReactNode; tone?: 'ok' | 'wait' | 'no' | 'neutral' | 'plum'; icon?: IconName }
 /** Línea de tiempo vertical con puntos de color; el título y la fecha llevan el significado, el color acompaña. */

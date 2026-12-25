@@ -1,6 +1,6 @@
 import type { ElementType, HTMLAttributes, ReactNode } from 'react'
-import { Icon, type IconName } from '../icons'
-import { Sprout } from '../Leaves'
+import { Icon, type IconName } from './icons'
+import { Sprout } from './Leaves'
 
 /** Superficie base: tarjeta casi blanca con borde tenue y sombra suave. tone="soft" para zonas secundarias, "flat" sin sombra. */
 export function Card({ as, tone = 'default', className = '', ...props }: { as?: ElementType; tone?: 'default' | 'soft' | 'flat' } & HTMLAttributes<HTMLElement>) {
