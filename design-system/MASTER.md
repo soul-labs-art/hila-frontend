@@ -67,6 +67,42 @@ La portada no cambia. El resto de la aplicación sigue las referencias visuales 
 - **Componentes**: `src/ui/` (Card, Notice, Avatar de iniciales, EmptyState, Chip/ChipGroup, Toggle, RadioCards, RatingScale, Stepper, Tabs, Breadcrumbs, Timeline, DataTable, DefinitionList) e iconos de línea en `src/icons.tsx`. En desarrollo con datos de ejemplo, `/guia-ui` los muestra todos.
 - **Foco**: anillo doble (tinta + `--sun`) para verse sobre lino, arcilla y ciruela. Controles mínimos de 44 px.
 
+### Patrones de pantalla
+
+Estas soluciones son comunes a toda la aplicación. Antes de crear una nueva, usa la que corresponda; si ninguna sirve, resuélvela en el componente compartido y añádela aquí.
+
+| Situación | Patrón | Dónde vive |
+|---|---|---|
+| Volver a la sección anterior | En móvil (hasta 719 px), una línea con flecha y el nombre de la sección anterior. Desde 720 px, la ruta completa. | `Breadcrumbs`, `BackLink` |
+| Encabezado de una pantalla de gestión sobre una actividad (Postulaciones, Cierre) | Tarjeta con la foto como portada: estado, título, nombre de la actividad, línea y datos. La foto va arriba en móvil y a la izquierda desde 720 px. En móvil, al abrir una postulación se compacta para dar paso al detalle. No usar miniaturas sueltas sobre el título. | `ActivityHeader` |
+| Detalle de una actividad | Foto amplia, título y datos con icono, sin tarjeta alrededor. | `.need-hero`, `.need-head` |
+| Lista con foto, avatar o icono | Si el texto puede ocupar varias líneas, el elemento gráfico se alinea arriba. | `.need-row`, `.act-top`, `.cause-card` |
+| Tabla en móvil (hasta 640 px) | Se conserva la columna del nombre y, si existe, la de acciones. Rol, estado y otros datos pasan debajo del nombre, sin desplazamiento lateral. | `.status-inline` |
+| Pestañas en móvil | Una sola fila que se desliza de lado; la activa siempre queda visible. | `Tabs` |
+| Interruptor en móvil | Texto a la izquierda, estado debajo del texto e interruptor a la derecha. | `Toggle` |
+| Nombre largo | Se recorta con «…» solo en rutas, selectores y etiquetas. El nombre completo se lee en el título de la pantalla. | `.crumb-text`, `.cause-chip`, `.context-name` |
+| Título largo en móvil | El título de una actividad o un saludo con nombre baja a `1.75rem`. | `.need-head h1`, `ActivityHeader`, `.hello h1` |
+| Pie de página | Emblema en la aplicación y wordmark en la portada, con el lema y los enlaces «Ayuda y PQR» y «Legal». En móvil se apila alineado a la izquierda. | `Shell.tsx`, `Landing.tsx` |
+| Textos legales | Viven en `/legal`. Las demás pantallas solo enlazan a la sección correspondiente. | `PolicyLink` |
+
+### Espacio y ajuste
+
+- El título de un grupo queda a 8 px de sus opciones. Entre grupos hay más espacio que dentro de ellos.
+- El texto de botones y enlaces se alinea con el borde del contenido, aunque su área táctil de 44 px sea mayor.
+- En una cuadrícula de una columna, usar `minmax(0, 1fr)`: con `auto` o `1fr`, un nombre largo la ensancha y corta el contenido.
+- Cada página importa las hojas de estilo de todas las clases que usa. Si falta una, la pantalla se ve bien al navegar y mal al abrirla directamente.
+- Un dato aparece una sola vez: si el lugar ya dice «remoto», no se repite la modalidad.
+
+### Lenguaje de la interfaz
+
+- Palabras cotidianas y frases cortas. Evitar tecnicismos, códigos internos (`PQR_CREATED`) y avisos legales que interrumpan una tarea.
+- Los nombres visibles de estados y eventos se traducen; el código interno solo aparece cuando no hay traducción.
+- Para hablar de la etapa del producto se usa «Hila está en fase de pruebas».
+
+### Revisión responsive
+
+Comprobar cada cambio a 320, 390, 768 y 1280 px con datos ficticios difíciles: nombres de persona, organización y actividad muy largos, palabras sin espacios, listas vacías y estados distintos. Abrir la pantalla directamente por su URL. Medir que nada quede fuera de la pantalla y mirar las capturas, porque la medición no detecta problemas de alineación, jerarquía ni espacio.
+
 ### Fotografías
 
 Las fotografías de ambiente vienen de Unsplash (Unsplash License) y se sirven como archivos locales desde `public/photos/`, nunca desde el sitio de origen. `public/photos/CREDITS.md` registra fotógrafo, ficha y licencia; `src/photos.ts` define el texto alternativo, el foco de recorte y el uso sugerido de cada una. Criterios: territorio y trabajo comunitario, paleta cálida, planos amplios, manos y detalles; sin retratos ni rostros en primer plano. Los avatares son círculos con iniciales, porque las cuentas de ejemplo son ficticias. Las tarjetas con foto llevan `alt=""` cuando el título ya describe el contenido, y sin pie de foto.

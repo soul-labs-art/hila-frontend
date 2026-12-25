@@ -12,6 +12,7 @@ Hila conecta capacidades ciudadanas con necesidades de organizaciones y colectiv
 
 ## Reglas de interfaz
 
+- Antes de crear, revisar o ajustar una pantalla, leer [la skill de diseño](.agents/skills/hila-design/SKILL.md) y los patrones de [design-system/MASTER.md](design-system/MASTER.md). Una misma situación se resuelve igual en toda la aplicación.
 - Usar React, TypeScript y Vite. Mantener el código de producto en `src/` y los recursos públicos en `public/`.
 - Mantener el wordmark en la cabecera y el emblema central aprobados en `public/brand/`. Servir las fuentes Fraunces y DM Sans localmente.
 - Respetar la paleta arcilla, lino, tinta y ciruela. Evitar etiquetas decorativas o textos sin jerarquía clara.
