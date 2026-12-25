@@ -1,15 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, type Schemas } from '../../api/client'
-import { Feedback, Field, Select, Submit } from '../../ui/components'
-import { Card, Chip, ChipGroup } from '../../ui'
-
 import { socialCauses } from '../../shared/profile/profile-catalog'
+import { Card, Chip, ChipGroup, Feedback, Field, Select, Submit, RetryMessage } from '../../ui'
+
 type Preferences = Schemas['ProfilePreferences']
 export function ProfileExtras({section}: {section: 'causes' | 'commitment' | 'preferences'}) {
   const query = useQuery({queryKey:['profile-preferences'],queryFn:()=>api<Preferences>('/me/profile-preferences'),retry:false})
   if (query.isPending) return <p role="status">Consultando tus preferencias…</p>
-  if (query.error) return <><Feedback error={query.error}/><button className="action" onClick={()=>void query.refetch()}>Volver a intentar</button></>
+  if (query.error) return <RetryMessage error={query.error} onRetry={() => query.refetch()} />
   return <ExtrasForm key={section} section={section} initial={query.data}/>
 }
 function ExtrasForm({section,initial}:{section:'causes'|'commitment'|'preferences';initial:Preferences}) {

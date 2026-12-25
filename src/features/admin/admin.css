@@ -1,9 +1,9 @@
-/* Administración: catálogos, usuarios y trazabilidad. Reutiliza .work, .team-card, .data-table, .person y .dialog. */
+/* Administración: catálogos, usuarios y trazabilidad. Reutiliza .work, .table-card, .data-table, .person y .dialog. */
 .catalog-toolbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: end; }
 .catalog-toolbar .form-field, .users-filters .form-field, .audit-grid .form-field { margin: 0; }
 .catalog-count { margin: 0; color: var(--muted); font-size: .92rem; }
 .catalog-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; }
-.catalog-panel > .act-result, .admin-users > .act-result { margin: 0; }
+.catalog-panel > .action-result, .admin-users > .action-result { margin: 0; }
 .catalog-table, .users-table { min-width: 0; }
 .catalog-table td, .users-table td { vertical-align: middle; }
 .catalog-table .col-actions { width: 1%; white-space: nowrap; text-align: right; }

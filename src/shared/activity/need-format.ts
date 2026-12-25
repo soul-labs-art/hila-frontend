@@ -1,30 +1,11 @@
-// Formato y apoyo visual de las necesidades (oportunidades): fechas de Bogotá, territorios y foto de ambiente.
+// Textos y apoyo visual de las necesidades (oportunidades): horario, lugar, cupos y foto de ambiente.
 import type { Schemas } from '../../api/client'
 import type { PhotoId } from './photos'
+import { shortDay, timeRange } from '../format'
 
 type Territory = Schemas['Territory']
-const zone = 'America/Bogota'
-const part = (date: Date, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('es-CO', { timeZone: zone, ...options }).format(date)
-const cap = (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
-const clean = (value: string) => value.replace(/\./g, '').replace(/\s+/g, ' ').trim()
-
-/** «Sáb. 24 oct.» */
-export const shortDay = (iso: string) => { const date = new Date(iso); return `${cap(clean(part(date, { weekday: 'short' })))}. ${clean(part(date, { day: 'numeric', month: 'short' })).replace(' de ', ' ')}.` }
-/** «Sábado 24 de octubre de 2026» */
-export const longDay = (iso: string) => cap(part(new Date(iso), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))
-export const clock = (iso: string) => part(new Date(iso), { hour: 'numeric', minute: '2-digit', hour12: false })
-const sameDay = (a: string, b: string) => part(new Date(a), { dateStyle: 'short' }) === part(new Date(b), { dateStyle: 'short' })
-/** «9:00 – 12:00», o con ambos días cuando la actividad cruza la medianoche. */
-export const timeRange = (startsAt: string, endsAt: string) => sameDay(startsAt, endsAt) ? `${clock(startsAt)} – ${clock(endsAt)}` : `${clock(startsAt)} – ${shortDay(endsAt)} ${clock(endsAt)}`
 /** Texto corto para tarjetas: «Sáb. 24 oct. · 9:00 – 12:00». */
 export const whenLabel = (need: Pick<Schemas['PublicNeed'], 'startsAt' | 'endsAt'>) => `${shortDay(need.startsAt)} · ${timeRange(need.startsAt, need.endsAt)}`
-export const isPast = (iso: string) => Date.parse(iso) <= Date.now()
-
-/** Fecha de un campo `date` (AAAA-MM-DD) como instante de Bogotá (UTC-5, sin horario de verano). */
-export const dayStart = (day: string) => `${day}T00:00:00-05:00`
-export const dayEnd = (day: string) => `${day}T23:59:59-05:00`
-
-export const weekdays = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
 export const proficiencyName = (value: string | null) => ({ A1:'A1',A2:'A2',B1:'B1',B2:'B2',C1:'C1',C2:'C2', BASIC: 'Básico', INTERMEDIATE: 'Autónomo', ADVANCED: 'Avanzado', EXPERT: 'Experto' })[value ?? ''] ?? 'Sin indicar'
 
 export const placeLabel = (need: Pick<Schemas['PublicNeed'], 'modality' | 'territoryId' | 'publicLocationLabel'>, territories: Territory[]) => {

@@ -1,8 +1,8 @@
-import { Context, safeReturnTo, useSession, type User, type Session } from '../shared/session-context'
 import { useEffect, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import { api, ApiFailure, clearCsrf } from '../api/client'
+import { Context, safeReturnTo, useSession, type Session, type User } from '../shared/session-context'
 import { EmptyState } from '../ui'
 
 export function SessionProvider({ children }: { children: ReactNode }) {

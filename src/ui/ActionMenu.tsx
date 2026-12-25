@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { Icon, type IconName } from './icons'
-import './action-menu.css'
 
 export type MenuAction = { label: string; icon?: IconName; danger?: boolean; onSelect: () => void }
 

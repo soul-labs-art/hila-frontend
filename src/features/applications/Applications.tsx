@@ -2,38 +2,30 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ActivityHeader, HeaderMeta } from '../../shared/activity/ActivityHeader'
-import { dateTime, dayYear } from '../../shared/format'
 import { api, ApiFailure, type Schemas } from '../../api/client'
-import { Feedback, StatusBadge, TextArea } from '../../ui/components'
+import { clientFailure, isMember404 } from '../../api/errors'
+import { ActivityHeader } from '../../shared/activity/ActivityHeader'
+import { appLook, byStage, counts, fitOf, managedQuery, needApplications, refreshTeam, useWide, type Look, type OrgApplication } from '../../shared/activity/applications-data'
+import { needPhoto, placeLabel, whenLabel } from '../../shared/activity/need-format'
+import { needLook, territoriesQuery, useOrgWork, type Managed, type Org } from '../../shared/activity/needs-data'
+import { photo, photoSrc } from '../../shared/activity/photos'
 import { features } from '../../shared/feature-flags'
 import { formValue } from '../../shared/form-values'
-import { isPast, needPhoto, placeLabel, whenLabel } from '../../shared/activity/need-format'
-import { clientFailure, isMember404, needLook, territoriesQuery, useOrgWork, type Managed, type Org } from '../../shared/activity/needs-data'
-import { Dialog, OrgGate, Unavailable } from '../../shared/activity/needs-shared'
+import { dateTime, dayYear, isPast, plural } from '../../shared/format'
+import { OrgGate, Unavailable } from '../../shared/organization/OrgGate'
 import { usePageTitle } from '../../shared/page-title'
-import { photo, photoSrc } from '../../shared/activity/photos'
-import { Pagination } from '../profile/Profiles'
 import { useSession } from '../../shared/session-context'
-import { appLook, byStage, counts, fitOf, managedQuery, needApplications, refreshTeam, useWide, type Look, type OrgApplication } from '../../shared/activity/applications-data'
-import { Avatar, Breadcrumbs, Card, Chip, ChipGroup, DefinitionList, EmptyState, Icon, Notice, Timeline, type IconName, type TimelineItem } from '../../ui'
-import '../explore/explore.css'
-import '../activity/activity.css'
-import '../needs/needs.css'
+import { Avatar, Breadcrumbs, Card, Chip, ChipGroup, DefinitionList, Dialog, EmptyState, Feedback, Icon, Meta, MetaList, Notice, Pagination, RetryMessage, SkeletonLine, SkeletonList, StatusBadge, TextArea, Timeline, type IconName, type TimelineItem } from '../../ui'
 import './applications.css'
 
 type Result = { error?: unknown; success?: string }
 const pageSize = 8
-const plural = (value: number, one: string, many: string) => `${value} ${value === 1 ? one : many}`
 const heldLabel = (need: Managed) => `${need.slotsRequired - need.slotsAvailable} de ${need.slotsRequired} ${need.slotsRequired === 1 ? 'cupo confirmado' : 'cupos confirmados'}`
 const firstName = (name: string) => name.split(/\s+/)[0] ?? name
 function capacityLook(app: OrgApplication, need: Managed): Look {
   const look = appLook(app)
   return need.slotsAvailable === 0 && look.stage === 'confirm' ? { ...look, label: 'Sin cupo' } : look
 }
-function Pill({ look }: { look: Look }) { return <span className={`badge badge-${look.tone} act-pill`}><Icon name={look.icon} size={16} />{look.label}</span> }
-function Meta({ icon, children }: { icon: IconName; children: ReactNode }) { return <li><Icon name={icon} size={20} /><span>{children}</span></li> }
-const retry = (refetch: () => unknown, error: unknown) => <><Feedback error={error} /><button type="button" className="action" onClick={() => void refetch()}>Volver a intentar</button></>
 
 const filters = [{ id: 'todas', label: 'Todas', match: () => true }, { id: 'revisar', label: 'Por revisar', match: (app: OrgApplication) => appLook(app).stage === 'review' }, { id: 'confirmar', label: 'Por confirmar', match: (app: OrgApplication) => appLook(app).stage === 'confirm' },
   { id: 'confirmadas', label: 'Confirmadas', match: (app: OrgApplication) => appLook(app).stage === 'confirmed' }, { id: 'cerradas', label: 'Cerradas', match: (app: OrgApplication) => appLook(app).stage === 'closed' }]
@@ -72,7 +64,7 @@ function Decision({ app, need, org, report }: { app: OrgApplication; need: Manag
   if (look.stage === 'review') return <div className="decision">
     {!open && <Notice tone="warning" icon="lock">Esta necesidad ya no está publicada, así que no se pueden decidir postulaciones nuevas.</Notice>}
     {isSelf && <Notice tone="warning" icon="lock">Esta es tu propia postulación. Por transparencia, otra persona del equipo debe revisarla y decidir.</Notice>}
-    <div className="act-buttons"><button type="button" className="action primary" disabled={busy || !open || isSelf} onClick={() => void decide('ACCEPTED', null, `Aceptaste la postulación de ${name}. Le avisamos para que confirme su compromiso.`)}>{busy && !dialog ? 'Aceptando…' : 'Aceptar postulación'}</button><button type="button" className="action" disabled={busy || !open || isSelf} onClick={() => { setDialogError(undefined); setDialog('reject') }}>Rechazar</button></div>
+    <div className="button-row"><button type="button" className="action primary" disabled={busy || !open || isSelf} onClick={() => void decide('ACCEPTED', null, `Aceptaste la postulación de ${name}. Le avisamos para que confirme su compromiso.`)}>{busy && !dialog ? 'Aceptando…' : 'Aceptar postulación'}</button><button type="button" className="action" disabled={busy || !open || isSelf} onClick={() => { setDialogError(undefined); setDialog('reject') }}>Rechazar</button></div>
     <Notice icon="info"><p><strong>Aceptar una postulación no reserva el cupo.</strong></p><p>El cupo se reserva cuando {firstName(name)} confirma su compromiso.</p></Notice>
     {dialog === 'reject' && <Dialog title={`¿Rechazar la postulación de ${name}?`} confirmLabel="Sí, rechazar" danger busy={busy} error={dialogError} onClose={() => setDialog(null)} onSubmit={reject}>
       <p>La persona recibirá un aviso con tu motivo. Rechazar no se puede deshacer.</p><TextArea label="Motivo *" name="reason" required rows={3} maxLength={1000} autoFocus hint="Con respeto y sin datos personales. Hasta 1000 caracteres." error={dialogError} /></Dialog>}
@@ -83,7 +75,7 @@ function Decision({ app, need, org, report }: { app: OrgApplication; need: Manag
   if (look.stage === 'confirmed') return <div className="decision">
     <Notice tone="success">El compromiso está confirmado y el cupo reservado.</Notice>
     {ended ? (features.participation && <Link className="action primary" to={`${base}/cierre?pestana=participacion&persona=${app.id}`}>Registrar participación<Icon name="arrowRight" size={20} /></Link>)
-      : <><div className="act-buttons"><button type="button" className="action danger" disabled={busy} onClick={() => { setDialogError(undefined); setDialog('cancel') }}>Cancelar compromiso</button></div>
+      : <><div className="button-row"><button type="button" className="action danger" disabled={busy} onClick={() => { setDialogError(undefined); setDialog('cancel') }}>Cancelar compromiso</button></div>
         {dialog === 'cancel' && <Dialog title={`¿Cancelar el compromiso de ${name}?`} confirmLabel="Sí, cancelar compromiso" danger busy={busy} error={dialogError} onClose={() => setDialog(null)} onSubmit={data => void run(`/applications/${app.id}/commitment/cancellation`, { method: 'POST', body: { reason: formValue(data, 'reason') || null } satisfies Schemas['CommitmentCancellationRequest'] }, `Cancelaste el compromiso de ${name}. El cupo quedó libre y le avisamos.`)}>
           <p>Liberaremos el cupo y avisaremos a la persona.</p><TextArea label="Motivo (opcional)" name="reason" rows={3} maxLength={1000} autoFocus hint="La persona lo leerá." error={dialogError} /></Dialog>}</>}
   </div>
@@ -98,9 +90,9 @@ function Detail({ app, need, org, territories, headingRef, result, setResult }: 
   const about: { icon: IconName; term: string; children: ReactNode }[] = [...(person.profile.profession ? [{ icon: 'person' as const, term: 'Ocupación', children: person.profile.profession }] : []), ...(person.profile.educationLevel ? [{ icon: 'book' as const, term: 'Estudios', children: person.profile.educationLevel }] : []),
     ...(person.profile.preferredModality ? [{ icon: 'pin' as const, term: 'Prefiere', children: `Actividades ${({ IN_PERSON: 'presenciales', REMOTE: 'remotas', HYBRID: 'híbridas' })[person.profile.preferredModality]}` }] : [])]
   return <Card as="section" className="detail-card" aria-labelledby="detail-title"><h2 id="detail-title" tabIndex={-1} ref={headingRef}>Detalle de la postulación</h2>
-    <div className="person-head"><Avatar name={person.displayName} size="lg" /><div><h3>{person.displayName}</h3><p>Se postuló el {dayYear(app.appliedAt)}</p></div><Pill look={look} /></div>
-    <div ref={resultRef} tabIndex={-1} className="act-result"><Feedback error={result.error} success={result.success} /></div>
-    <section aria-labelledby="motive-title"><h3 id="motive-title">Motivación</h3>{app.message ? <p className="preserve-lines">{app.message}</p> : <p className="act-note">{firstName(person.displayName)} no dejó un mensaje.</p>}</section>
+    <div className="person-head"><Avatar name={person.displayName} size="lg" /><div><h3>{person.displayName}</h3><p>Se postuló el {dayYear(app.appliedAt)}</p></div><StatusBadge tone={look.tone} icon={look.icon}>{look.label}</StatusBadge></div>
+    <div ref={resultRef} tabIndex={-1} className="action-result"><Feedback error={result.error} success={result.success} /></div>
+    <section aria-labelledby="motive-title"><h3 id="motive-title">Motivación</h3>{app.message ? <p className="preserve-lines">{app.message}</p> : <p className="help-note">{firstName(person.displayName)} no dejó un mensaje.</p>}</section>
     {look.stage !== 'closed' && need.status === 'PUBLISHED' && org.verificationStatus === 'APPROVED' && <>
     <section aria-labelledby="fit-title"><h3 id="fit-title">Disponibilidad para esta actividad</h3>
       <DefinitionList items={[...(fit.skills.length ? [{ icon: 'tag' as const, term: 'Habilidades', children: <ul className="fit-skills">{fit.skills.map(skill => <li key={skill.id} className={skill.has ? 'has' : 'lacks'}><Icon name={skill.has ? 'check' : 'x'} size={16} /><span><strong>{skill.name}</strong> · {skill.required ? 'obligatoria' : 'deseable'}: {skill.has ? 'la tiene en su perfil' : 'no la indicó'}</span></li>)}</ul> }] : []),
@@ -112,7 +104,7 @@ function Detail({ app, need, org, territories, headingRef, result, setResult }: 
   </Card>
 }
 
-function Skeleton() { return <ul className="app-list" aria-hidden="true">{[0, 1, 2].map(item => <li key={item}><div className="card app-row skeleton"><span className="avatar avatar-md" /><span className="app-row-main"><span className="sk-line w40" /><span className="sk-line w60" /></span></div></li>)}</ul> }
+function Skeleton() { return <SkeletonList className="app-list"><div className="card app-row skeleton"><span className="avatar avatar-md" /><span className="app-row-main"><SkeletonLine width={40} /><SkeletonLine width={60} /></span></div></SkeletonList> }
 
 function Board({ org, need }: { org: Org; need: Managed }) {
   const [params, setParams] = useSearchParams(), apps = useQuery(needApplications(need.id)), territories = useQuery(territoriesQuery), wide = useWide(), detailRef = useRef<HTMLHeadingElement>(null), listRef = useRef<HTMLHeadingElement>(null), was = useRef(false), [first, setFirst] = useState<string>(), [result, setResult] = useState<{ id: string; value: Result }>()
@@ -127,11 +119,11 @@ function Board({ org, need }: { org: Org; need: Managed }) {
   const edit = (change: (copy: URLSearchParams) => void, replace = false) => { const copy = new URLSearchParams(params); change(copy); setParams(copy, { replace }); window.scrollTo(0, 0) }
   const pick = (id: string) => { const copy = new URLSearchParams(params); copy.set('postulacion', id); return `?${copy}` }
   const crumbs = [{ label: 'Mis organizaciones', to: '/mis-organizaciones' }, { label: org.name, to: `/organizaciones/${org.id}/editar` }, { label: 'Postulaciones', to: `/organizaciones/${org.id}/postulaciones` }, { label: need.title }]
-  const list_ = apps.error ? retry(apps.refetch, apps.error) : apps.isPending ? <><p className="sr-only" role="status">Cargando las postulaciones…</p><Skeleton /></>
+  const list_ = apps.error ? <RetryMessage error={apps.error} onRetry={() => apps.refetch()} /> : apps.isPending ? <><p className="sr-only" role="status">Cargando las postulaciones…</p><Skeleton /></>
     : all.length === 0 ? <EmptyState title="Aún no hay postulaciones" action={need.status === 'PUBLISHED' ? undefined : <Link className="action" to={`/organizaciones/${org.id}/necesidades/${need.id}`}>Ver la necesidad</Link>}>{need.status === 'PUBLISHED' ? 'Cuando alguien se postule a esta necesidad, aparecerá aquí para que la revises.' : 'Esta necesidad no recibió postulaciones.'}</EmptyState>
     : shown.length === 0 ? <EmptyState title="No hay postulaciones en este estado" action={<button type="button" className="action" onClick={() => edit(copy => { copy.delete('estado'); copy.delete('pagina') }, true)}>Ver todas</button>}>Prueba con otro filtro.</EmptyState>
     : <><ul className="app-list">{shown.map(app => { const look = capacityLook(app, need), on = app.id === selected?.id
-      return <li key={app.id}><Link to={pick(app.id)} className={`card app-row${on ? ' is-selected' : ''}`} aria-current={on ? 'true' : undefined}><Avatar name={app.applicant.displayName} size="md" /><span className="app-row-main"><strong>{app.applicant.displayName}</strong><Pill look={look} /></span><Icon name="chevronRight" size={22} /></Link></li> })}</ul>
+      return <li key={app.id}><Link to={pick(app.id)} className={`card app-row${on ? ' is-selected' : ''}`} aria-current={on ? 'true' : undefined}><Avatar name={app.applicant.displayName} size="md" /><span className="app-row-main"><strong>{app.applicant.displayName}</strong><StatusBadge tone={look.tone} icon={look.icon}>{look.label}</StatusBadge></span><Icon name="chevronRight" size={22} /></Link></li> })}</ul>
       <Pagination page={page} totalPages={pages} setPage={next => edit(copy => { if (next) copy.set('pagina', String(next)); else copy.delete('pagina') })} /></>
   const detail = selected ? <Detail key={selected.id} app={selected} need={need} org={org} territories={territories.data?.items ?? []} headingRef={detailRef} result={result?.id === selected.id ? result.value : {}} setResult={value => setResult({ id: selected.id, value })} /> : null
   const listing = <section className="board-list" aria-labelledby="list-title"><h2 id="list-title" tabIndex={-1} ref={listRef}>{apps.data ? `Mostrando ${shown.length} de ${plural(list.length, 'postulación', 'postulaciones')}` : 'Postulaciones'}</h2>
@@ -140,7 +132,7 @@ function Board({ org, need }: { org: Org; need: Managed }) {
   return <div className="work board-page">
     {wide || !chosen ? <Breadcrumbs items={crumbs} /> : <button type="button" className="back-link" onClick={() => edit(copy => copy.delete('postulacion'))}><Icon name="arrowLeft" size={18} />Volver a las postulaciones</button>}
     <ActivityHeader title="Postulaciones" need={need} to={`/organizaciones/${org.id}/necesidades/${need.id}`} territories={territories.data?.items ?? []} compact={!wide && !!chosen}>
-      <HeaderMeta icon="people"><strong>{heldLabel(need)}</strong> · {plural(need.slotsAvailable, 'disponible', 'disponibles')}</HeaderMeta></ActivityHeader>
+      <Meta icon="people"><strong>{heldLabel(need)}</strong> · {plural(need.slotsAvailable, 'disponible', 'disponibles')}</Meta></ActivityHeader>
     {need.status === 'CLOSED' && <Notice icon="info">Esta necesidad está cerrada: las postulaciones quedan como registro.</Notice>}
     {need.status === 'CANCELLED' && <Notice icon="info">Esta necesidad fue cancelada: las postulaciones quedan como registro.</Notice>}
     {wide ? <div className="board">{listing}{detail ?? <div />}</div> : chosen && detail ? detail : listing}
@@ -151,7 +143,7 @@ function BoardLoad({ org, needId }: { org: Org; needId: string }) {
   const query = useQuery(managedQuery(needId))
   usePageTitle('Postulaciones')
   if (query.isPending) return <p className="loading-state" role="status">Cargando la necesidad…</p>
-  if (query.error) return isMember404(query.error) ? <Unavailable /> : retry(query.refetch, query.error)
+  if (query.error) return isMember404(query.error) ? <Unavailable /> : <RetryMessage error={query.error} onRetry={() => query.refetch()} />
   if (query.data.organization.id !== org.id) return <Unavailable />
   return <Board org={org} need={query.data} />
 }
@@ -169,15 +161,15 @@ function NeedsView({ org }: { org: Org }) {
   const pages = Math.ceil(rows.length / pageSize), shown = rows.slice(page * pageSize, (page + 1) * pageSize), totalReview = rows.reduce((sum, row) => sum + (row.c?.review ?? 0), 0), withReview = rows.filter(row => row.c?.review).length
   const loading = causes.isPending || (!!causes.data && needs.isPending) || results.some(item => item.isPending), error = causes.error ?? needs.error ?? results.find(item => item.error)?.error
   const base = `/organizaciones/${org.id}`
-  const content = error ? retry(() => { void causes.refetch(); void needs.refetch(); results.forEach(item => void item.refetch()) }, error)
-    : loading ? <><p className="sr-only" role="status">Cargando las postulaciones…</p><ul className="need-rows" aria-hidden="true">{[0, 1, 2].map(item => <li key={item}><div className="card need-row skeleton"><span className="act-thumb" /><div className="need-row-main"><span className="sk-line w40" /><span className="sk-line w70" /><span className="sk-line w60" /></div></div></li>)}</ul></>
+  const content = error ? <RetryMessage error={error} onRetry={() => { void causes.refetch(); void needs.refetch(); results.forEach(item => void item.refetch()) }} />
+    : loading ? <><p className="sr-only" role="status">Cargando las postulaciones…</p><ul className="activity-rows" aria-hidden="true">{[0, 1, 2].map(item => <li key={item}><div className="card activity-row skeleton"><span className="activity-thumb" /><div className="activity-row-main"><span className="sk-line w40" /><span className="sk-line w70" /><span className="sk-line w60" /></div></div></li>)}</ul></>
     : rows.length === 0 ? <EmptyState title="Aún no hay necesidades publicadas" action={<Link className="action primary" to={`${base}/necesidades`}>Ir a necesidades<Icon name="arrowRight" size={20} /></Link>}>Las postulaciones llegan cuando publicas una necesidad.</EmptyState>
-    : <><ul className="need-rows">{shown.map(({ need, c }) => { const look = needLook(need), pic = needPhoto(need), link = `${base}/necesidades/${need.id}/postulaciones`
-      return <li key={need.id}><Card as="article" className="need-row" aria-labelledby={`need-${need.id}`}>
-        <span className="act-thumb"><img src={photoSrc(pic, 800)} alt="" loading="lazy" style={{ objectPosition: photo(pic).focus }} /></span>
-        <div className="need-row-main"><div className="need-row-tags"><StatusBadge tone={look.tone}>{look.label}</StatusBadge>{c?.review ? <StatusBadge tone="wait">{plural(c.review, 'por revisar', 'por revisar')}</StatusBadge> : null}{c?.confirm ? <StatusBadge tone="wait">{need.slotsAvailable > 0 ? plural(c.confirm, 'por confirmar', 'por confirmar') : `${c.confirm} sin cupo`}</StatusBadge> : null}{c?.confirmed ? <StatusBadge tone="ok">{plural(c.confirmed, 'confirmada', 'confirmadas')}</StatusBadge> : null}{c && !c.review && !c.confirm && !c.confirmed && <StatusBadge>Sin postulaciones activas</StatusBadge>}</div>
+    : <><ul className="activity-rows">{shown.map(({ need, c }) => { const look = needLook(need), pic = needPhoto(need), link = `${base}/necesidades/${need.id}/postulaciones`
+      return <li key={need.id}><Card as="article" className="activity-row" aria-labelledby={`need-${need.id}`}>
+        <span className="activity-thumb"><img src={photoSrc(pic, 800)} alt="" loading="lazy" style={{ objectPosition: photo(pic).focus }} /></span>
+        <div className="activity-row-main"><div className="activity-row-tags"><StatusBadge tone={look.tone}>{look.label}</StatusBadge>{c?.review ? <StatusBadge tone="wait">{plural(c.review, 'por revisar', 'por revisar')}</StatusBadge> : null}{c?.confirm ? <StatusBadge tone="wait">{need.slotsAvailable > 0 ? plural(c.confirm, 'por confirmar', 'por confirmar') : `${c.confirm} sin cupo`}</StatusBadge> : null}{c?.confirmed ? <StatusBadge tone="ok">{plural(c.confirmed, 'confirmada', 'confirmadas')}</StatusBadge> : null}{c && !c.review && !c.confirm && !c.confirmed && <StatusBadge>Sin postulaciones activas</StatusBadge>}</div>
           <h2 id={`need-${need.id}`}><Link to={link}>{need.title}</Link></h2>
-          <ul className="need-meta"><Meta icon="calendar">{whenLabel(need)}</Meta><Meta icon="people">{heldLabel(need)}</Meta><Meta icon="pin">{placeLabel(need, territories.data?.items ?? [])}</Meta></ul></div>
+          <MetaList><Meta icon="calendar">{whenLabel(need)}</Meta><Meta icon="people">{heldLabel(need)}</Meta><Meta icon="pin">{placeLabel(need, territories.data?.items ?? [])}</Meta></MetaList></div>
         <Link className={`action${c?.review ? ' primary' : ''}`} to={link} aria-label={`Ver postulaciones: ${need.title}`}>Ver postulaciones<Icon name="arrowRight" size={20} /></Link></Card></li> })}</ul>
       <Pagination page={page} totalPages={pages} setPage={next => { const copy = new URLSearchParams(params); if (next) copy.set('pagina', String(next)); else copy.delete('pagina'); setParams(copy); window.scrollTo(0, 0) }} /></>
   return <div className="work needs">

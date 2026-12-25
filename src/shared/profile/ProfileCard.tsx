@@ -1,9 +1,7 @@
 import { useEffect, useState, type ChangeEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { api, type Schemas } from '../../api/client'
-import { Feedback, FilePicker, StatusBadge } from '../../ui/components'
-import { Leaves } from '../../ui/Leaves'
-import { Avatar, Card, Notice } from '../../ui'
+import { Avatar, Card, Feedback, FilePicker, Leaves, Notice, StatusBadge } from '../../ui'
 
 export type ImageRef = { id: string; url: string; width: number; height: number; contentType: string }
 export type ProfileImages = { avatar: ImageRef | null; cover: ImageRef | null }

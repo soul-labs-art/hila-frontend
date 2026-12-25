@@ -1,19 +1,16 @@
-import { CloseAccount } from '../privacy/Privacy'
-import { features } from '../../shared/feature-flags'
-import { usePageTitle } from '../../shared/page-title'
-import { formValue, nullableValue } from '../../shared/form-values'
-import { reviewName, reviewTone } from '../../shared/labels'
-import { lazy, Suspense, useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, type Schemas } from '../../api/client'
-import { Field, Select, TextArea, Feedback, PageHeading, Row, StatusBadge, Submit } from '../../ui/components'
+import { CloseAccount } from '../../shared/CloseAccount'
+import { formValue, nullableValue } from '../../shared/form-values'
+import { reviewName, reviewTone } from '../../shared/labels'
+import { OrgGate } from '../../shared/organization/OrgGate'
+import { usePageTitle } from '../../shared/page-title'
 import { ImageEditor, ProfileCard, Publication, VisibilityBadge, type Organization } from '../../shared/profile/ProfileCard'
-import { Pagination, type OrganizationPage } from '../profile/Profiles'
-import { OrgGate } from '../../shared/activity/needs-shared'
-import { Avatar, Breadcrumbs, Card, Chip, ChipGroup, DefinitionList, EmptyState, Icon, Notice, RadioCards, Timeline, type IconName, type TimelineItem } from '../../ui'
+import type { OrganizationPage } from './OrganizationList'
+import { Avatar, Breadcrumbs, Card, Chip, ChipGroup, DefinitionList, EmptyState, Feedback, Field, Icon, Notice, PageHeading, Pagination, RadioCards, Row, Select, StatusBadge, Submit, TextArea, Timeline, type IconName, type TimelineItem } from '../../ui'
 
-const OrgSummary = features.needs ? lazy(() => import('../needs/Needs').then(module => ({ default: module.OrgSummary }))) : null
 type Page<T> = { items: T[]; totalPages: number }
 async function allTerritories() {
   const items: Schemas['Territory'][] = []
@@ -53,12 +50,13 @@ export function OrganizationForm({ organization, onSaved }: { organization?: Org
     <div className="form-actions"><Submit busy={busy}>{organization ? 'Guardar cambios' : 'Registrar y solicitar revisión'}</Submit></div>
   </form></Card></section>
 }
-export function OrganizationDetail() {
+/** `summary` añade el resumen de actividad, que pertenece a otra área y lo aporta la aplicación. */
+export function OrganizationDetail({ summary }: { summary?: (id: string) => ReactNode }) {
   usePageTitle('Mi organización')
   const { id = '' } = useParams()
-  return <OrgGate id={id}>{org => <OrganizationWorkspace key={org.id} org={org} />}</OrgGate>
+  return <OrgGate id={id}>{org => <OrganizationWorkspace key={org.id} org={org} summary={summary?.(org.id)} />}</OrgGate>
 }
-function OrganizationWorkspace({ org }: { org: Organization }) {
+function OrganizationWorkspace({ org, summary }: { org: Organization; summary?: ReactNode }) {
   const { id } = org, owner = org.myRole === 'ORG_OWNER'
   const [editing, setEditing] = useState(false)
   const members = useQuery({ queryKey: ['memberships', id], queryFn: () => api<Page<Schemas['Membership']>>(`/organizations/${id}/memberships?size=100`), enabled: owner, retry: false })
@@ -70,7 +68,7 @@ function OrganizationWorkspace({ org }: { org: Organization }) {
   if (editing && owner) return <><button className="text-button" onClick={() => setEditing(false)}><Icon name="arrowLeft" size={18} /> Volver al perfil</button><OrganizationForm organization={org} onSaved={() => setEditing(false)} /></>
   const badge = <StatusBadge tone={reviewTone(org.verificationStatus)}>{reviewName(org.verificationStatus)}</StatusBadge>
   return <><div className="page-top"><Breadcrumbs items={[{ label: 'Mis organizaciones', to: '/mis-organizaciones' }, { label: org.name }]} />{owner && <button className="action" onClick={() => setEditing(true)}><Icon name="gear" size={20} />Editar organización</button>}</div><Feedback error={members.error} />
-    {OrgSummary && id && <Suspense fallback={null}><OrgSummary id={id} /></Suspense>}
+    {summary}
     <div className="profile-layout"><ProfileCard name={org.name} subtitle={org.organizationType === 'FORMAL' ? 'Organización formal' : 'Colectivo comunitario'} description={org.description} avatar={org.avatar} cover={org.cover}><div className="profile-badges">{badge}<VisibilityBadge visibility={org.visibility} /></div><DefinitionList items={[{ icon: 'pin', term: 'Territorio', children: territory ?? 'Por definir' }, ...(org.publicEmail ? [{ icon: 'mail' as const, term: 'Correo público', children: org.publicEmail }] : []), ...(org.publicWebsite ? [{ icon: 'eye' as const, term: 'Sitio web', children: org.publicWebsite }] : [])]} /></ProfileCard><Card as="aside" tone="soft" className="profile-side"><h2>Estado de la revisión</h2><div>{badge}</div>{org.statusReason && <p>{org.statusReason}</p>}<Notice>La aprobación habilita la publicación del perfil; no constituye una certificación legal.</Notice></Card></div>
     {owner && <><ImageEditor base={`/organizations/${id}`} images={org} onSaved={refresh} /><Publication base={`/organizations/${id}`} visibility={org.visibility} disabled={org.verificationStatus !== 'APPROVED'} link={`/organizaciones/${id}`} onSaved={refresh} /></>}
     <Card as="section" className="section-card history-card"><h2>Historial de revisión</h2><Feedback error={history.error || error} success={notice} />{history.isPending ? <p role="status">Consultando el historial…</p> : <Timeline label="Historial de revisión" items={historyItems(history.data?.items ?? [], 'Hace falta información', value => new Date(value).toLocaleDateString('es-CO'))} />}

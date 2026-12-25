@@ -2,19 +2,16 @@
 import { useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ActionMenu, type MenuAction } from '../../ui/ActionMenu'
-import { dayYear } from '../../shared/format'
 import { api, type Schemas } from '../../api/client'
-import { Feedback, Field, PageHeading, StatusBadge } from '../../ui/components'
+import { isMember404 } from '../../api/errors'
+import { everyPage } from '../../api/every-page'
+import type { Org } from '../../shared/activity/needs-data'
+import { dayYear } from '../../shared/format'
 import { explain } from '../../shared/friendly-errors'
-import { everyPage, isMember404, type Org } from '../../shared/activity/needs-data'
-import { Dialog, OrgGate, Unavailable } from '../../shared/activity/needs-shared'
+import { OrgGate, Unavailable } from '../../shared/organization/OrgGate'
 import { usePageTitle } from '../../shared/page-title'
 import { useSession } from '../../shared/session-context'
-import { Avatar, Breadcrumbs, Card, EmptyState, Icon, Notice, RadioCards } from '../../ui'
-import '../explore/explore.css'
-import '../activity/activity.css'
-import '../needs/needs.css'
+import { ActionMenu, Avatar, Breadcrumbs, Card, Dialog, EmptyState, Feedback, Field, Icon, Notice, PageHeading, RadioCards, RetryMessage, StatusBadge, type MenuAction } from '../../ui'
 import './team.css'
 
 type Member = Schemas['Membership']
@@ -72,7 +69,7 @@ function TeamView({ org }: { org: Org }) {
   const session = useSession(), client = useQueryClient(), query = useQuery(teamQuery(org.id)), [open, setOpen] = useState<Open | null>(null), [message, setMessage] = useState(''), result = useRef<HTMLDivElement>(null)
   const items = [...(query.data ?? [])].sort(order), me = items.find(item => item.userId === session.user?.id && item.status === 'ACTIVE'), isAdmin = !!session.user?.roles.includes('ADMIN')
   const owner = me?.role === 'ORG_OWNER', owners = items.filter(item => item.role === 'ORG_OWNER' && item.status === 'ACTIVE').length
-  if (query.error) return isMember404(query.error) ? <Unavailable /> : <><Feedback error={query.error} /><button type="button" className="action" onClick={() => void query.refetch()}>Volver a intentar</button></>
+  if (query.error) return isMember404(query.error) ? <Unavailable /> : <RetryMessage error={query.error} onRetry={() => query.refetch()} />
   if (query.isPending) return <p className="loading-state" role="status">Cargando el equipo…</p>
   if (!me && !isAdmin) return <Unavailable />
   const done = (text: string) => { setOpen(null); setMessage(text); void client.invalidateQueries({ queryKey: ['team', org.id] }); setTimeout(() => result.current?.focus(), 60) }
@@ -82,8 +79,8 @@ function TeamView({ org }: { org: Org }) {
     <Breadcrumbs items={[{ label: 'Mis organizaciones', to: '/mis-organizaciones' }, { label: org.name, to: `/organizaciones/${org.id}/editar` }, { label: 'Equipo' }]} />
     <PageHeading title="Equipo de la organización" lead="Gestiona las personas que colaboran en esta organización.">{owner && <button type="button" className="action primary" onClick={() => { setMessage(''); setOpen({ kind: 'add' }) }}><Icon name="userPlus" size={20} />Añadir integrante</button>}</PageHeading>
     {!owner && <Notice icon="lock"><p>{me ? 'Eres parte de la coordinación: puedes ver el equipo, pero solo las personas responsables añaden integrantes o cambian roles.' : 'Estás viendo este equipo como administración. Solo las personas responsables lo modifican.'}</p></Notice>}
-    <div ref={result} tabIndex={-1} className="act-result"><Feedback success={message} /></div>
-    {items.length === 0 ? <EmptyState title="Aún no hay integrantes">Cuando alguien se una al equipo aparecerá aquí.</EmptyState> : <Card className="team-card"><table className="data-table team-table"><caption className="sr-only">Integrantes del equipo y su rol</caption>
+    <div ref={result} tabIndex={-1} className="action-result"><Feedback success={message} /></div>
+    {items.length === 0 ? <EmptyState title="Aún no hay integrantes">Cuando alguien se una al equipo aparecerá aquí.</EmptyState> : <Card className="table-card"><table className="data-table team-table"><caption className="sr-only">Integrantes del equipo y su rol</caption>
       <thead><tr><th scope="col">Nombre</th><th scope="col" className="col-role">Rol</th><th scope="col" className="col-status">Estado</th>{owner && <th scope="col" className="col-actions"><span className="sr-only">Acciones</span></th>}</tr></thead>
       <tbody>{items.map(member => { const active = member.status === 'ACTIVE', badge = <StatusBadge tone={active ? 'ok' : 'neutral'}>{active ? 'Activa' : 'Retirada'}</StatusBadge>; return <tr key={member.userId} className={active ? undefined : 'is-revoked'}>
         <td><div className="person"><Avatar name={member.displayName} size="md" /><span className="person-text"><strong>{member.displayName}{member.userId === session.user?.id && <span className="you"> (tú)</span>}</strong><small>En el equipo desde {dayYear(member.createdAt)}</small><span className="status-inline"><RolePill role={member.role} muted={!active} />{badge}</span></span></div></td>

@@ -9,7 +9,7 @@ Aplica esta skill al crear, revisar o ajustar interfaces del frontend de Hila. R
 
 ## Fuentes y contexto
 
-Antes de diseñar, lee las instrucciones `AGENTS.md` aplicables y consulta `docs/IDENTIDAD_VISUAL.md` y `design-system/MASTER.md` del frontend activo. Revisa el código de la pantalla, `src/index.css`, los componentes de `src/ui/`, `src/shell/` y, si está disponible, `/guia-ui`. Identifica contenido real, usuario, objetivo, estados y restricciones. Los documentos y tokens vigentes del repositorio prevalecen sobre este resumen; una decisión explícita nueva del usuario prevalece sobre ambos. No cambies documentos de marca salvo que se haya autorizado una decisión estable.
+Antes de diseñar, lee las instrucciones `AGENTS.md` aplicables y consulta `docs/IDENTIDAD_VISUAL.md` y `design-system/MASTER.md` del frontend activo. Revisa el código de la pantalla, `src/ui/base.css`, los componentes de `src/ui/`, `src/app/shell/` y, si está disponible, `/guia-ui`. Identifica contenido real, usuario, objetivo, estados y restricciones. Los documentos y tokens vigentes del repositorio prevalecen sobre este resumen; una decisión explícita nueva del usuario prevalece sobre ambos. No cambies documentos de marca salvo que se haya autorizado una decisión estable.
 
 ## Identidad visual
 
@@ -38,7 +38,7 @@ Una misma situación se resuelve igual en toda la aplicación. Las secciones «P
 
 ## Componentes, interacción y contenido
 
-Reutiliza componentes de `src/ui/`, la navegación de `src/shell/`, iconos y tokens. En la aplicación v2 se usan superficies papel, bordes tenues, sombras suaves y radios existentes; conserva coherencia sin encerrar todo en tarjetas. Distingue acciones principales, secundarias y destructivas por jerarquía y contexto. Mantén nombres claros y consistentes en español; etiquetas, errores y estados deben explicar qué ocurrió y qué se puede hacer.
+Reutiliza componentes de `src/ui/`, la navegación de `src/app/shell/`, iconos y tokens. Antes de crear un componente, sigue `docs/ARQUITECTURA.md`: indica qué piezas existen y dónde va una nueva. En la aplicación v2 se usan superficies papel, bordes tenues, sombras suaves y radios existentes; conserva coherencia sin encerrar todo en tarjetas. Distingue acciones principales, secundarias y destructivas por jerarquía y contexto. Mantén nombres claros y consistentes en español; etiquetas, errores y estados deben explicar qué ocurrió y qué se puede hacer.
 
 Utiliza elementos semánticos, enlace de salto, etiquetas vinculadas, foco visible, orden de teclado y mensajes asociados o anunciados cuando corresponda. Conserva controles táctiles de al menos 44 px y 48 px en formularios de acceso según el sistema vigente. Respeta movimiento reducido. Verifica contraste para las combinaciones efectivamente utilizadas. La interfaz no reemplaza las autorizaciones del servidor ni inventa funciones pendientes.
 

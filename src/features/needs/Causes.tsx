@@ -3,14 +3,11 @@ import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { api, type Schemas } from '../../api/client'
-import { Feedback, Field, PageHeading, StatusBadge, TextArea } from '../../ui/components'
-import { formValue, nullableValue } from '../../shared/form-values'
-import { usePageTitle } from '../../shared/page-title'
 import { causeLook, refreshWork, useOrgWork, type Cause, type Managed, type Org } from '../../shared/activity/needs-data'
-import { ApprovalNotice, Dialog, OrgGate } from '../../shared/activity/needs-shared'
-import { Breadcrumbs, Card, EmptyState, Icon, RadioCards } from '../../ui'
-import '../explore/explore.css'
-import '../activity/activity.css'
+import { formValue, nullableValue } from '../../shared/form-values'
+import { ApprovalNotice, OrgGate } from '../../shared/organization/OrgGate'
+import { usePageTitle } from '../../shared/page-title'
+import { Breadcrumbs, Card, Dialog, EmptyState, Feedback, Field, Icon, PageHeading, RadioCards, RetryMessage, SkeletonLine, SkeletonList, StatusBadge, TextArea } from '../../ui'
 import './needs.css'
 
 type Result = { error?: unknown; success?: string }
@@ -54,7 +51,7 @@ function CauseCard({ cause, needs, onEdit }: { cause: Cause; needs?: Managed[]; 
       {cause.status !== 'ARCHIVED' && <Link className="action primary" to={`/organizaciones/${cause.organizationId}/necesidades/nueva?causa=${cause.id}`} aria-label={`Nueva necesidad en ${cause.title}`}><Icon name="plus" size={20} />Nueva necesidad</Link>}</div>
   </Card></li>
 }
-function Skeleton() { return <ul className="cause-list" aria-hidden="true">{[0, 1, 2].map(item => <li key={item}><div className="card cause-card skeleton"><span className="cause-icon sk-line" /><div className="cause-main"><span className="sk-line w40" /><span className="sk-line w70" /><span className="sk-line w60" /></div></div></li>)}</ul> }
+function Skeleton() { return <SkeletonList className="cause-list"><div className="card cause-card skeleton"><span className="cause-icon sk-line" /><div className="cause-main"><SkeletonLine width={40} /><SkeletonLine width={70} /><SkeletonLine width={60} /></div></div></SkeletonList> }
 
 function CausesView({ org }: { org: Org }) {
   const { causes, needs } = useOrgWork(org.id), [dialog, setDialog] = useState<Cause | 'new' | null>(null), [result, setResult] = useState<Result>({}), resultRef = useRef<HTMLDivElement>(null)
@@ -64,8 +61,8 @@ function CausesView({ org }: { org: Org }) {
     <Breadcrumbs items={[{ label: 'Mis organizaciones', to: '/mis-organizaciones' }, { label: org.name, to: `/organizaciones/${org.id}/editar` }, { label: 'Causas' }]} />
     <PageHeading title="Causas" lead="Las causas agrupan tus necesidades: son la razón por la que pides apoyo."><button type="button" className="action primary" onClick={() => { setResult({}); setDialog('new') }}><Icon name="plus" size={20} />Nueva causa</button></PageHeading>
     {org.verificationStatus !== 'APPROVED' && <ApprovalNotice org={org} publishing={false} />}
-    <div ref={resultRef} tabIndex={-1} className="act-result"><Feedback error={result.error} success={result.success} /></div>
-    {causes.error ? <><Feedback error={causes.error} /><button type="button" className="action" onClick={() => void causes.refetch()}>Volver a intentar</button></>
+    <div ref={resultRef} tabIndex={-1} className="action-result"><Feedback error={result.error} success={result.success} /></div>
+    {causes.error ? <RetryMessage error={causes.error} onRetry={() => causes.refetch()} />
       : causes.isPending ? <><p className="sr-only" role="status">Cargando tus causas…</p><Skeleton /></>
       : sorted.length === 0 ? <EmptyState title="Aún no tienes causas" action={<button type="button" className="action primary" onClick={() => setDialog('new')}><Icon name="plus" size={20} />Crear mi primera causa</button>}>Crea una causa para empezar a publicar las necesidades de tu organización.</EmptyState>
       : <><Feedback error={needs.error} /><ul className="cause-list">{sorted.map(cause => <CauseCard key={cause.id} cause={cause} needs={needs.data} onEdit={setDialog} />)}</ul></>}

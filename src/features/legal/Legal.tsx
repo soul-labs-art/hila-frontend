@@ -2,13 +2,12 @@ import { useEffect, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { api, type Schemas } from '../../api/client'
-import { Feedback, PageHeading } from '../../ui/components'
-import { Card, Notice } from '../../ui'
+import { longDate } from '../../shared/format'
 import { usePageTitle } from '../../shared/page-title'
+import { Card, Notice, PageHeading, RetryMessage } from '../../ui'
 import './legal.css'
 
 const repository = 'https://github.com/soul-labs-art/'
-const date = (value: string) => new Date(value).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })
 
 /** Texto plano de la API: «## » abre un subtítulo, «- » un elemento de lista y una línea vacía separa párrafos. */
 function PolicyText({ content }: { content: string }) {
@@ -24,7 +23,7 @@ function PolicyText({ content }: { content: string }) {
 function PolicySection({ id, policy }: { id: string; policy: Schemas['Policy'] }) {
   return <Card as="section" id={id} className="legal-section" aria-labelledby={`${id}-title`}>
     <h2 id={`${id}-title`}>{policy.title}</h2>
-    <p className="legal-meta">Versión {policy.version}{policy.publishedAt && ` · ${date(policy.publishedAt)}`}</p>
+    <p className="legal-meta">Versión {policy.version}{policy.publishedAt && ` · ${longDate(policy.publishedAt)}`}</p>
     <PolicyText content={policy.content} />
   </Card>
 }
@@ -43,7 +42,7 @@ export function Legal() {
     <nav aria-label="Contenido de esta página"><ul className="legal-nav">
       {data && <li><Link to="#datos">Tus datos</Link></li>}{alerts && <li><Link to="#avisos">Avisos por correo</Link></li>}<li><Link to="#codigo">Código y documentación</Link></li>
     </ul></nav>
-    {policies.isPending ? <p role="status">Cargando las políticas…</p> : policies.error ? <div><Feedback error={policies.error} /><button type="button" className="action" onClick={() => void policies.refetch()}>Volver a intentar</button></div>
+    {policies.isPending ? <p role="status">Cargando las políticas…</p> : policies.error ? <div><RetryMessage error={policies.error} onRetry={() => void policies.refetch()} /></div>
       : <>{data && <PolicySection id="datos" policy={data} />}{alerts && <PolicySection id="avisos" policy={alerts} />}</>}
     <Card as="section" id="codigo" className="legal-section" aria-labelledby="codigo-title">
       <h2 id="codigo-title">Código y documentación</h2>

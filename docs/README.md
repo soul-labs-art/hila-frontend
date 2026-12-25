@@ -4,6 +4,7 @@
 
 Estos documentos describen la presentación y experiencia de uso. Actualízalos cuando cambien decisiones visuales o patrones estables de interfaz.
 
+- [Arquitectura](ARQUITECTURA.md): carpetas, regla de dependencias y componentes compartidos.
 - [Identidad visual de Hila](IDENTIDAD_VISUAL.md): marca, wordmark, emblema, paleta, tipografía e ilustración.
 - [Sistema visual](../design-system/MASTER.md): composición, interacción, accesibilidad y convenciones de interfaz.
 - [Skill de diseño](../.agents/skills/hila-design/SKILL.md): instrucciones para los agentes que trabajan en la interfaz.

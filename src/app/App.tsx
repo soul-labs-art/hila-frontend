@@ -1,18 +1,18 @@
 import { lazy, Suspense } from 'react'
 import { Link, Navigate, Outlet, Route, Routes } from 'react-router-dom'
-import Landing from '../features/landing/Landing'
-import { CheckEmail, ForgotAccess, Login, Register, ResetAccess, VerifyEmail } from '../features/access/Access'
-import { Account, OrganizationList, PublicProfile, VolunteerPage } from '../features/profile/Profiles'
-import { Privacy } from '../features/privacy/Privacy'
-import { AdminOrganizations, AdminReview, OrganizationDetail, OrganizationForm } from '../features/organizations/Organizations'
-import { GuestOnly, Protected } from './session'
-import Shell from './shell/Shell'
 import { features } from '../shared/feature-flags'
-import { EmptyState } from '../ui'
 import { usePageTitle } from '../shared/page-title'
-import '../features/landing/landing.css'
-import '../ui/workspace.css'
-import '../ui/ui.css'
+import { GuestOnly, Protected } from './session'
+import { CheckEmail, ForgotAccess, Login, Register, ResetAccess, VerifyEmail } from '../features/access/Access'
+import Landing from '../features/landing/Landing'
+import { OrganizationList } from '../features/organizations/OrganizationList'
+import { AdminOrganizations, AdminReview, OrganizationDetail, OrganizationForm } from '../features/organizations/Organizations'
+import { Privacy } from '../features/privacy/Privacy'
+import { Account, PublicProfile, VolunteerPage } from '../features/profile/Profiles'
+import { EmptyState } from '../ui'
+import Shell from './shell/Shell'
+// Va al final: los estilos compartidos ganan a los de las pantallas que se cargan de entrada.
+import './styles.css'
 
 const Support = lazy(() => import('../features/support/Support').then(module => ({ default: module.Support })))
 const Legal = lazy(() => import('../features/legal/Legal').then(module => ({ default: module.Legal })))
@@ -24,6 +24,7 @@ const NeedDetail = features.opportunities ? lazy(() => import('../features/explo
 const ActivityList = features.applications ? lazy(() => import('../features/activity/Activity').then(module => ({ default: module.ActivityList }))) : null
 const ActivityDetail = features.applications ? lazy(() => import('../features/activity/Activity').then(module => ({ default: module.ActivityDetail }))) : null
 const Causes = features.needs ? lazy(() => import('../features/needs/Causes').then(module => ({ default: module.Causes }))) : null
+const OrgSummary = features.needs ? lazy(() => import('../features/needs/Needs').then(module => ({ default: module.OrgSummary }))) : null
 const Needs = features.needs ? lazy(() => import('../features/needs/Needs').then(module => ({ default: module.Needs }))) : null
 const NeedEditor = features.needs ? lazy(() => import('../features/needs/NeedEditor').then(module => ({ default: module.NeedEditor }))) : null
 const ApplicationNeeds = features.applications ? lazy(() => import('../features/applications/Applications').then(module => ({ default: module.ApplicationNeeds }))) : null
@@ -51,7 +52,7 @@ export default function App() {
     <Route path="recuperar-acceso" element={<ForgotAccess />} /><Route path="restablecer-acceso" element={<ResetAccess />} />
     <Route path="mi-cuenta" element={<Protected><Account /></Protected>} /><Route path="mi-cuenta/privacidad" element={<Protected><Privacy /></Protected>} /><Route path="mi-perfil" element={<Protected><VolunteerPage /></Protected>} />
     <Route path="mis-organizaciones" element={<Protected><OrganizationList /></Protected>} /><Route path="organizaciones/nueva" element={<Protected><OrganizationForm /></Protected>} />
-    <Route path="organizaciones/:id/editar" element={<Protected><OrganizationDetail /></Protected>} />
+    <Route path="organizaciones/:id/editar" element={<Protected><OrganizationDetail summary={OrgSummary ? id => <Suspense fallback={null}><OrgSummary id={id} /></Suspense> : undefined} /></Protected>} />
     <Route path="voluntarios/:id" element={<PublicProfile />} /><Route path="organizaciones/:id" element={<PublicProfile organization />} />
     {Explore && NeedDetail && <><Route path="explorar" element={<Suspense fallback={null}><Explore /></Suspense>} /><Route path="explorar/:needId" element={<Suspense fallback={null}><NeedDetail /></Suspense>} /></>}
     {ActivityList && ActivityDetail && <><Route path="actividad" element={<Protected><Suspense fallback={null}><ActivityList /></Suspense></Protected>} /><Route path="actividad/:applicationId" element={<Protected><Suspense fallback={null}><ActivityDetail /></Suspense></Protected>} /></>}

@@ -1,20 +1,13 @@
 // Cuentas de usuarios para administración: estado y suspensión.
 import { useEffect, useRef, useState } from 'react'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
-import { dayYear } from '../../shared/format'
 import { api, type Schemas } from '../../api/client'
-import { Feedback, Field, PageHeading, StatusBadge, TextArea } from '../../ui/components'
 import { formValue } from '../../shared/form-values'
+import { dayYear } from '../../shared/format'
 import { explain } from '../../shared/friendly-errors'
-import { Dialog } from '../../shared/activity/needs-shared'
 import { usePageTitle } from '../../shared/page-title'
-import { Pagination } from '../profile/Profiles'
 import { useSession } from '../../shared/session-context'
-import { Avatar, Breadcrumbs, Card, Chip, ChipGroup, EmptyState, Icon, Notice } from '../../ui'
-import '../explore/explore.css'
-import '../activity/activity.css'
-import '../needs/needs.css'
-import '../team/team.css'
+import { Avatar, Breadcrumbs, Card, Chip, ChipGroup, Dialog, EmptyState, Feedback, Field, Icon, Notice, PageHeading, Pagination, RetryMessage, StatusBadge, TextArea } from '../../ui'
 import './admin.css'
 
 type User = Schemas['AdminUser']
@@ -51,12 +44,12 @@ export function AdminUsers() {
     <PageHeading title="Usuarios" lead="Consulta las cuentas de Hila y suspende o reactiva el acceso cuando haga falta." />
     <div className="users-filters"><Field label="Buscar por nombre o correo" name="q" type="search" value={typed} onChange={event => setTyped(event.target.value)} maxLength={140} autoComplete="off" />
       <ChipGroup legend="Estado de la cuenta">{filters.map(item => <Chip key={item.value || 'all'} type="radio" name="status" value={item.value} checked={status === item.value} onChange={() => { setStatus(item.value); setPage(0) }}>{item.label}</Chip>)}</ChipGroup></div>
-    <div ref={result} tabIndex={-1} className="act-result"><Feedback success={message} /></div>
-    {query.error ? <><Feedback error={query.error} /><button type="button" className="action" onClick={() => void query.refetch()}>Volver a intentar</button></>
+    <div ref={result} tabIndex={-1} className="action-result"><Feedback success={message} /></div>
+    {query.error ? <RetryMessage error={query.error} onRetry={() => query.refetch()} />
       : query.isPending ? <p className="loading-state" role="status">Cargando cuentas…</p>
         : items.length === 0 ? <EmptyState title={filtered ? 'No encontramos cuentas con esos filtros.' : 'Todavía no hay cuentas'} headingLevel={2} action={filtered ? <button type="button" className="action" onClick={() => { setTyped(''); setSearch(''); setStatus(''); setPage(0) }}>Quitar filtros</button> : undefined}>{filtered ? 'Prueba con otro nombre o correo, o cambia el estado.' : 'Cuando alguien cree una cuenta aparecerá aquí.'}</EmptyState>
           : <><p className="catalog-count" role="status">{query.data!.totalElements} {query.data!.totalElements === 1 ? 'cuenta' : 'cuentas'}{filtered ? ' con estos filtros' : ''}</p>
-            <Card className="team-card"><table className="data-table users-table"><caption className="sr-only">Cuentas de usuarios</caption>
+            <Card className="table-card"><table className="data-table users-table"><caption className="sr-only">Cuentas de usuarios</caption>
               <thead><tr><th scope="col">Nombre</th><th scope="col" className="col-status">Estado</th><th scope="col" className="col-wide">Registro</th><th scope="col" className="col-user-action">Acción</th></tr></thead>
               <tbody>{items.map(user => { const self = user.id === session.user?.id, state = look[user.status]; return <tr key={user.id} className={user.status === 'ACTIVE' ? undefined : 'is-revoked'}>
                 <td><div className="person"><Avatar name={user.displayName} size="md" /><span className="person-text"><strong>{user.displayName}{self && <span className="you"> (tú)</span>}</strong><small>{user.email}</small><span className="status-inline"><StatusBadge tone={state.tone}>{state.label}</StatusBadge></span></span></div></td>

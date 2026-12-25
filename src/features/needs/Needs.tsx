@@ -1,17 +1,13 @@
 // Necesidades de la organización: lista por estado y resumen.
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Feedback, PageHeading, Select, StatusBadge } from '../../ui/components'
-import { features } from '../../shared/feature-flags'
 import { needPhoto, placeLabel, whenLabel } from '../../shared/activity/need-format'
-import { usePageTitle } from '../../shared/page-title'
-import { photo, photoSrc } from '../../shared/activity/photos'
-import { Pagination } from '../profile/Profiles'
 import { needLook, orgQuery, territoriesQuery, useOrgWork, type Cause, type Managed, type Org } from '../../shared/activity/needs-data'
-import { ApprovalNotice, OrgGate } from '../../shared/activity/needs-shared'
-import { Breadcrumbs, Card, EmptyState, Icon, Notice, Tabs, type IconName } from '../../ui'
-import '../explore/explore.css'
-import '../activity/activity.css'
+import { photo, photoSrc } from '../../shared/activity/photos'
+import { features } from '../../shared/feature-flags'
+import { ApprovalNotice, OrgGate } from '../../shared/organization/OrgGate'
+import { usePageTitle } from '../../shared/page-title'
+import { Breadcrumbs, Card, EmptyState, Icon, Meta, MetaList, Notice, PageHeading, Pagination, RetryMessage, Select, SkeletonLine, SkeletonList, StatusBadge, Tabs } from '../../ui'
 import './needs.css'
 
 const pageSize = 8
@@ -19,20 +15,18 @@ const tabs = [{ id: 'todas', label: 'Todas', match: () => true }, { id: 'borrado
   { id: 'cerrada', label: 'Cerradas', match: (need: Managed) => need.status === 'CLOSED' }, { id: 'cancelada', label: 'Canceladas', match: (need: Managed) => need.status === 'CANCELLED' }]
 const sortNeeds = (a: Managed, b: Managed) => needLook(a).rank - needLook(b).rank || (needLook(a).rank >= 3 ? b.startsAt.localeCompare(a.startsAt) : a.startsAt.localeCompare(b.startsAt))
 
-function Meta({ icon, children }: { icon: IconName; children: React.ReactNode }) { return <li><Icon name={icon} size={20} /><span>{children}</span></li> }
-
 function NeedRow({ need, cause, territories, org }: { need: Managed; cause?: Cause; territories: Parameters<typeof placeLabel>[1]; org: string }) {
   const look = needLook(need), pic = needPhoto(need), editable = need.status === 'DRAFT' || need.status === 'PUBLISHED', full = need.status === 'PUBLISHED' && need.slotsAvailable === 0
   const closing = look.label === 'Por cerrar' && features.participation, action = closing ? 'Cerrar actividad' : look.label === 'Por cerrar' ? 'Registrar resultado' : editable ? 'Editar' : 'Ver detalle', held = need.slotsRequired - need.slotsAvailable, base = `/organizaciones/${org}/necesidades/${need.id}`
-  return <li><Card as="article" className="need-row" aria-labelledby={`need-${need.id}`}>
-    <span className="act-thumb"><img src={photoSrc(pic, 800)} alt="" loading="lazy" style={{ objectPosition: photo(pic).focus }} /></span>
-    <div className="need-row-main"><div className="need-row-tags"><StatusBadge tone={look.tone}>{look.label}</StatusBadge>{full && <StatusBadge tone="wait">Cupos completos</StatusBadge>}{cause && <span className="cause-chip"><Icon name="leaf" size={16} /><span>{cause.title}</span></span>}</div>
+  return <li><Card as="article" className="activity-row" aria-labelledby={`need-${need.id}`}>
+    <span className="activity-thumb"><img src={photoSrc(pic, 800)} alt="" loading="lazy" style={{ objectPosition: photo(pic).focus }} /></span>
+    <div className="activity-row-main"><div className="activity-row-tags"><StatusBadge tone={look.tone}>{look.label}</StatusBadge>{full && <StatusBadge tone="wait">Cupos completos</StatusBadge>}{cause && <span className="cause-chip"><Icon name="leaf" size={16} /><span>{cause.title}</span></span>}</div>
       <h2 id={`need-${need.id}`}><Link to={`/organizaciones/${org}/necesidades/${need.id}`}>{need.title}</Link></h2>
-      <ul className="need-meta"><Meta icon="calendar">{whenLabel(need)}</Meta><Meta icon="people">{need.status === 'DRAFT' ? `${need.slotsRequired} ${need.slotsRequired === 1 ? 'cupo' : 'cupos'}` : `${held} de ${need.slotsRequired} ${need.slotsRequired === 1 ? 'cupo reservado' : 'cupos reservados'}`}</Meta><Meta icon="pin">{placeLabel(need, territories)}</Meta></ul>{features.applications && (need.status === 'PUBLISHED' || need.status === 'CLOSED') && <Link className="row-sublink" to={`${base}/postulaciones`}><Icon name="people" size={18} />Ver postulaciones</Link>}</div>
+      <MetaList><Meta icon="calendar">{whenLabel(need)}</Meta><Meta icon="people">{need.status === 'DRAFT' ? `${need.slotsRequired} ${need.slotsRequired === 1 ? 'cupo' : 'cupos'}` : `${held} de ${need.slotsRequired} ${need.slotsRequired === 1 ? 'cupo reservado' : 'cupos reservados'}`}</Meta><Meta icon="pin">{placeLabel(need, territories)}</Meta></MetaList>{features.applications && (need.status === 'PUBLISHED' || need.status === 'CLOSED') && <Link className="row-sublink" to={`${base}/postulaciones`}><Icon name="people" size={18} />Ver postulaciones</Link>}</div>
     <Link className={`action${look.label === 'Por cerrar' ? ' primary' : ''}`} to={closing ? `${base}/cierre` : base} aria-label={`${action}: ${need.title}`}>{action}<Icon name="arrowRight" size={20} /></Link>
   </Card></li>
 }
-function Skeleton() { return <ul className="need-rows" aria-hidden="true">{[0, 1, 2].map(item => <li key={item}><div className="card need-row skeleton"><span className="act-thumb" /><div className="need-row-main"><span className="sk-line w40" /><span className="sk-line w70" /><span className="sk-line w60" /></div></div></li>)}</ul> }
+function Skeleton() { return <SkeletonList className="activity-rows"><div className="card activity-row skeleton"><span className="activity-thumb" /><div className="activity-row-main"><SkeletonLine width={40} /><SkeletonLine width={70} /><SkeletonLine width={60} /></div></div></SkeletonList> }
 
 function NeedsView({ org }: { org: Org }) {
   const [params, setParams] = useSearchParams(), { causes, needs } = useOrgWork(org.id), territories = useQuery(territoriesQuery)
@@ -42,11 +36,11 @@ function NeedsView({ org }: { org: Org }) {
   const toClose = all.filter(need => needLook(need).label === 'Por cerrar').length, byId = new Map((causes.data ?? []).map(item => [item.id, item]))
   const change = (key: string, value: string) => { const copy = new URLSearchParams(params); if (value && !(key === 'estado' && value === 'todas')) copy.set(key, value); else copy.delete(key); copy.delete('pagina'); setParams(copy, { replace: true }) }
   const loading = causes.isPending || (!!causes.data && needs.isPending), error = causes.error ?? needs.error
-  const content = error ? <><Feedback error={error} /><button type="button" className="action" onClick={() => { void causes.refetch(); void needs.refetch() }}>Volver a intentar</button></>
+  const content = error ? <RetryMessage error={error} onRetry={() => { void causes.refetch(); void needs.refetch() }} />
     : loading ? <><p className="sr-only" role="status">Cargando tus necesidades…</p><Skeleton /></>
     : (causes.data?.length ?? 0) === 0 ? <EmptyState title="Primero crea una causa" action={<Link className="action primary" to={`/organizaciones/${org.id}/causas`}>Ir a causas<Icon name="arrowRight" size={20} /></Link>}>Las necesidades se publican dentro de una causa de tu organización.</EmptyState>
     : shown.length === 0 ? <EmptyState title={all.length === 0 ? 'Aún no hay necesidades' : 'No hay necesidades en este estado'} action={all.length === 0 ? <Link className="action primary" to={`/organizaciones/${org.id}/necesidades/nueva${causeId ? `?causa=${causeId}` : ''}`}><Icon name="plus" size={20} />Crear una necesidad</Link> : <button type="button" className="action" onClick={() => change('estado', 'todas')}>Ver todas</button>}>{all.length === 0 ? 'Una necesidad describe qué actividad pides, cuándo, dónde y qué habilidades ayudan.' : 'Prueba con otra pestaña o quita el filtro de causa.'}</EmptyState>
-    : <><ul className="need-rows">{shown.map(need => <NeedRow key={need.id} need={need} cause={byId.get(need.causeId)} territories={territories.data?.items ?? []} org={org.id} />)}</ul><Pagination page={page} totalPages={pages} setPage={next => { const copy = new URLSearchParams(params); if (next) copy.set('pagina', String(next)); else copy.delete('pagina'); setParams(copy); window.scrollTo(0, 0) }} /></>
+    : <><ul className="activity-rows">{shown.map(need => <NeedRow key={need.id} need={need} cause={byId.get(need.causeId)} territories={territories.data?.items ?? []} org={org.id} />)}</ul><Pagination page={page} totalPages={pages} setPage={next => { const copy = new URLSearchParams(params); if (next) copy.set('pagina', String(next)); else copy.delete('pagina'); setParams(copy); window.scrollTo(0, 0) }} /></>
   return <div className="work needs">
     <Breadcrumbs items={[{ label: 'Mis organizaciones', to: '/mis-organizaciones' }, { label: org.name, to: `/organizaciones/${org.id}/editar` }, { label: 'Necesidades' }]} />
     <PageHeading title="Necesidades" lead="Lo que tu organización pide a quienes quieren sumarse."><Link className="action primary" to={`/organizaciones/${org.id}/necesidades/nueva${causeId ? `?causa=${causeId}` : ''}`}><Icon name="plus" size={20} />Nueva necesidad</Link></PageHeading>

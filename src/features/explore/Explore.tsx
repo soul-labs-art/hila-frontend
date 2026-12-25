@@ -3,28 +3,24 @@ import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, ApiFailure, type Schemas } from '../../api/client'
-import { Feedback, Field, PageHeading, Select, StatusBadge, Submit, TextArea } from '../../ui/components'
-import { features } from '../../shared/feature-flags'
-import { modalityName } from '../../shared/labels'
-import { dayEnd, dayStart, needPhoto, placeLabel, proficiencyName, slotsLabel, territoryGroups, whenLabel, isPast } from '../../shared/activity/need-format'
 import { PolicyLink } from '../../shared/PolicyLink'
-import { usePageTitle } from '../../shared/page-title'
-import { photo, photoSrc } from '../../shared/activity/photos'
-import { Pagination } from '../profile/Profiles'
 import { myApplications } from '../../shared/activity/my-applications'
-import { useSession } from '../../shared/session-context'
+import { needPhoto, placeLabel, proficiencyName, slotsLabel, territoryGroups, whenLabel } from '../../shared/activity/need-format'
+import { territoriesQuery } from '../../shared/activity/needs-data'
+import { photo, photoSrc } from '../../shared/activity/photos'
+import { features } from '../../shared/feature-flags'
+import { dayEnd, dayStart, isPast } from '../../shared/format'
+import { modalityName } from '../../shared/labels'
+import { usePageTitle } from '../../shared/page-title'
 import { loadVolunteer } from '../../shared/profile/volunteer'
-import { Breadcrumbs, Card, DefinitionList, EmptyState, Icon, Notice, Toggle, type IconName } from '../../ui'
+import { useSession } from '../../shared/session-context'
+import { Breadcrumbs, Card, DefinitionList, EmptyState, Feedback, Field, Icon, Meta, MetaList, Notice, PageHeading, Pagination, RetryMessage, Select, SkeletonLine, SkeletonList, StatusBadge, Submit, TextArea, Toggle } from '../../ui'
 import './explore.css'
-import '../activity/activity.css'
 
 type Need = Schemas['PublicNeed']
 const pageSize = 12
-const territoriesQuery = { queryKey: ['catalog', 'territories'], queryFn: () => api<Schemas['TerritoryPage']>('/catalogs/territories?size=100'), staleTime: 300_000, retry: false }
 const skillsQuery = { queryKey: ['catalog', 'skills'], queryFn: () => api<Schemas['SkillPage']>('/catalogs/skills?size=100'), staleTime: 300_000, retry: false }
 const keys = ['q', 'territorio', 'modalidad', 'habilidad', 'desde', 'hasta'] as const
-
-function Meta({ icon, children }: { icon: IconName; children: React.ReactNode }) { return <li><Icon name={icon} size={20} /><span>{children}</span></li> }
 
 function NeedCard({ need, territories, from, recommendation }: {
   need: Need
@@ -36,7 +32,7 @@ function NeedCard({ need, territories, from, recommendation }: {
   return <li><Card as="article" className="need-card" aria-labelledby={`need-${need.id}`}>
     <div className="need-photo"><img src={photoSrc(pic, 800)} alt="" loading="lazy" style={{ objectPosition: photo(pic).focus }} /></div>
     <div className="need-body"><h2 id={`need-${need.id}`}>{need.title}</h2>
-      <ul className="need-meta"><Meta icon="people">{need.organization.name}</Meta><Meta icon="pin">{placeLabel(need, territories)}</Meta><Meta icon="calendar">{whenLabel(need)}</Meta><Meta icon="person">{full ? <StatusBadge tone="wait">Cupos completos</StatusBadge> : slotsLabel(need)}</Meta></ul>
+      <MetaList><Meta icon="people">{need.organization.name}</Meta><Meta icon="pin">{placeLabel(need, territories)}</Meta><Meta icon="calendar">{whenLabel(need)}</Meta><Meta icon="person">{full ? <StatusBadge tone="wait">Cupos completos</StatusBadge> : slotsLabel(need)}</Meta></MetaList>
       {recommendation && <div className="need-match">
         {recommendation.biographyAffinity && <p><StatusBadge tone="ok">Afinidad con tu presentación</StatusBadge></p>}
         {recommendation.reasons.length > 0 && <><h3>Coincide con tu perfil</h3><ul>{recommendation.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul></>}
@@ -46,7 +42,7 @@ function NeedCard({ need, territories, from, recommendation }: {
   </Card></li>
 }
 function Skeleton() {
-  return <ul className="need-grid" aria-hidden="true">{[0, 1, 2, 3].map(item => <li key={item}><div className="card need-card skeleton"><div className="need-photo" /><div className="need-body"><span className="sk-line w70" /><span className="sk-line w50" /><span className="sk-line w60" /><span className="sk-line w40" /><span className="sk-button" /></div></div></li>)}</ul>
+  return <SkeletonList className="need-grid" count={4}><div className="card need-card skeleton"><div className="need-photo" /><div className="need-body"><SkeletonLine width={70} /><SkeletonLine width={50} /><SkeletonLine width={60} /><SkeletonLine width={40} /><span className="sk-button" /></div></div></SkeletonList>
 }
 
 /** Aviso por correo desde el estado vacío: mismo interruptor que Privacidad y avisos. */
@@ -62,7 +58,7 @@ function AlertsBox() {
   if (volunteer.isPending || policies.isPending) return null
   if (volunteer.error || policies.error) return <Feedback error={volunteer.error ?? policies.error} />
   return <div className="alerts-box"><Notice icon="sprout">Puedes preparar tu perfil sin pertenecer a una organización. <Link to="/mi-perfil">Ir a mi perfil</Link></Notice>
-    {volunteer.data ? <><Feedback error={error} success={notice} /><Card tone="flat" className="alerts-card"><Toggle icon="mail" label="Recibir avisos por correo" hint="Te escribimos cuando haya oportunidades que encajen con tu perfil." checked={!!volunteer.data.emailOpportunityAlerts} disabled={busy || !policy} onChange={value => void change(value)} onText="Activados" offText="Desactivados" /><p className="act-note"><PolicyLink section="avisos">Cómo usamos tus datos para estos avisos</PolicyLink></p></Card></>
+    {volunteer.data ? <><Feedback error={error} success={notice} /><Card tone="flat" className="alerts-card"><Toggle icon="mail" label="Recibir avisos por correo" hint="Te escribimos cuando haya oportunidades que encajen con tu perfil." checked={!!volunteer.data.emailOpportunityAlerts} disabled={busy || !policy} onChange={value => void change(value)} onText="Activados" offText="Desactivados" /><p className="help-note"><PolicyLink section="avisos">Cómo usamos tus datos para estos avisos</PolicyLink></p></Card></>
       : <Notice icon="person">Para recibir avisos necesitas tu perfil voluntario. <Link to="/mi-perfil">Crear mi perfil</Link></Notice>}
   </div>
 }
@@ -84,7 +80,7 @@ function Recommendations({ page, setPage, from, territories }: {
   if (query.error instanceof ApiFailure && query.error.detail.code === 'PROFILE_NOT_FOUND') {
     return <EmptyState title="Prepara tu perfil voluntario" action={editProfile}>Agrega lo que sabes hacer, lo que puedes aportar y cuándo puedes participar.</EmptyState>
   }
-  if (query.error) return <><Feedback error={query.error} /><button className="action" type="button" onClick={() => void query.refetch()}>Volver a intentar</button></>
+  if (query.error) return <RetryMessage error={query.error} onRetry={() => query.refetch()} />
 
   const groups = [
     { status: 'MATCH', title: 'Compatibles con tu perfil' },
@@ -154,7 +150,7 @@ export function Explore() {
     <div className={`explore-layout${bare ? ' is-bare' : ''}`}>
       {!bare && filters}
       <div className="explore-results" aria-busy={needs.isFetching}>
-        {needs.error ? <><Feedback error={needs.error} /><button type="button" className="action" onClick={() => void needs.refetch()}>Volver a intentar</button></>
+        {needs.error ? <RetryMessage error={needs.error} onRetry={() => needs.refetch()} />
           : needs.isPending ? <><p className="sr-only" role="status">Cargando oportunidades…</p><Skeleton /></>
           : bare ? <EmptyState className="explore-empty" title="Aún no hay oportunidades publicadas" action={
             !user && <Link className="action primary" to="/">Conocer Hila</Link>
@@ -179,7 +175,7 @@ function Compatibility({ need, hasProfile }: { need: Need; hasProfile: boolean }
   const query = useQuery({ queryKey: ['compatibility', needId], queryFn: () => api<Schemas['Compatibility']>(`/needs/${needId}/compatibility`), retry: false, enabled: hasProfile })
   if (!hasProfile || (query.error instanceof ApiFailure && query.error.detail.code === 'PROFILE_NOT_FOUND')) return <section aria-labelledby="compat-title"><h2 id="compat-title">Tu compatibilidad</h2><Notice icon="person">Con tu perfil verás qué tanto encajas con esta actividad.{!features.applications && <> <Link to="/mi-perfil">Crear mi perfil</Link></>}</Notice></section>
   return <section aria-labelledby="compat-title"><h2 id="compat-title">Tu compatibilidad</h2>
-    {query.isPending ? <p className="loading-state" role="status">Calculando tu compatibilidad…</p> : query.error ? <><Feedback error={query.error} /><button type="button" className="action" onClick={() => void query.refetch()}>Volver a intentar</button></>
+    {query.isPending ? <p className="loading-state" role="status">Calculando tu compatibilidad…</p> : query.error ? <RetryMessage error={query.error} onRetry={() => query.refetch()} />
       : <ul className="compat-list">{query.data.criteria.map(item => {
         const shown = verdict[item.status]
         const entries = item.criterion === 'SKILLS' ? skillNames : item.criterion === 'RESOURCES' ? resourceNames : []
@@ -213,7 +209,7 @@ function Apply({ need, hasProfile, returnTo }: { need: Need; hasProfile: boolean
     try { await api(`/applications/${id}/withdrawal`, { method: 'POST' }); await refresh(); setConfirm(false) } catch (failure) { setError(failure) } finally { setBusy(false) }
   }
   if (mine.isPending) return <p className="loading-state" role="status">Consultando tu postulación…</p>
-  if (mine.error) return <><Feedback error={mine.error} /><button type="button" className="action" onClick={() => void mine.refetch()}>Volver a intentar</button></>
+  if (mine.error) return <RetryMessage error={mine.error} onRetry={() => mine.refetch()} />
   const feedback = <><Feedback error={error} success={notice} />{code === 'PROFILE_NOT_FOUND' && <p><Link to={`/mi-perfil?returnTo=${returnTo}`} state={{ returnLabel: need.title }}>Crear mi perfil</Link></p>}</>
   if (current) return <div className="apply-box">{feedback}
     {current.status === 'APPLIED' ? <><Notice icon="people"><strong>La organización revisa tu postulación.</strong> Te avisaremos cuando responda.</Notice>
@@ -268,7 +264,7 @@ export function NeedDetail() {
   const publicOrg = useQuery({ queryKey: ['public-profile', true, orgId], queryFn: () => api<Schemas['PublicOrganization']>(`/organizations/${orgId}/public-profile`), enabled: !!orgId, retry: false })
   usePageTitle(query.data?.title ?? 'Oportunidad')
   if (query.isPending) return <p className="loading-state" role="status">Cargando la oportunidad…</p>
-  if (query.error) return query.error instanceof ApiFailure && query.error.status === 404 ? <EmptyState headingLevel={1} title="Esta oportunidad ya no está disponible." action={<Link className="action primary" to="/explorar">Ver otras oportunidades</Link>}>Pudo cerrarse, cancelarse o dejar de estar publicada.</EmptyState> : <><Feedback error={query.error} /><button type="button" className="action" onClick={() => void query.refetch()}>Volver a intentar</button></>
+  if (query.error) return query.error instanceof ApiFailure && query.error.status === 404 ? <EmptyState headingLevel={1} title="Esta oportunidad ya no está disponible." action={<Link className="action primary" to="/explorar">Ver otras oportunidades</Link>}>Pudo cerrarse, cancelarse o dejar de estar publicada.</EmptyState> : <RetryMessage error={query.error} onRetry={() => query.refetch()} />
   const need = query.data, pic = needPhoto(need), skills = [...need.skills].sort((a, b) => Number(b.required) - Number(a.required) || a.skill.name.localeCompare(b.skill.name, 'es'))
   const takingApplications = need.status === 'PUBLISHED' && !isPast(need.startsAt)
   const canSignInToApply = takingApplications && need.slotsAvailable > 0
@@ -278,7 +274,7 @@ export function NeedDetail() {
     <div className="need-head"><Breadcrumbs items={[{ label: 'Explorar', to: back }, { label: need.title }]} />
       <div className="need-hero"><img src={photoSrc(pic, 1600)} alt={photo(pic).alt} style={{ objectPosition: photo(pic).focus }} /></div>
       <h1>{need.title}</h1>
-      <ul className="need-meta"><Meta icon="people">{organization}</Meta><Meta icon="pin">{placeLabel(need, territories.data?.items ?? [])}</Meta><Meta icon="calendar">{whenLabel(need)}</Meta><Meta icon="person">{slotsLabel(need)}</Meta></ul></div>
+      <MetaList><Meta icon="people">{organization}</Meta><Meta icon="pin">{placeLabel(need, territories.data?.items ?? [])}</Meta><Meta icon="calendar">{whenLabel(need)}</Meta><Meta icon="person">{slotsLabel(need)}</Meta></MetaList></div>
     <div className="need-main">
       <Card as="section" aria-labelledby="about-title"><h2 id="about-title">Sobre esta actividad</h2><p className="need-summary">{need.summary}</p><p className="preserve-lines">{need.description}</p>
         <DefinitionList items={[{ icon: 'pin', term: 'Modalidad', children: modalityName(need.modality) }, { icon: 'alert', term: 'Nivel de riesgo', children: need.riskLevel === 'LOW' ? 'Bajo' : 'Moderado' }, { icon: 'people', term: 'Organización', children: <>{need.organization.organizationType === 'FORMAL' ? 'Organización formal' : 'Colectivo comunitario'}: {organization}</> }]} /></Card>

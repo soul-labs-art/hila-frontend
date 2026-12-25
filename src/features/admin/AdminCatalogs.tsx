@@ -3,17 +3,10 @@ import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, type Schemas } from '../../api/client'
-import { Feedback, Field, PageHeading, Select, StatusBadge } from '../../ui/components'
+import { everyPage } from '../../api/every-page'
 import { explain } from '../../shared/friendly-errors'
-import { everyPage } from '../../shared/activity/needs-data'
-import { Dialog } from '../../shared/activity/needs-shared'
 import { usePageTitle } from '../../shared/page-title'
-import { Pagination } from '../profile/Profiles'
-import { Breadcrumbs, Card, EmptyState, Icon, Tabs, Toggle } from '../../ui'
-import '../explore/explore.css'
-import '../activity/activity.css'
-import '../needs/needs.css'
-import '../team/team.css'
+import { Breadcrumbs, Card, Dialog, EmptyState, Feedback, Field, Icon, PageHeading, Pagination, RetryMessage, Select, StatusBadge, Tabs, Toggle } from '../../ui'
 import './admin.css'
 
 type Kind = 'skills' | 'resources' | 'territories'
@@ -74,12 +67,12 @@ function CatalogPanel({ kind }: { kind: Kind }) {
       <Select label="Estado" name="active" value={state} onChange={event => { setState(event.target.value); setPage(0) }}><option value="">Todas</option><option value="true">Activas</option><option value="false">Inactivas</option></Select>
       <button type="button" className="action primary" onClick={() => { setMessage(''); setDialog('new') }}><Icon name="plus" size={20} />{info.create}</button>
     </div>
-    <div ref={result} tabIndex={-1} className="act-result"><Feedback success={message} /></div>
-    {query.error ? <><Feedback error={query.error} /><button type="button" className="action" onClick={() => void query.refetch()}>Volver a intentar</button></>
+    <div ref={result} tabIndex={-1} className="action-result"><Feedback success={message} /></div>
+    {query.error ? <RetryMessage error={query.error} onRetry={() => query.refetch()} />
       : query.isPending ? <p className="loading-state" role="status">Cargando {info.tab.toLowerCase()}…</p>
         : items.length === 0 ? <EmptyState title={filtered ? 'No encontramos entradas con esos filtros.' : `Aún no hay ${info.tab.toLowerCase()}`} headingLevel={2} action={filtered ? <button type="button" className="action" onClick={() => { setTyped(''); setSearch(''); setState(''); setPage(0) }}>Quitar filtros</button> : undefined}>{filtered ? 'Prueba con otro nombre o cambia el estado.' : info.empty}</EmptyState>
           : <><p className="catalog-count" role="status">{query.data!.totalElements} {query.data!.totalElements === 1 ? 'entrada' : 'entradas'}{filtered ? ' con estos filtros' : ''}</p>
-            <Card className="team-card"><table className="data-table catalog-table"><caption className="sr-only">{info.tab}</caption>
+            <Card className="table-card"><table className="data-table catalog-table"><caption className="sr-only">{info.tab}</caption>
               <thead><tr><th scope="col">Nombre</th>{kind === 'territories' ? <><th scope="col" className="col-wide">Tipo</th><th scope="col" className="col-wide">Territorio padre</th></> : <th scope="col" className="col-wide">Categoría</th>}<th scope="col" className="col-status">Estado</th><th scope="col" className="col-actions"><span className="sr-only">Acciones</span></th></tr></thead>
               <tbody>{items.map(entry => { const on = entry.active; return <tr key={entry.id} className={on ? undefined : 'is-revoked'}>
                 <td><strong className="entry-name">{entry.name}</strong><small className="entry-slug">{entry.slug}</small>{isTerritory(entry) ? <small className="entry-extra">{typeName[entry.type]} · {parentName(entry)}</small> : <small className="entry-extra">{entry.category}</small>}<span className="status-inline"><StatusBadge tone={on ? 'ok' : 'neutral'}>{on ? 'Activa' : 'Inactiva'}</StatusBadge></span></td>

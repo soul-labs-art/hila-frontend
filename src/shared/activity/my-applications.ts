@@ -1,5 +1,5 @@
 import type { Schemas } from '../../api/client'
-import { everyPage } from './needs-data'
+import { everyPage } from '../../api/every-page'
 
 export const myApplications = {
   queryKey: ['my-applications', 'all'],

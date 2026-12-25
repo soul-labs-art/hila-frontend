@@ -2,15 +2,15 @@
 // Cada sección carga sus valores del servidor y se guarda por separado.
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query'
-import { api, ApiFailure, type Schemas } from '../../api/client'
-import { Feedback, Field, Select, Submit } from '../../ui/components'
-import { proficiencyName, territoryGroups, weekdays } from '../../shared/activity/need-format'
+import { api, type Schemas } from '../../api/client'
+import { fieldMessage } from '../../api/errors'
+import { proficiencyName, territoryGroups } from '../../shared/activity/need-format'
+import { weekdays } from '../../shared/format'
 import type { Volunteer } from '../../shared/profile/ProfileCard'
-import { Card, Chip, ChipGroup, Icon, Notice, RadioCards } from '../../ui'
-import type { IconName } from '../../ui/icons'
 import { profileSteps } from '../../shared/profile/volunteer'
-import './capabilities.css'
 import { ProfileExtras } from './ProfileExtras'
+import { Card, Chip, ChipGroup, Feedback, Field, Icon, Notice, RadioCards, RetryMessage, Select, Submit, type IconName } from '../../ui'
+import './capabilities.css'
 
 type Save = { busy: boolean; error?: unknown; notice: string }
 function useSave() {
@@ -22,12 +22,11 @@ function useSave() {
   }
   return [state, run, reset] as const
 }
-const fieldMessage = (error: unknown, field: string) => error instanceof ApiFailure ? (error.detail.fieldErrors ?? []).filter(item => item.field === field).map(item => item.message).join(' ') : ''
 
 /** Espera a que las consultas terminen; si una falla, muestra el error con reintento. */
 function Gate({ queries, label, children }: { queries: UseQueryResult<unknown>[]; label: string; children: () => ReactNode }) {
   const failed = queries.find(query => query.error)
-  if (failed) return <Card as="section" className="capacity-card"><Feedback error={failed.error} /><button type="button" className="action" onClick={() => queries.forEach(query => void query.refetch())}>Volver a intentar</button></Card>
+  if (failed) return <Card as="section" className="capacity-card"><RetryMessage error={failed.error} onRetry={() => queries.forEach(query => void query.refetch())} /></Card>
   if (queries.some(query => query.isPending)) return <Card as="section" className="capacity-card"><p className="loading-state" role="status">{label}</p></Card>
   return <>{children()}</>
 }

@@ -1,8 +1,7 @@
 // Guía viva de componentes del lenguaje visual v2. Solo existe en desarrollo con datos de ejemplo (ruta /guia-ui).
 import { useState } from 'react'
-import { Avatar, BackLink, Breadcrumbs, Card, Chip, ChipGroup, DataTable, DefinitionList, EmptyState, Icon, Notice, RadioCards, RatingScale, Stepper, Tabs, Timeline, Toggle, type IconName } from '../ui'
-import { StatusBadge } from '../ui/components'
 import { usePageTitle } from '../shared/page-title'
+import { Avatar, BackLink, Breadcrumbs, Card, Chip, ChipGroup, DataTable, DefinitionList, EmptyState, Icon, Notice, RadioCards, RatingScale, StatusBadge, Stepper, Tabs, Timeline, Toggle, type IconName } from '../ui'
 
 const names: IconName[] = ['home', 'leaf', 'document', 'people', 'person', 'userPlus', 'bell', 'gear', 'calendar', 'clock', 'pin', 'search', 'checkCircle', 'check', 'info', 'alert', 'chevronDown', 'chevronUp', 'chevronLeft', 'chevronRight', 'arrowRight', 'arrowLeft', 'plus', 'x', 'clip', 'mail', 'folder', 'book', 'tag', 'refresh', 'eye', 'eyeOff', 'menu', 'logout', 'sprout', 'filter', 'trace', 'lock', 'more']
 const rows = [{ id: '1', who: 'Mariana R.', part: 'Realizada', hours: '3 h', ok: true }, { id: '2', who: 'Carlos M.', part: 'Realizada', hours: '3 h', ok: false }]

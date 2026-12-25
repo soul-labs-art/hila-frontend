@@ -2,9 +2,10 @@
 import { useSyncExternalStore } from 'react'
 import { type QueryClient } from '@tanstack/react-query'
 import { api, ApiFailure, type Schemas } from '../../api/client'
-import { everyPage, refreshWork, type Managed, type Tone } from './needs-data'
-import { clock, weekdays } from './need-format'
-import type { IconName } from '../../ui/icons'
+import { everyPage } from '../../api/every-page'
+import { refreshWork, type Managed, type Tone } from './needs-data'
+import { clock, timeZone, weekdays } from '../format'
+import type { IconName } from '../../ui'
 
 export type OrgApplication = Schemas['OrganizationApplication']
 export type Participation = Schemas['Participation']
@@ -40,9 +41,8 @@ export const byStage = (a: OrgApplication, b: OrgApplication) => stageRank[appLo
 export const isCommitted = (app: OrgApplication) => app.status === 'ACCEPTED' && (app.commitmentStatus === 'CONFIRMED' || app.commitmentStatus === 'COMPLETED' || app.commitmentStatus === 'NO_SHOW')
 export const counts = (apps: OrgApplication[]) => ({ review: apps.filter(app => appLook(app).stage === 'review').length, confirm: apps.filter(app => appLook(app).stage === 'confirm').length, confirmed: apps.filter(app => appLook(app).stage === 'confirmed').length, missing: apps.filter(app => app.status === 'ACCEPTED' && app.commitmentStatus === 'CONFIRMED').length })
 
-const zone = 'America/Bogota'
-const parts = (iso: string) => { const date = new Date(iso); return { weekday: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(new Intl.DateTimeFormat('en-US', { timeZone: zone, weekday: 'short' }).format(date)), day: new Intl.DateTimeFormat('en-CA', { timeZone: zone }).format(date), time: new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(date) } }
-const plural = (day: string) => day.toLowerCase().replace(/(?<![s])$/, 's')
+const parts = (iso: string) => { const date = new Date(iso); return { weekday: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short' }).format(date)), day: new Intl.DateTimeFormat('en-CA', { timeZone }).format(date), time: new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(date) } }
+const pluralDay = (day: string) => day.toLowerCase().replace(/(?<![s])$/, 's')
 const short = (time: string) => time.replace(/^0/, '')
 
 /** Cómo encaja lo que la persona indicó en su perfil con lo que pide la necesidad. Es solo lectura de sus datos: la decisión es de la organización. */
@@ -55,9 +55,9 @@ export function fitOf(app: OrgApplication, need: Managed, territoryName?: string
   else {
     const slots = app.applicant.availability.items.filter(slot => slot.weekday === start.weekday + 1), when = `${day.toLowerCase()}, ${clock(need.startsAt)} – ${clock(need.endsAt)}`
     const covers = slots.find(slot => slot.startsAt <= start.time && slot.endsAt >= end.time)
-    schedule = covers ? { tone: 'ok', text: `Indicó que puede los ${plural(day)} de ${short(covers.startsAt)} a ${short(covers.endsAt)}: cubre la actividad (${when}).` }
-      : slots.length ? { tone: 'wait', text: `Indicó ${plural(day)} de ${slots.map(slot => `${short(slot.startsAt)} a ${short(slot.endsAt)}`).join(' y ')}, que no cubre toda la actividad (${when}).` }
-        : { tone: 'neutral', text: `No indicó disponibilidad para ${plural(day)} (${when}).` }
+    schedule = covers ? { tone: 'ok', text: `Indicó que puede los ${pluralDay(day)} de ${short(covers.startsAt)} a ${short(covers.endsAt)}: cubre la actividad (${when}).` }
+      : slots.length ? { tone: 'wait', text: `Indicó ${pluralDay(day)} de ${slots.map(slot => `${short(slot.startsAt)} a ${short(slot.endsAt)}`).join(' y ')}, que no cubre toda la actividad (${when}).` }
+        : { tone: 'neutral', text: `No indicó disponibilidad para ${pluralDay(day)} (${when}).` }
   }
   const inArea = !!need.territoryId && app.applicant.serviceAreas.some(area => area.id === need.territoryId)
   const place = need.modality === 'REMOTE' ? { tone: 'neutral' as const, text: 'La actividad es remota: no depende de la zona.' } : inArea ? { tone: 'ok' as const, text: `Indicó que puede acompañar en ${territoryName ?? 'esta zona'}.` } : { tone: 'neutral' as const, text: `No indicó ${territoryName ?? 'esta zona'} entre sus zonas de servicio.` }

@@ -1,0 +1,13 @@
+/* Diálogo nativo (Dialog). */
+.dialog { width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--paper); color: var(--ink); box-shadow: var(--shadow-lift); overflow-y: auto; }
+.dialog::backdrop { background: rgb(46 38 35 / .55); }
+.dialog-body { display: grid; gap: 14px; padding: 24px 24px 0; }
+.workspace-content .dialog-body h2 { margin: 0; font-size: 1.4rem; color: var(--clay-deep); }
+.dialog-body p { margin: 0; }
+.dialog-actions { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; padding: 14px 0 20px; border-top: 1px solid var(--hairline); background: var(--paper); }
+.dialog-actions .action { flex: 1 1 150px; }
+@media (max-width: 520px) { .dialog-body { padding: 20px; } }
+.dialog-wide { width: min(620px, calc(100vw - 32px)); }
+.dialog-note { margin: 0; color: var(--muted); font-size: .92rem; }
+.dialog-body .form-feedback { margin: 0; }
+.dialog-body .choice-group { margin-top: 2px; }

@@ -1,13 +1,12 @@
-import { formValue } from '../../shared/form-values'
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { api, ApiFailure, type Schemas } from '../../api/client'
-import { Field, Feedback, Password, Submit } from '../../ui/components'
-import { Leaves } from '../../ui/Leaves'
 import { PolicyLink } from '../../shared/PolicyLink'
+import { formValue } from '../../shared/form-values'
 import { usePageTitle } from '../../shared/page-title'
 import { safeReturnTo, useSession } from '../../shared/session-context'
+import { Feedback, Field, Leaves, Password, Submit } from '../../ui'
 
 const linkSent ='Si la dirección puede recibir este mensaje, te enviaremos un enlace. Revisa también la carpeta de correo no deseado.'
 

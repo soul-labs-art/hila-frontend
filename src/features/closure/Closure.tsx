@@ -1,33 +1,25 @@
 // Participación y cierre de una actividad: horas, verificación, resultado, evidencias y feedback.
-import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react'
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ActivityHeader } from '../../shared/activity/ActivityHeader'
-import { dayYear, hoursLabel, sizeLabel } from '../../shared/format'
 import { api, ApiFailure, type Schemas } from '../../api/client'
-import { FilePicker, Feedback, Field, StatusBadge, TextArea } from '../../ui/components'
+import { clientFailure, isMember404 } from '../../api/errors'
+import { ActivityHeader } from '../../shared/activity/ActivityHeader'
+import { OutcomeCard, OutcomeResult } from '../../shared/activity/Outcome'
+import { counts, downloadEvidence, isCommitted, managedQuery, needApplications, participationOf, refreshTeam, type Evidence, type OrgApplication, type Participation } from '../../shared/activity/applications-data'
+import { needPhoto, placeLabel, whenLabel } from '../../shared/activity/need-format'
+import { needLook, territoriesQuery, useOrgWork, type Managed, type Org } from '../../shared/activity/needs-data'
+import { photo, photoSrc } from '../../shared/activity/photos'
 import { features } from '../../shared/feature-flags'
 import { formValue, nullableValue } from '../../shared/form-values'
-import { clock, isPast, longDay, needPhoto, placeLabel, whenLabel } from '../../shared/activity/need-format'
-import { clientFailure, isMember404, needLook, territoriesQuery, useOrgWork, type Managed, type Org } from '../../shared/activity/needs-data'
-import { Dialog, ErrorSummary, OrgGate, OutcomeCard, OutcomeResult, Unavailable } from '../../shared/activity/needs-shared'
+import { clock, dayYear, hoursLabel, isPast, longDay, mediaName, plural, sizeLabel } from '../../shared/format'
+import { OrgGate, Unavailable } from '../../shared/organization/OrgGate'
 import { usePageTitle } from '../../shared/page-title'
-import { photo, photoSrc } from '../../shared/activity/photos'
-import { Pagination } from '../profile/Profiles'
 import { useSession } from '../../shared/session-context'
-import { downloadEvidence, isCommitted, managedQuery, needApplications, participationOf, refreshTeam, counts, type Evidence, type OrgApplication, type Participation } from '../../shared/activity/applications-data'
-import { Avatar, Breadcrumbs, Card, DataTable, EmptyState, Icon, Notice, RadioCards, RatingScale, Tabs, type IconName } from '../../ui'
-import '../explore/explore.css'
-import '../activity/activity.css'
-import '../needs/needs.css'
-import '../applications/applications.css'
+import { Avatar, Breadcrumbs, Card, DataTable, Dialog, EmptyState, ErrorSummary, Feedback, Field, FilePicker, Icon, Meta, MetaList, Notice, Pagination, RadioCards, RatingScale, RetryMessage, StatusBadge, Tabs, TextArea } from '../../ui'
 import './closure.css'
 
 const pageSize = 8, maxBytes = 20 * 1024 * 1024, kinds = ['image/png', 'image/jpeg', 'application/pdf']
-const plural = (value: number, one: string, many: string) => `${value} ${value === 1 ? one : many}`
-const retry = (refetch: () => unknown, error: unknown) => <><Feedback error={error} /><button type="button" className="action" onClick={() => void refetch()}>Volver a intentar</button></>
-const mediaName = { 'image/jpeg': 'Imagen JPEG', 'image/png': 'Imagen PNG', 'application/pdf': 'PDF' } as const
-function Meta({ icon, children }: { icon: IconName; children: ReactNode }) { return <li><Icon name={icon} size={20} /><span>{children}</span></li> }
 const verification = (part?: Participation | null) => !part ? { label: 'Sin registro', tone: 'neutral' as const, note: 'Falta registrar la participación' } : part.status === 'VERIFIED' ? { label: 'Verificada', tone: 'ok' as const, note: part.verifiedAt ? `Verificada el ${dayYear(part.verifiedAt)}` : 'Verificada' } : part.status === 'DISPUTED' ? { label: 'En disputa', tone: 'no' as const, note: 'Registro en disputa' } : { label: 'Pendiente', tone: 'wait' as const, note: 'Sin verificación' }
 const attendanceOf = (app: OrgApplication, part?: Participation | null) => part ? (part.attendance === 'COMPLETED' ? { label: 'Realizada', tone: 'ok' as const } : { label: 'No asistió', tone: 'no' as const }) : app.commitmentStatus === 'CONFIRMED' ? { label: 'Sin registrar', tone: 'wait' as const } : { label: 'Sin registrar', tone: 'neutral' as const }
 
@@ -44,7 +36,7 @@ function RecordForm({ app, part, onSaved, onCancel }: { app: OrgApplication; par
   return <form className="record-form" noValidate onSubmit={event => void save(event)}><h3>{part ? 'Corregir el registro' : 'Registrar participación'}</h3><ErrorSummary error={error} labels={{ actualHours: 'Horas', notes: 'Notas', attendance: 'Asistencia' }} />
     <RadioCards name="attendance" legend="¿Asistió a la actividad?" value={attendance} onChange={value => setAttendance(value as Participation['attendance'])} options={[{ value: 'COMPLETED', label: 'Sí, asistió', icon: 'checkCircle' }, { value: 'NO_SHOW', label: 'No asistió', icon: 'x' }]} />
     {attendance === 'COMPLETED' ? <Field label="Horas dedicadas" name="actualHours" type="number" inputMode="decimal" min={0} max={999.99} step={0.25} defaultValue={part?.actualHours ?? ''} error={error} hint="Por ejemplo 3 o 2,5. Puedes dejarlas vacías y completarlas después, pero sin horas no se pueden verificar." />
-      : <p className="act-note">Si no asistió, registramos 0 horas.</p>}
+      : <p className="help-note">Si no asistió, registramos 0 horas.</p>}
     <TextArea label="Notas (opcional)" name="notes" rows={3} maxLength={1200} defaultValue={part?.notes ?? ''} hint="Qué hizo o algo que quieras dejar anotado. Hasta 1200 caracteres." error={error} />
     <div className="form-actions"><button type="submit" className="action primary" disabled={busy}>{busy ? 'Guardando…' : part ? 'Guardar corrección' : 'Registrar participación'}</button>{onCancel && <button type="button" className="action" disabled={busy} onClick={onCancel}>Cancelar</button>}</div></form>
 }
@@ -60,9 +52,9 @@ function TeamFeedback({ app }: { app: OrgApplication }) {
     try { await api(`/applications/${app.id}/feedback`, { method: 'POST', body: { rating, comment: nullableValue(new FormData(event.currentTarget), 'comment') } satisfies Schemas['FeedbackCreate'] }); await client.invalidateQueries({ queryKey: ['feedback', app.id] }); setNotice('Guardamos tu feedback.') } catch (failure) { setError(failure); void client.invalidateQueries({ queryKey: ['feedback', app.id] }) } finally { setBusy(false) }
   }
   return <section aria-labelledby={`fb-${app.id}`} className="person-section"><h3 id={`fb-${app.id}`}>Feedback para {name}</h3>
-    {query.isPending ? <p className="loading-state" role="status">Consultando el feedback…</p> : query.error ? retry(query.refetch, query.error)
-      : mine ? <div className="feedback-sent"><Feedback success={notice} /><p><strong>Ya dejaste tu feedback.</strong> Calificaste esta participación con {mine.rating} de 5.</p>{mine.comment && <blockquote className="preserve-lines">{mine.comment}</blockquote>}<p className="act-note">No se puede cambiar. {name} no lo recibe automáticamente.</p></div>
-      : <form noValidate onSubmit={event => void submit(event)} className="feedback-form"><p className="act-note">Es privado: solo lo ven la coordinación de la organización y la administración de Hila. {name} no lo recibe automáticamente.</p>
+    {query.isPending ? <p className="loading-state" role="status">Consultando el feedback…</p> : query.error ? <RetryMessage error={query.error} onRetry={() => query.refetch()} />
+      : mine ? <div className="feedback-sent"><Feedback success={notice} /><p><strong>Ya dejaste tu feedback.</strong> Calificaste esta participación con {mine.rating} de 5.</p>{mine.comment && <blockquote className="preserve-lines">{mine.comment}</blockquote>}<p className="help-note">No se puede cambiar. {name} no lo recibe automáticamente.</p></div>
+      : <form noValidate onSubmit={event => void submit(event)} className="feedback-form"><p className="help-note">Es privado: solo lo ven la coordinación de la organización y la administración de Hila. {name} no lo recibe automáticamente.</p>
         <div><RatingScale name={`rating-${app.id}`} legend="¿Cómo fue su participación? 1 es muy mala y 5 es muy buena" value={rating} onChange={value => { setRating(value); setMissing(false) }} lowLabel="Muy mala" highLabel="Muy buena" />{missing && <small className="field-error" role="alert">Elige una calificación del 1 al 5.</small>}</div>
         <TextArea label="Comentario (opcional)" name="comment" rows={3} maxLength={1200} hint="Hasta 1200 caracteres." error={error} /><Feedback error={error} /><div className="form-actions"><button type="submit" className="action primary" disabled={busy}>{busy ? 'Enviando…' : 'Guardar feedback'}</button></div></form>}
   </section>
@@ -89,12 +81,12 @@ function PersonCard({ app, part, ended }: { app: OrgApplication; part?: Particip
       <div className="strip-stat"><Icon name={part?.status === 'VERIFIED' ? 'checkCircle' : 'document'} size={24} /><div><strong>{state.label}</strong><span>{state.note}</span></div></div>
       {part && part.status !== 'VERIFIED' && <button type="button" className="action primary strip-action" disabled={busy || own || noHours} aria-describedby={why ? 'verify-why' : undefined} onClick={() => { setDialogError(undefined); setDialog('verify') }}>Verificar horas</button>}</div>
     {why && <div id="verify-why"><Notice tone="warning" icon="lock">{why}</Notice></div>}
-    <div ref={resultRef} tabIndex={-1} className="act-result"><Feedback error={result.error} success={result.success} /></div>
+    <div ref={resultRef} tabIndex={-1} className="action-result"><Feedback error={result.error} success={result.success} /></div>
     {part?.notes && <section className="person-section" aria-labelledby={`notes-${app.id}`}><h3 id={`notes-${app.id}`}>Notas del registro</h3><p className="preserve-lines">{part.notes}</p></section>}
     {part?.status === 'DISPUTED' && <Notice tone="warning">Este registro quedó en disputa. Puedes corregirlo y volver a verificarlo.</Notice>}
     {part?.status === 'VERIFIED' && <Notice tone="success">Las horas están verificadas y ya no se pueden cambiar.</Notice>}
     {!part && !ended && <Notice icon="clock">La actividad aún no termina. Podrás registrar la participación cuando termine.</Notice>}
-    {!locked && !editing && <div className="act-buttons person-actions"><button type="button" className="action" disabled={busy} onClick={() => setEditing(true)}>Corregir registro</button><button type="button" className="action danger" disabled={busy || own} onClick={() => { setDialogError(undefined); setDialog('dispute') }}>Dejar en disputa</button></div>}
+    {!locked && !editing && <div className="button-row person-actions"><button type="button" className="action" disabled={busy} onClick={() => setEditing(true)}>Corregir registro</button><button type="button" className="action danger" disabled={busy || own} onClick={() => { setDialogError(undefined); setDialog('dispute') }}>Dejar en disputa</button></div>}
     {(editing || (!part && ended)) && <RecordForm key={`${app.id}-${part?.id ?? 'new'}`} app={app} part={part} onSaved={value => void saved(value)} onCancel={editing ? () => setEditing(false) : undefined} />}
     {part?.status === 'VERIFIED' && <TeamFeedback app={app} />}
     {dialog === 'verify' && part && <Dialog title={`¿Verificar las horas de ${name}?`} confirmLabel="Sí, verificar horas" busy={busy} error={dialogError} onClose={() => setDialog(null)} onSubmit={() => void verify('VERIFIED', null)}><p>Vas a verificar {part.actualHours === 0 ? 'el registro sin horas' : hoursLabel(part.actualHours ?? 0)} de participación. Una vez verificadas, no se pueden cambiar.</p></Dialog>}
@@ -104,7 +96,7 @@ function PersonCard({ app, part, ended }: { app: OrgApplication; part?: Particip
 
 function ParticipationTab({ need, committed, parts, loading, error, onRetry, ended }: { need: Managed; committed: OrgApplication[]; parts: Map<string, Participation | null>; loading: boolean; error: unknown; onRetry: () => void; ended: boolean }) {
   const [params, setParams] = useSearchParams(), selected = committed.find(app => app.id === params.get('persona')) ?? committed[0]
-  if (error) return retry(onRetry, error)
+  if (error) return <RetryMessage error={error} onRetry={onRetry} />
   if (loading) return <p className="loading-state" role="status">Cargando los compromisos…</p>
   if (!committed.length) return <EmptyState title="No hay compromisos confirmados" action={features.applications ? <Link className="action" to={`/organizaciones/${need.organization.id}/necesidades/${need.id}/postulaciones`}>Ver postulaciones</Link> : undefined}>Nadie confirmó su participación en esta actividad, así que no hay horas por registrar.</EmptyState>
   const choose = (id: string) => { const copy = new URLSearchParams(params); copy.set('persona', id); setParams(copy, { replace: true }) }
@@ -132,19 +124,19 @@ function EvidenceBlock({ id, title, hint, queryKey, listPath, uploadPath, locked
     try { const body = new FormData(); body.append('file', file); await api(uploadPath, { method: 'POST', body }); form.reset(); setFile(undefined); await client.invalidateQueries({ queryKey }); setDone(`Adjuntamos «${file.name}». Solo la ve quien tiene acceso.`) } catch (failure) { setError(failure) } finally { setBusy(false) }
   }
   async function get(evidence: Evidence) { setLoading(evidence.id); setError(undefined); try { await downloadEvidence(evidence) } catch (failure) { setError(failure) } finally { setLoading('') } }
-  return <Card as="section" className="evidence-block" aria-labelledby={`ev-${id}`}><h3 id={`ev-${id}`}>{title}</h3>{hint && <p className="act-note">{hint}</p>}
-    {query.isPending ? <p className="loading-state" role="status">Cargando las evidencias…</p> : query.error ? retry(query.refetch, query.error)
-      : query.data.items.length === 0 ? <p className="act-note">Todavía no hay archivos adjuntos.</p>
+  return <Card as="section" className="evidence-block" aria-labelledby={`ev-${id}`}><h3 id={`ev-${id}`}>{title}</h3>{hint && <p className="help-note">{hint}</p>}
+    {query.isPending ? <p className="loading-state" role="status">Cargando las evidencias…</p> : query.error ? <RetryMessage error={query.error} onRetry={() => query.refetch()} />
+      : query.data.items.length === 0 ? <p className="help-note">Todavía no hay archivos adjuntos.</p>
       : <ul className="evidence-list">{query.data.items.map(item => <li key={item.id}><span className="evidence-icon" aria-hidden="true"><Icon name={item.mediaType === 'application/pdf' ? 'document' : 'clip'} size={22} /></span><div><strong>{item.originalFilename}</strong><small>{mediaName[item.mediaType]} · {sizeLabel(item.sizeBytes)} · {dayYear(item.uploadedAt)}</small><small className="restricted"><Icon name="lock" size={14} />Acceso restringido</small></div>
         <button type="button" className="action" disabled={loading === item.id} aria-label={`Descargar ${item.originalFilename}`} onClick={() => void get(item)}>{loading === item.id ? 'Preparando…' : 'Descargar'}</button></li>)}</ul>}
     {lockedText ? <Notice icon="clock">{lockedText}</Notice>
-      : <form className="evidence-upload" noValidate onSubmit={event => void upload(event)}><FilePicker id={fid} label="Elegir archivo" file={file} disabled={busy} accept="image/png,image/jpeg,application/pdf" onChange={pick} /><p className="act-note">PNG, JPEG o PDF, hasta 20 MiB. Se guarda como privada.</p><Feedback error={error} success={done} /><button type="submit" className="action primary" disabled={busy}>{busy ? 'Adjuntando…' : 'Adjuntar archivo'}</button></form>}
+      : <form className="evidence-upload" noValidate onSubmit={event => void upload(event)}><FilePicker id={fid} label="Elegir archivo" file={file} disabled={busy} accept="image/png,image/jpeg,application/pdf" onChange={pick} /><p className="help-note">PNG, JPEG o PDF, hasta 20 MiB. Se guarda como privada.</p><Feedback error={error} success={done} /><button type="submit" className="action primary" disabled={busy}>{busy ? 'Adjuntando…' : 'Adjuntar archivo'}</button></form>}
   </Card>
 }
 
 function EvidenceTab({ need, committed, parts }: { need: Managed; committed: OrgApplication[]; parts: Map<string, Participation | null> }) {
   const withPart = committed.filter(app => parts.get(app.id))
-  return <div className="evidence-tab"><div><h2>Evidencia privada</h2><p className="act-note">Actas, listas y fotos de la actividad. Solo las ven la coordinación responsable y la administración de Hila; la evidencia de una participación también la ve su titular.</p></div>
+  return <div className="evidence-tab"><div><h2>Evidencia privada</h2><p className="help-note">Actas, listas y fotos de la actividad. Solo las ven la coordinación responsable y la administración de Hila; la evidencia de una participación también la ve su titular.</p></div>
     <EvidenceBlock id="need" title="De la actividad" hint="Documento de cierre o registro de la actividad." queryKey={['evidence', 'need', need.id]} listPath={`/needs/${need.id}/evidence`} uploadPath={`/needs/${need.id}/evidence`} lockedText={need.status === 'CLOSED' ? undefined : 'Podrás adjuntar la evidencia de la actividad cuando la cierres.'} />
     {withPart.length === 0 ? <Notice icon="info">Cuando registres la participación de alguien, podrás adjuntar evidencia a su nombre.</Notice>
       : withPart.map(app => <EvidenceBlock key={app.id} id={app.id} title={`De ${app.applicant.displayName}`} queryKey={['evidence', parts.get(app.id)!.id]} listPath={`/participation/${parts.get(app.id)!.id}/evidence`} uploadPath={`/participation/${parts.get(app.id)!.id}/evidence`} />)}
@@ -171,11 +163,11 @@ function ClosureView({ org, need }: { org: Org; need: Managed }) {
   return <div className="work closure">
     <Breadcrumbs items={crumbs} />
     <ActivityHeader title="Cierre de la actividad" need={need} to={`${base}/necesidades/${need.id}`} territories={territories.data?.items ?? []} />
-    <div ref={noticeRef} tabIndex={-1} className="act-result"><Feedback success={notice} /></div>
+    <div ref={noticeRef} tabIndex={-1} className="action-result"><Feedback success={notice} /></div>
     {status}
     <Tabs label="Secciones del cierre" value={tab} onChange={go} tabs={[
       { id: 'participacion', label: 'Participación', panel: tab === 'participacion' ? <ParticipationTab need={need} committed={committed} parts={parts} loading={loading} error={error} onRetry={() => { void apps.refetch(); results.forEach(item => void item.refetch()) }} ended={ended} /> : null },
-      { id: 'resultado', label: 'Resultado', panel: tab === 'resultado' ? (apps.isPending ? <p className="loading-state" role="status">Revisando los compromisos…</p> : error ? retry(() => void apps.refetch(), error) : result) : null },
+      { id: 'resultado', label: 'Resultado', panel: tab === 'resultado' ? (apps.isPending ? <p className="loading-state" role="status">Revisando los compromisos…</p> : error ? <RetryMessage error={error} onRetry={() => apps.refetch()} /> : result) : null },
       { id: 'evidencias', label: 'Evidencias', panel: tab === 'evidencias' ? (loading ? <p className="loading-state" role="status">Cargando…</p> : <EvidenceTab need={need} committed={committed} parts={parts} />) : null }]} />
   </div>
 }
@@ -184,7 +176,7 @@ function Load({ org, needId }: { org: Org; needId: string }) {
   const query = useQuery(managedQuery(needId))
   usePageTitle('Cierre de la actividad')
   if (query.isPending) return <p className="loading-state" role="status">Cargando la actividad…</p>
-  if (query.error) return isMember404(query.error) ? <Unavailable /> : retry(query.refetch, query.error)
+  if (query.error) return isMember404(query.error) ? <Unavailable /> : <RetryMessage error={query.error} onRetry={() => query.refetch()} />
   if (query.data.organization.id !== org.id) return <Unavailable />
   return <ClosureView org={org} need={query.data} />
 }
@@ -201,15 +193,15 @@ function ListView({ org }: { org: Org }) {
   const list = tab === 'cerradas' ? closed : toClose, pages = Math.ceil(list.length / pageSize), shown = list.slice(page * pageSize, (page + 1) * pageSize), results = useQueries({ queries: shown.map(need => needApplications(need.id)) })
   const loading = causes.isPending || (!!causes.data && needs.isPending), error = causes.error ?? needs.error, base = `/organizaciones/${org.id}`
   const pick = (id: string) => { const copy = new URLSearchParams(); if (id === 'cerradas') copy.set('vista', id); setParams(copy, { replace: true }) }
-  const content = error ? retry(() => { void causes.refetch(); void needs.refetch() }, error)
-    : loading ? <><p className="sr-only" role="status">Cargando las actividades…</p><ul className="need-rows" aria-hidden="true">{[0, 1, 2].map(item => <li key={item}><div className="card need-row skeleton"><span className="act-thumb" /><div className="need-row-main"><span className="sk-line w40" /><span className="sk-line w70" /><span className="sk-line w60" /></div></div></li>)}</ul></>
+  const content = error ? <RetryMessage error={error} onRetry={() => { void causes.refetch(); void needs.refetch() }} />
+    : loading ? <><p className="sr-only" role="status">Cargando las actividades…</p><ul className="activity-rows" aria-hidden="true">{[0, 1, 2].map(item => <li key={item}><div className="card activity-row skeleton"><span className="activity-thumb" /><div className="activity-row-main"><span className="sk-line w40" /><span className="sk-line w70" /><span className="sk-line w60" /></div></div></li>)}</ul></>
     : shown.length === 0 ? <EmptyState title={tab === 'cerradas' ? 'Aún no has cerrado actividades' : 'No hay actividades por cerrar'} action={<Link className="action" to={`${base}/necesidades`}>Ver necesidades</Link>}>{tab === 'cerradas' ? 'Cuando registres el resultado de una actividad, quedará aquí con su participación y evidencias.' : 'Las actividades aparecen aquí cuando terminan y falta registrar su participación y resultado.'}</EmptyState>
-    : <><ul className="need-rows">{shown.map((need, index) => { const look = needLook(need), pic = needPhoto(need), apps = results[index]?.data, committedCount = apps?.filter(isCommitted).length, missing = apps ? counts(apps).missing : 0, link = `${base}/necesidades/${need.id}/cierre`
-      return <li key={need.id}><Card as="article" className="need-row" aria-labelledby={`need-${need.id}`}>
-        <span className="act-thumb"><img src={photoSrc(pic, 800)} alt="" loading="lazy" style={{ objectPosition: photo(pic).focus }} /></span>
-        <div className="need-row-main"><div className="need-row-tags"><StatusBadge tone={look.tone}>{look.label}</StatusBadge>{missing > 0 && <StatusBadge tone="wait">{plural(missing, 'persona sin registrar', 'personas sin registrar')}</StatusBadge>}{apps && need.status === 'PUBLISHED' && missing === 0 && committedCount ? <StatusBadge tone="ok">Todo registrado</StatusBadge> : null}{need.outcome && <StatusBadge tone={need.outcome.status === 'FULFILLED' ? 'ok' : need.outcome.status === 'PARTIAL' ? 'wait' : 'no'}>{({ FULFILLED: 'Cumplida', PARTIAL: 'Parcial', NOT_FULFILLED: 'No cumplida' })[need.outcome.status]}</StatusBadge>}</div>
+    : <><ul className="activity-rows">{shown.map((need, index) => { const look = needLook(need), pic = needPhoto(need), apps = results[index]?.data, committedCount = apps?.filter(isCommitted).length, missing = apps ? counts(apps).missing : 0, link = `${base}/necesidades/${need.id}/cierre`
+      return <li key={need.id}><Card as="article" className="activity-row" aria-labelledby={`need-${need.id}`}>
+        <span className="activity-thumb"><img src={photoSrc(pic, 800)} alt="" loading="lazy" style={{ objectPosition: photo(pic).focus }} /></span>
+        <div className="activity-row-main"><div className="activity-row-tags"><StatusBadge tone={look.tone}>{look.label}</StatusBadge>{missing > 0 && <StatusBadge tone="wait">{plural(missing, 'persona sin registrar', 'personas sin registrar')}</StatusBadge>}{apps && need.status === 'PUBLISHED' && missing === 0 && committedCount ? <StatusBadge tone="ok">Todo registrado</StatusBadge> : null}{need.outcome && <StatusBadge tone={need.outcome.status === 'FULFILLED' ? 'ok' : need.outcome.status === 'PARTIAL' ? 'wait' : 'no'}>{({ FULFILLED: 'Cumplida', PARTIAL: 'Parcial', NOT_FULFILLED: 'No cumplida' })[need.outcome.status]}</StatusBadge>}</div>
           <h2 id={`need-${need.id}`}><Link to={link}>{need.title}</Link></h2>
-          <ul className="need-meta"><Meta icon="calendar">{whenLabel(need)}</Meta><Meta icon="people">{committedCount === undefined ? 'Contando compromisos…' : plural(committedCount, 'compromiso', 'compromisos')}</Meta><Meta icon="pin">{placeLabel(need, territories.data?.items ?? [])}</Meta></ul></div>
+          <MetaList><Meta icon="calendar">{whenLabel(need)}</Meta><Meta icon="people">{committedCount === undefined ? 'Contando compromisos…' : plural(committedCount, 'compromiso', 'compromisos')}</Meta><Meta icon="pin">{placeLabel(need, territories.data?.items ?? [])}</Meta></MetaList></div>
         <Link className={`action${tab === 'porcerrar' ? ' primary' : ''}`} to={link} aria-label={`${tab === 'porcerrar' ? 'Cerrar actividad' : 'Ver cierre'}: ${need.title}`}>{tab === 'porcerrar' ? 'Cerrar actividad' : 'Ver cierre'}<Icon name="arrowRight" size={20} /></Link></Card></li> })}</ul>
       <Pagination page={page} totalPages={pages} setPage={next => { const copy = new URLSearchParams(params); if (next) copy.set('pagina', String(next)); else copy.delete('pagina'); setParams(copy); window.scrollTo(0, 0) }} /></>
   return <div className="work needs">

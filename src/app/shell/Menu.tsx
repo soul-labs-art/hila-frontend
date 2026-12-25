@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { Icon } from '../../ui/icons'
+import { Icon } from '../../ui'
 
 /** Menú desplegable (patrón disclosure): Escape lo cierra y devuelve el foco al botón; también se cierra al salir de él o al elegir una opción. */
 export function Menu({ trigger, label, className = '', panelClass = '', children }: { trigger: ReactNode; label?: string; className?: string; panelClass?: string; children: ReactNode }) {

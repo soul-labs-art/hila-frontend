@@ -1,7 +1,7 @@
 import { matchPath } from 'react-router-dom'
 import { features } from '../../shared/feature-flags'
-import type { IconName } from '../../ui/icons'
 import type { User } from '../../shared/session-context'
+import type { IconName } from '../../ui'
 
 /** Una entrada de navegación. `match` lista rutas (patrones de React Router) que la marcan como activa. */
 export type NavItem = { to: string; label: string; icon: IconName; match?: string[]; not?: string[] }

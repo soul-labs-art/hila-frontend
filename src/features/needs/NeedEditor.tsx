@@ -1,28 +1,27 @@
-import { OpportunityPreferences } from './OpportunityPreferences'
 // Nueva necesidad y edición de una necesidad existente (planned: solo con features.needs).
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode, type SelectHTMLAttributes } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, ApiFailure, type Schemas } from '../../api/client'
-import { Feedback, Field, PageHeading, StatusBadge, TextArea } from '../../ui/components'
+import { clientFailure, fieldMessage, isMember404 } from '../../api/errors'
+import { everyPage } from '../../api/every-page'
+import { OutcomeResult } from '../../shared/activity/Outcome'
+import { needPhoto, placeLabel, proficiencyName, territoryGroups } from '../../shared/activity/need-format'
+import { needLook, refreshWork, remap, resourcesAll, skillsAll, territoriesQuery, type Cause, type Managed, type Org } from '../../shared/activity/needs-data'
+import { photo, photoSrc } from '../../shared/activity/photos'
 import { features } from '../../shared/feature-flags'
 import { formValue } from '../../shared/form-values'
+import { clock, longDay, shortDay, timeRange, timeZone } from '../../shared/format'
 import { modalityName } from '../../shared/labels'
-import { clock, longDay, needPhoto, placeLabel, proficiencyName, shortDay, territoryGroups, timeRange } from '../../shared/activity/need-format'
-import { clientFailure, everyPage, fieldMessage, needLook, refreshWork, remap, resourcesAll, skillsAll, territoriesQuery, isMember404, type Cause, type Managed, type Org } from '../../shared/activity/needs-data'
-import { Dialog, ErrorSummary, OrgGate, OutcomeResult, Unavailable, ApprovalNotice } from '../../shared/activity/needs-shared'
+import { ApprovalNotice, OrgGate, Unavailable } from '../../shared/organization/OrgGate'
 import { usePageTitle } from '../../shared/page-title'
-import { photo, photoSrc } from '../../shared/activity/photos'
-import { Breadcrumbs, Card, Chip, ChipGroup, EmptyState, Icon, Notice, RadioCards, type IconName } from '../../ui'
-import '../explore/explore.css'
-import '../activity/activity.css'
+import { OpportunityPreferences } from './OpportunityPreferences'
+import { Breadcrumbs, Card, Chip, ChipGroup, Dialog, EmptyState, ErrorSummary, Feedback, Field, Icon, Meta, MetaList, Notice, PageHeading, RadioCards, RetryMessage, StatusBadge, TextArea, type IconName } from '../../ui'
 import './needs.css'
-import '../applications/applications.css'
 
 type Row = { id: string; name: string; required: boolean; extra: string }
 type Draft = { causeId: string; title: string; summary: string; description: string; expectedOutcome: string; date: string; startTime: string; endTime: string; endDate: string; slots: string; modality: Schemas['NeedWrite']['modality']; territoryId: string; place: string; instructions: string; conditions: string; risk: Schemas['NeedWrite']['riskLevel']; skills: Row[]; resources: Row[] }
-const zone = 'America/Bogota'
-const bogota = (iso: string) => { const at = new Date(iso); return { date: new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(at), time: new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at) } }
+const bogota = (iso: string) => { const at = new Date(iso); return { date: new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(at), time: new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at) } }
 const instant = (date: string, time: string) => `${date}T${time}:00-05:00`
 const blank = (causeId: string): Draft => ({ causeId, title: '', summary: '', description: '', expectedOutcome: '', date: '', startTime: '', endTime: '', endDate: '', slots: '', modality: 'IN_PERSON', territoryId: '', place: '', instructions: '', conditions: '', risk: 'LOW', skills: [], resources: [] })
 function fromNeed(need: Managed): Draft {
@@ -96,7 +95,7 @@ function Preview({ d, need, cause, territories }: { d: Draft; need?: Managed; ca
     <Card tone="flat" className="preview-card"><div className="preview-photo"><img src={photoSrc(pic, 800)} alt="" style={{ objectPosition: photo(pic).focus }} /></div>
       <div className="preview-body">{cause && <span className="cause-chip"><Icon name="leaf" size={16} /><span>{cause.title}</span></span>}
         <h3 className={d.title.trim() ? '' : 'is-empty'}>{d.title.trim() || 'Aquí aparecerá el título'}</h3>
-        <ul className="need-meta"><li><Icon name="calendar" size={20} /><span>{valid && Date.parse(end) > Date.parse(start) ? `${shortDay(start)} · ${timeRange(start, end)}` : valid ? `${shortDay(start)} · ${clock(start)}` : 'Fecha y horario por definir'}</span></li><li><Icon name="pin" size={20} /><span>{placeLabel({ modality: d.modality, territoryId: d.territoryId || null, publicLocationLabel: d.place.trim() || null }, territories)}</span></li><li><Icon name="people" size={20} /><span>{slots}</span></li></ul>
+        <MetaList><Meta icon="calendar">{valid && Date.parse(end) > Date.parse(start) ? `${shortDay(start)} · ${timeRange(start, end)}` : valid ? `${shortDay(start)} · ${clock(start)}` : 'Fecha y horario por definir'}</Meta><Meta icon="pin">{placeLabel({ modality: d.modality, territoryId: d.territoryId || null, publicLocationLabel: d.place.trim() || null }, territories)}</Meta><Meta icon="people">{slots}</Meta></MetaList>
         <div className="preview-outcome"><Icon name="leaf" size={22} /><div><strong>Resultado esperado</strong><p>{d.expectedOutcome.trim() || 'Aquí aparecerá lo que se espera lograr.'}</p></div></div>
         {skills.length > 0 && <div><h4>Habilidades</h4><ul className="need-tags">{skills.map(row => <li key={row.id}><span className="tag-name">{row.name}</span><span className={`tag-kind${row.required ? ' is-required' : ''}`}>{row.required ? 'Obligatoria' : 'Deseable'}{row.extra && ` · nivel ${proficiencyName(row.extra).toLowerCase()}`}</span></li>)}</ul></div>}</div></Card></section>
 }
@@ -145,7 +144,7 @@ function NeedForm({ org, need: initial }: { org: Org; need?: Managed }) {
   }
   const crumbs = [{ label: 'Mis organizaciones', to: '/mis-organizaciones' }, { label: org.name, to: `/organizaciones/${org.id}/editar` }, { label: 'Necesidades', to: base }, { label: need ? 'Editar necesidad' : 'Nueva necesidad' }]
   if (causes.isPending) return <p className="loading-state" role="status">Preparando el formulario…</p>
-  if (causes.error) return <><Feedback error={causes.error} /><button type="button" className="action" onClick={() => void causes.refetch()}>Volver a intentar</button></>
+  if (causes.error) return <RetryMessage error={causes.error} onRetry={() => causes.refetch()} />
   if (!need && list.filter(item => item.status !== 'ARCHIVED').length === 0) return <div className="work"><Breadcrumbs items={crumbs} /><EmptyState headingLevel={1} title="Primero crea una causa" action={<Link className="action primary" to={`/organizaciones/${org.id}/causas`}>Ir a causas<Icon name="arrowRight" size={20} /></Link>}>Cada necesidad se publica dentro de una causa de tu organización.</EmptyState></div>
   const hint = !approved ? 'Publicar se habilita cuando Hila apruebe la organización.' : cause && cause.status !== 'ACTIVE' ? 'Para publicar, primero activa la causa elegida.' : ''
   return <div className="work need-editor">
@@ -153,7 +152,7 @@ function NeedForm({ org, need: initial }: { org: Org; need?: Managed }) {
     <PageHeading title={need ? 'Editar necesidad' : 'Nueva necesidad'}><div className="heading-side"><StatusBadge tone={look.tone}>{look.label}</StatusBadge>{need && status !== 'DRAFT' && features.applications && <Link className="action" to={`${base}/${need.id}/postulaciones`}><Icon name="people" size={20} />Ver postulaciones</Link>}</div></PageHeading>
     <ApprovalNotice org={org} />
     {arrived?.warning && <Notice tone="warning">{arrived.warning} Revisa lo que dice abajo y vuelve a intentarlo.</Notice>}
-    <div ref={resultRef} tabIndex={-1} className="act-result"><Feedback success={notice} /></div>
+    <div ref={resultRef} tabIndex={-1} className="action-result"><Feedback success={notice} /></div>
     <ErrorSummary error={shown} labels={labels} />
     {status === 'CLOSED' && need && <><OutcomeResult need={need} />{features.participation && <p><Link className="action" to={`${base}/${need.id}/cierre`}>Ver el cierre de la actividad<Icon name="arrowRight" size={20} /></Link></p>}</>}
     {status === 'CANCELLED' && <Notice icon="info">Esta necesidad fue cancelada y ya no se puede editar. Puedes crear otra con los mismos datos.</Notice>}
@@ -208,7 +207,7 @@ function Load({ org, needId }: { org: Org; needId: string }) {
   const query = useQuery({ queryKey: ['need-management', needId], queryFn: () => api<Managed>(`/needs/${needId}/management`), retry: false })
   usePageTitle('Editar necesidad')
   if (query.isPending) return <p className="loading-state" role="status">Cargando la necesidad…</p>
-  if (query.error) return isMember404(query.error) ? <Unavailable /> : <><Feedback error={query.error} /><button type="button" className="action" onClick={() => void query.refetch()}>Volver a intentar</button></>
+  if (query.error) return isMember404(query.error) ? <Unavailable /> : <RetryMessage error={query.error} onRetry={() => query.refetch()} />
   if (query.data.organization.id !== org.id) return <Unavailable />
   return <NeedForm key={query.data.id} org={org} need={query.data} />
 }

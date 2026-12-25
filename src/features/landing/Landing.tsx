@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
+import { features } from '../../shared/feature-flags'
 import { usePageTitle } from '../../shared/page-title'
 import { useSession } from '../../shared/session-context'
-import { features } from '../../shared/feature-flags'
 import './landing.css'
 
 function Landing() {

@@ -2,12 +2,9 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, type Schemas } from '../../api/client'
-import { Feedback, PageHeading, Select, Submit, TextArea } from '../../ui/components'
 import { dateTime } from '../../shared/format'
 import { usePageTitle } from '../../shared/page-title'
-import { Pagination } from '../profile/Profiles'
-import { Breadcrumbs, Card, EmptyState } from '../../ui'
-import '../needs/needs.css'
+import { Breadcrumbs, Card, EmptyState, Feedback, PageHeading, Pagination, Select, Submit, TextArea } from '../../ui'
 import './admin.css'
 
 type Report = Schemas['OpportunityReport']

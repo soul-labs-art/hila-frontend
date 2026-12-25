@@ -1,16 +1,12 @@
 // Trazabilidad: registro de eventos importantes con responsable y fecha.
 import { useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { dateTime } from '../../shared/format'
 import { api, type Schemas } from '../../api/client'
-import { Feedback, Field, PageHeading, Select } from '../../ui/components'
-import { clientFailure, everyPage } from '../../shared/activity/needs-data'
+import { clientFailure } from '../../api/errors'
+import { everyPage } from '../../api/every-page'
+import { dateTime } from '../../shared/format'
 import { usePageTitle } from '../../shared/page-title'
-import { Pagination } from '../profile/Profiles'
-import { Breadcrumbs, Card, EmptyState, Notice, Timeline, type IconName, type TimelineItem } from '../../ui'
-import '../explore/explore.css'
-import '../activity/activity.css'
-import '../needs/needs.css'
+import { Breadcrumbs, Card, EmptyState, Field, Notice, PageHeading, Pagination, RetryMessage, Select, Timeline, type IconName, type TimelineItem } from '../../ui'
 import './admin.css'
 
 type Event = Schemas['AuditEvent']
@@ -99,7 +95,7 @@ export function AdminAudit() {
     </div>{filtered && <button type="button" className="action" onClick={clear}>Quitar filtros</button>}</Card>
     <Card as="section" className="audit-card" aria-label="Eventos registrados">
       {reversed ? <p className="loading-state">Corrige el rango de fechas para ver los eventos.</p>
-        : query.error ? <><Feedback error={query.error} /><button type="button" className="action" onClick={() => void query.refetch()}>Volver a intentar</button></>
+        : query.error ? <RetryMessage error={query.error} onRetry={() => query.refetch()} />
           : query.isPending ? <p className="loading-state" role="status">Cargando el registro…</p>
             : items.length === 0 ? <EmptyState title={filtered ? 'No hay eventos con esos filtros.' : 'Todavía no hay eventos registrados.'} headingLevel={2} action={filtered ? <button type="button" className="action" onClick={clear}>Quitar filtros</button> : undefined}>{filtered ? 'Prueba con otro rango de fechas o con otro tipo de evento.' : 'Las acciones importantes aparecerán aquí con su responsable y fecha.'}</EmptyState>
               : <><p className="catalog-count" role="status">{query.data!.totalElements} {query.data!.totalElements === 1 ? 'evento' : 'eventos'}{filtered ? ' con estos filtros' : ''} · Hora de Bogotá</p><Timeline label="Eventos, del más reciente al más antiguo" items={items} /></>}

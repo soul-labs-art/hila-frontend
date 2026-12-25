@@ -62,9 +62,9 @@ Los campos enlazan su etiqueta, ayuda y error por identificadores. El resumen de
 
 La portada no cambia. El resto de la aplicación sigue las referencias visuales del piloto:
 
-- **Estructura**: `src/shell/` (barra superior, selector de contexto, campana, menú de usuario, lateral de organización y de administración, barra de pestañas inferior en móvil). Las rutas y entradas de funciones pendientes solo existen con su bandera en `src/features.ts`.
-- **Superficie**: fondo lino con degradado cálido, hojas botánicas decorativas (`src/Leaves.tsx`) solo en los márgenes de pantallas anchas, tarjetas `#FFFAF3` con radio 16 px, borde tenue y sombra suave.
-- **Componentes**: `src/ui/` (Card, Notice, Avatar de iniciales, EmptyState, Chip/ChipGroup, Toggle, RadioCards, RatingScale, Stepper, Tabs, Breadcrumbs, Timeline, DataTable, DefinitionList) e iconos de línea en `src/icons.tsx`. En desarrollo con datos de ejemplo, `/guia-ui` los muestra todos.
+- **Estructura**: `src/app/shell/` (barra superior, selector de contexto, campana, menú de usuario, lateral de organización y de administración, barra de pestañas inferior en móvil). Las rutas y entradas de funciones pendientes solo existen con su bandera en `src/shared/feature-flags.ts`.
+- **Superficie**: fondo lino con degradado cálido, hojas botánicas decorativas (`src/ui/Leaves.tsx`) solo en los márgenes de pantallas anchas, tarjetas `#FFFAF3` con radio 16 px, borde tenue y sombra suave.
+- **Componentes**: `src/ui/` (Card, Notice, Avatar de iniciales, EmptyState, Chip/ChipGroup, Toggle, RadioCards, RatingScale, Stepper, Tabs, Breadcrumbs, Timeline, DataTable, DefinitionList, Dialog, MetaList, StatusBadge, RetryMessage, SkeletonList) e iconos de línea en `src/ui/icons.tsx`. En desarrollo con datos de ejemplo, `/guia-ui` los muestra todos.
 - **Foco**: anillo doble (tinta + `--sun`) para verse sobre lino, arcilla y ciruela. Controles mínimos de 44 px.
 
 ### Patrones de pantalla
@@ -76,8 +76,12 @@ Estas soluciones son comunes a toda la aplicación. Antes de crear una nueva, us
 | Volver a la sección anterior | En móvil (hasta 719 px), una línea con flecha y el nombre de la sección anterior. Desde 720 px, la ruta completa. | `Breadcrumbs`, `BackLink` |
 | Encabezado de una pantalla de gestión sobre una actividad (Postulaciones, Cierre) | Tarjeta con la foto como portada: estado, título, nombre de la actividad, línea y datos. La foto va arriba en móvil y a la izquierda desde 720 px. En móvil, al abrir una postulación se compacta para dar paso al detalle. No usar miniaturas sueltas sobre el título. | `ActivityHeader` |
 | Detalle de una actividad | Foto amplia, título y datos con icono, sin tarjeta alrededor. | `.need-hero`, `.need-head` |
-| Lista con foto, avatar o icono | Si el texto puede ocupar varias líneas, el elemento gráfico se alinea arriba. | `.need-row`, `.act-top`, `.cause-card` |
+| Lista con foto, avatar o icono | Si el texto puede ocupar varias líneas, el elemento gráfico se alinea arriba. | `.activity-row`, `.act-top`, `.cause-card` |
 | Tabla en móvil (hasta 640 px) | Se conserva la columna del nombre y, si existe, la de acciones. Rol, estado y otros datos pasan debajo del nombre, sin desplazamiento lateral. | `.status-inline` |
+| Fecha, lugar o cupos con icono | Lista de datos cortos con icono a la izquierda. | `MetaList`, `Meta` |
+| Confirmar una acción o llenar un formulario corto | Ventana nativa con «Mejor no» y la acción principal. | `Dialog` |
+| Falló la carga de datos | Mensaje de error y botón «Volver a intentar». | `RetryMessage` |
+| Lista mientras carga | Siluetas con la forma de la tarjeta real. | `SkeletonList`, `SkeletonLine` |
 | Pestañas en móvil | Una sola fila que se desliza de lado; la activa siempre queda visible. | `Tabs` |
 | Interruptor en móvil | Texto a la izquierda, estado debajo del texto e interruptor a la derecha. | `Toggle` |
 | Nombre largo | Se recorta con «…» solo en rutas, selectores y etiquetas. El nombre completo se lee en el título de la pantalla. | `.crumb-text`, `.cause-chip`, `.context-name` |
@@ -90,7 +94,7 @@ Estas soluciones son comunes a toda la aplicación. Antes de crear una nueva, us
 - El título de un grupo queda a 8 px de sus opciones. Entre grupos hay más espacio que dentro de ellos.
 - El texto de botones y enlaces se alinea con el borde del contenido, aunque su área táctil de 44 px sea mayor.
 - En una cuadrícula de una columna, usar `minmax(0, 1fr)`: con `auto` o `1fr`, un nombre largo la ensancha y corta el contenido.
-- Cada página importa las hojas de estilo de todas las clases que usa. Si falta una, la pantalla se ve bien al navegar y mal al abrirla directamente.
+- Los estilos comunes viven en `src/ui/` y `src/shared/`, y se cargan siempre. Una pantalla no usa clases definidas en la hoja de otra: se vería bien al navegar y mal al abrirla directamente. Consulta [la arquitectura](../docs/ARQUITECTURA.md).
 - Un dato aparece una sola vez: si el lugar ya dice «remoto», no se repite la modalidad.
 
 ### Lenguaje de la interfaz

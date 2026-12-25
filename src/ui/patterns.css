@@ -1,0 +1,35 @@
+/* Patrones comunes de pantalla: pila de secciones, datos con icono, resultado de una acción y notas. */
+.loading-state { margin: 0; padding: 18px 0; color: var(--muted); }
+.result-count { font-weight: 600; }
+.meta-list { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; gap: 8px; font-size: .95rem; }
+.meta-list li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; line-height: 1.45; }
+.meta-list svg { color: var(--clay); margin-top: 1px; }
+.meta-list span { overflow-wrap: anywhere; }
+.action-result { outline: none; }
+.action-result:empty { display: none; }
+.action-result .form-feedback { margin: 0 0 16px; }
+.help-note { margin: 0 0 12px; color: var(--muted); font-size: .92rem; line-height: 1.5; }
+.badge.has-icon { gap: 8px; }
+.badge.has-icon::before { display: none; }
+.tabs [role=tab] { min-width: 72px; }
+.rating-labels { padding-inline: 2px; }
+.work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: start; min-width: 0; }
+.work .page-heading { margin-bottom: 2px; align-items: center; }
+.work .page-heading > .action { flex: none; }
+.work > .action-result, .work > p { margin: 0; }
+.work .action-result:empty { display: none; }
+.work .tabs [role=tabpanel] { padding-top: 18px; }
+.work .notice p { max-width: none; }
+.error-list { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+.error-list a { color: inherit; text-underline-offset: 3px; }
+.action.danger { border-color: var(--no-ink); color: var(--no-ink); }
+.action.danger:hover:not(:disabled) { background: var(--no-bg); }
+.action.danger.solid { background: var(--no-ink); color: #fff; }
+.action.danger.solid:hover:not(:disabled) { background: #6c2016; }
+.row-sublink { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; color: var(--clay); font-weight: 600; font-size: .92rem; text-underline-offset: 4px; }
+.work .form-feedback, .work .form-feedback p { max-width: none; }
+@media (max-width: 620px) { .work .page-heading { align-items: flex-start; } }
+.work .page-heading > .action { align-self: flex-start; }
+button.back-link { padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; justify-self: start; }
+.muted { color: var(--muted); }
+.error-list a { display: inline-flex; align-items: center; min-height: 44px; }

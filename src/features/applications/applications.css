@@ -1,4 +1,4 @@
-/* Postulaciones de la organización: lista y detalle. Reutiliza .need-row, .act-pill, .badge y .dialog. */
+/* Postulaciones de la organización: lista y detalle. Reutiliza .activity-row, .badge.has-icon, .badge y .dialog. */
 .board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 28px; align-items: start; }
 .board-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; min-width: 0; }
 .workspace-content .board-list h2 { margin: 0; font: 550 1.35rem/1.25 'Fraunces', Georgia, serif; outline: none; }
@@ -30,9 +30,7 @@ a.card.app-row:focus-visible { outline: 3px solid var(--sun); outline-offset: 2p
 .about-bio { margin-top: 6px; }
 .decision { display: grid; gap: 12px; }
 .decision .action { min-height: 52px; }
-.decision .act-buttons .action { flex: 1 1 160px; }
-button.back-link { padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; justify-self: start; }
-.heading-side { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.decision .button-row .action { flex: 1 1 160px; }
 @media (max-width: 959px) { .card.detail-card { padding: 18px; } }
 @media (prefers-reduced-motion: reduce) { .card.app-row { transition: none; } }
 .workspace-content a.card.app-row:not(.action):not(.back-link):not(.row-link) { color: var(--ink); }

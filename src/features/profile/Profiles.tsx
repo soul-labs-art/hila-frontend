@@ -1,17 +1,16 @@
-import './capabilities.css'
-import { usePageTitle } from '../../shared/page-title'
-import { formValue, nullableValue } from '../../shared/form-values'
-import { modalityName, reviewName, reviewTone } from '../../shared/labels'
 import { lazy, Suspense, useState, type FormEvent } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, ApiFailure, type Schemas } from '../../api/client'
-import { Field, Select, TextArea, Feedback, PageHeading, Row, StatusBadge, Submit } from '../../ui/components'
 import { features } from '../../shared/feature-flags'
-import { ImageEditor, ProfileCard, Publication, VisibilityBadge, type Organization } from '../../shared/profile/ProfileCard'
-import { Avatar, Card, DefinitionList, EmptyState, Icon, Notice, type IconName } from '../../ui'
-import { useSession, safeReturnTo } from '../../shared/session-context'
+import { formValue, nullableValue } from '../../shared/form-values'
+import { modalityName } from '../../shared/labels'
+import { usePageTitle } from '../../shared/page-title'
+import { ImageEditor, ProfileCard, Publication, VisibilityBadge } from '../../shared/profile/ProfileCard'
 import { loadVolunteer, profileSteps } from '../../shared/profile/volunteer'
+import { safeReturnTo, useSession } from '../../shared/session-context'
+import { Avatar, Card, DefinitionList, EmptyState, Feedback, Field, Icon, Notice, PageHeading, RetryMessage, Select, StatusBadge, Submit, TextArea, type IconName } from '../../ui'
+import './capabilities.css'
 
 // Las secciones del perfil se cargan cuando la persona las abre.
 const CapabilityStep = features.capabilities ? lazy(() => import('./Capabilities').then(module => ({ default: module.CapabilityStep }))) : null
@@ -46,7 +45,7 @@ export function VolunteerPage() {
     } catch (value) { setError(value) } finally { setBusy(false) }
   }
   if (query.isPending) return <p className="loading-state" role="status">Cargando tu perfil…</p>
-  if (query.error) return <><Feedback error={query.error} /><button className="action" onClick={() => void query.refetch()}>Volver a intentar</button></>
+  if (query.error) return <RetryMessage error={query.error} onRetry={() => query.refetch()} />
   return <><PageHeading title="Mi perfil voluntario" lead={features.capabilities ? 'Cuéntanos sobre ti para encontrar oportunidades que se ajusten a tus intereses y disponibilidad.' : 'Tu forma de presentarte a la red.'}>{profile && step === 0 && <button className="action" onClick={() => { setEditing(!editing); setError(undefined) }}>{editing ? 'Volver al perfil' : 'Editar perfil'}</button>}</PageHeading>{returnPath && <Notice tone={profile ? 'success' : 'info'} icon={profile ? 'checkCircle' : 'arrowLeft'}>{profile ? <>Tu perfil ya está listo. Puedes completar los demás pasos ahora o después. <Link to={returnPath}>Volver a {returnLabel || 'la convocatoria'}</Link></> : <>Completa estos datos básicos para postularte. Al guardar podrás volver a <Link to={returnPath}>{returnLabel || 'la convocatoria'}</Link>.</>}</Notice>}{features.capabilities && <nav className="profile-sections" aria-label="Secciones de mi perfil">{profileSteps.map((label, index) => <button key={label} type="button" className="profile-section" aria-current={step === index ? 'step' : undefined} disabled={!profile && index > 0} onClick={() => go(index)}><Icon name={(['person', 'leaf', 'tag', 'folder', 'calendar', 'pin'] as IconName[])[index]} size={22} /><span>{label}</span><Icon name="chevronRight" size={18} /></button>)}</nav>}<Feedback error={error} success={notice} />
     <div id="step-panel" className="step-panel" tabIndex={-1} role="group" aria-label={wizard ? `Paso ${step + 1} de ${profileSteps.length}: ${profileSteps[step]}` : undefined}>
     {CapabilityStep && step > 0 && profile && <Suspense fallback={<p className="loading-state" role="status">Cargando…</p>}><CapabilityStep step={step} profile={profile} onStep={go} onSaved={refresh} /></Suspense>}
@@ -70,30 +69,10 @@ export function PublicProfile({ organization = false }: { organization?: boolean
     ? api<Schemas['PublicOrganization']>(`/organizations/${id}/public-profile`)
     : api<Schemas['PublicVolunteer']>(`/volunteers/${id}/public-profile`), retry: false })
   if (query.isPending) return <p role="status">Cargando el perfil…</p>
-  if (query.error) return query.error instanceof ApiFailure && query.error.status === 404 ? <EmptyState headingLevel={1} title="Este perfil no está disponible." action={<Link className="action primary" to="/">Volver al inicio</Link>}>Puede ser privado o ya no estar publicado. Sus datos no se muestran.</EmptyState> : <><Feedback error={query.error} /><button className="action" onClick={() => void query.refetch()}>Volver a intentar</button></>
+  if (query.error) return query.error instanceof ApiFailure && query.error.status === 404 ? <EmptyState headingLevel={1} title="Este perfil no está disponible." action={<Link className="action primary" to="/">Volver al inicio</Link>}>Puede ser privado o ya no estar publicado. Sus datos no se muestran.</EmptyState> : <RetryMessage error={query.error} onRetry={() => query.refetch()} />
   const person = !organization ? query.data as Schemas['PublicVolunteer'] : null, org = organization ? query.data as Schemas['PublicOrganization'] : null
   return <div className="public-profile"><ProfileCard name={person?.displayName ?? org!.name} description={person?.biography ?? org?.description} subtitle={person ? 'Persona voluntaria' : 'Organización aprobada en Hila'} avatar={query.data!.avatar} cover={query.data!.cover}>
     {person && <DefinitionList items={[{ icon: 'tag', term: 'Profesión u oficio', children: person.profession || 'Por definir' }, { icon: 'pin', term: 'Modalidad', children: modalityName(person.preferredModality) }]} />}
     {org && <><DefinitionList items={[{ icon: 'pin', term: 'Territorio', children: org.serviceTerritory?.name || 'Territorio por definir' }]} /><div className="actions">{org.publicEmail && <a className="action primary" href={`mailto:${org.publicEmail}`}><Icon name="mail" size={20} />Escribir a la organización</a>}{org.publicWebsite && /^https?:\/\//i.test(org.publicWebsite) && <a className="action" href={org.publicWebsite} target="_blank" rel="noopener noreferrer">Visitar sitio web</a>}</div></>}
   </ProfileCard><p className="public-context">{org ? 'La aprobación habilita la participación en Hila; no constituye una certificación legal.' : 'Cada persona decide qué compartir y cuándo publicar su perfil.'}</p></div>
 }
-
-export type OrganizationPage = { items: Organization[]; page: number; size: number; totalElements: number; totalPages: number }
-type OrganizationInvitation = { id: string; organizationId: string; organizationName: string; invitedByName: string; role: 'ORG_OWNER' | 'ORG_COORDINATOR' }
-export function OrganizationList() {
-  usePageTitle('Mis organizaciones')
-  const removed = useLocation().state?.organizationDeleted === true
-  const client = useQueryClient(), [page, setPage] = useState(0), [busy, setBusy] = useState(''), [error, setError] = useState<unknown>(), [notice, setNotice] = useState('')
-  const query = useQuery({ queryKey: ['organizations', page], queryFn: () => api<OrganizationPage>(`/me/organizations?page=${page}`), retry: false })
-  const invitations = useQuery({ queryKey: ['my-invitations'], queryFn: () => api<{ items: OrganizationInvitation[] }>('/me/invitations'), retry: false })
-  async function respond(invitation: OrganizationInvitation, action: 'accept' | 'decline') {
-    setBusy(invitation.id); setError(undefined); setNotice('')
-    try {
-      await api(`/me/invitations/${invitation.id}/${action}`, { method: 'POST' })
-      await Promise.all([client.invalidateQueries({ queryKey: ['my-invitations'] }), client.invalidateQueries({ queryKey: ['organizations'] }), client.invalidateQueries({ queryKey: ['team', invitation.organizationId] })])
-      setNotice(action === 'accept' ? `Ahora formas parte de ${invitation.organizationName}.` : `Rechazaste la invitación de ${invitation.organizationName}.`)
-    } catch (value) { setError(value) } finally { setBusy('') }
-  }
-  return <><PageHeading title="Mis organizaciones" lead="Fundaciones y colectivos que acompañas."><Link className="action primary" to="/organizaciones/nueva"><Icon name="plus" size={20} />Registrar organización</Link></PageHeading>{removed && <Feedback success="Eliminamos la organización. Tu cuenta sigue activa." />}<Feedback error={error} success={notice} />{invitations.isPending ? <p role="status">Buscando invitaciones…</p> : invitations.error ? <Feedback error={invitations.error} /> : !!invitations.data?.items.length && <section className="card"><h2>Invitaciones al equipo</h2><ul className="row-list">{invitations.data.items.map(invitation => <li key={invitation.id} className="list-row"><div className="row-copy"><h3>{invitation.organizationName}</h3><p>{invitation.invitedByName} te invitó como {invitation.role === 'ORG_OWNER' ? 'responsable' : 'coordinación'}.</p></div><div className="actions"><button className="action primary" type="button" disabled={!!busy} onClick={() => void respond(invitation, 'accept')}>{busy === invitation.id ? 'Procesando…' : 'Aceptar invitación'}</button><button className="action" type="button" disabled={!!busy} onClick={() => void respond(invitation, 'decline')}>Rechazar invitación</button></div></li>)}</ul></section>}{query.isPending ? <p role="status">Cargando organizaciones…</p> : query.error ? <Feedback error={query.error} /> : query.data?.items.length ? <><ul className="row-list">{query.data.items.map(org => <Row key={org.id} leading={<Avatar name={org.name} size="lg" />} badge={<StatusBadge tone={reviewTone(org.verificationStatus)}>{reviewName(org.verificationStatus)}</StatusBadge>} title={org.name} action={<Link className="action" to={`/organizaciones/${org.id}/editar`} aria-label={`Abrir organización ${org.name}`}>Abrir organización<Icon name="arrowRight" size={20} /></Link>}>{org.description}</Row>)}</ul><Pagination page={page} totalPages={query.data.totalPages} setPage={setPage} /></> : <EmptyState title="Aquí comienza tu organización.">Puedes registrar una fundación formal o un colectivo sin NIT. Hila revisará su información antes de habilitar su perfil público.</EmptyState>}</>
-}
-export function Pagination({ page, totalPages, setPage }: { page: number; totalPages: number; setPage: (page: number) => void }) { return totalPages > 1 ? <nav className="pagination" aria-label="Páginas de resultados"><button className="action" disabled={!page} onClick={() => setPage(page - 1)}>Anterior</button><span>Página {page + 1} de {totalPages}</span><button className="action" disabled={page + 1 >= totalPages} onClick={() => setPage(page + 1)}>Siguiente</button></nav> : null }

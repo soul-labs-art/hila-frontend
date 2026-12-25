@@ -1,9 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { api, type Schemas } from '../../api/client'
-import { Feedback, Select, Submit } from '../../ui/components'
-import { Card } from '../../ui'
 import { socialCauses } from '../../shared/profile/profile-catalog'
+import { Card, Feedback, Select, Submit } from '../../ui'
 type Preferences = Schemas['OpportunityProfilePreferences']
 export function OpportunityPreferences({needId}:{needId:string}) {
  const query=useQuery({queryKey:['opportunity-preferences',needId],queryFn:()=>api<Preferences>(`/needs/${needId}/profile-preferences`),retry:false})
