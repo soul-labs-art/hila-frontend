@@ -1,4 +1,4 @@
-/* Estructura de la aplicación: barra superior, laterales, pestañas inferiores y fondo botánico. La portada no la usa. */
+/* Estructura de la aplicación: barra superior, laterales, pestañas inferiores. La portada no la usa. */
 .app-shell { position: relative; isolation: isolate; min-height: 100vh; display: flex; background: linear-gradient(160deg, var(--linen-hi) 0%, var(--linen-lo) 100%); color: var(--ink); overflow-x: clip; }
 .app-shell :focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); border-radius: 8px; }
 .app-shell :is(h1, h2, h3)[tabindex='-1']:focus-visible { outline: none; box-shadow: none; }
@@ -7,14 +7,6 @@
 .app-main { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .desktop-only { display: none; }
 .mobile-only { display: inline-flex; }
-
-/* Hojas en los márgenes: solo en pantallas anchas y siempre fuera de la columna de contenido. */
-.leaves-backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; display: none; }
-.leaves { position: absolute; display: block; opacity: .55; }
-.leaves-backdrop .leaves-left { width: 170px; right: calc(50% + 570px); top: 150px; }
-.leaves-backdrop .leaves-right { width: 170px; left: calc(50% + 570px); top: 120px; }
-.leaves-backdrop .leaves-corner { width: 190px; right: 0; top: 0; opacity: .4; }
-@media (min-width: 1240px) { .leaves-backdrop { display: block; } }
 
 /* Barra superior */
 .topbar { position: relative; z-index: 20; border-bottom: 1px solid var(--hairline); background: rgb(248 235 221 / .82); backdrop-filter: blur(6px); }
@@ -82,7 +74,6 @@
 .side-admin .side-link { color: #f6ebdd; }
 .side-admin .side-link:hover { background: rgb(246 235 221 / .1); }
 .side-admin .side-link[aria-current=page] { background: rgb(246 235 221 / .16); color: #fff; box-shadow: inset 3px 0 0 var(--sun); }
-.side-admin .leaves { opacity: .3; }
 
 /* Contenido */
 .workspace-content { width: min(100% - 32px, 1120px); margin: 0 auto; padding: 24px 0 calc(104px + env(safe-area-inset-bottom)); flex: 1; outline: none; }
@@ -134,12 +125,16 @@
   .area-org .context-name, .area-admin .context-name { max-width: 320px; }
   .workspace-content { width: min(100% - 64px, 1120px); padding: 40px 0 88px; }
   .workspace-footer { width: min(100% - 64px, 1120px); padding-block: 28px; }
-  .side { position: sticky; top: 0; z-index: 2; align-self: flex-start; width: 256px; height: 100vh; flex: none; display: flex; flex-direction: column; padding: 22px 14px; border-right: 1px solid var(--hairline); background: rgb(255 250 243 / .6); overflow: hidden; }
+  .side { position: sticky; top: 0; z-index: 2; align-self: flex-start; width: 256px; height: 100vh; flex: none; display: flex; flex-direction: column; padding: 22px 14px; border-right: 1px solid var(--hairline); background: rgb(255 250 243 / .6); overflow: hidden auto; }
   .side-admin { background: var(--plum-deep); border-right-color: transparent; }
   .side-brand { width: 112px; margin: 0 0 22px 10px; }
-  .side nav { position: relative; z-index: 1; }
+  .side nav { flex: none; }
   .side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-  .side-leaves { left: 8px; bottom: -6px; width: 150px; z-index: 0; opacity: .5; }
+  .side-leaves { width: 256px; max-width: none; min-height: 0; height: 384px; object-fit: contain; object-position: bottom left; margin: auto 0 -22px -64px; padding-top: 16px; }
+  .side-admin .side-leaves { margin-left: -26px; width: 210px; }
+  @media (max-height: 740px) {
+    .side-leaves { margin-left: -28px; }
+  }
   .area-org .workspace-content, .area-admin .workspace-content { width: min(100% - 80px, 1040px); }
   .area-org .workspace-footer, .area-admin .workspace-footer { width: min(100% - 80px, 1040px); }
 }

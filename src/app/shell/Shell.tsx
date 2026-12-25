@@ -6,7 +6,7 @@ import { features } from '../../shared/feature-flags'
 import { useSession } from '../../shared/session-context'
 import { Menu } from './Menu'
 import { areaOf, isActive, orgIdOf, sideNav, tabBar, topNav, type NavItem } from './nav'
-import { Avatar, Feedback, Icon, Leaves, LeavesBackdrop } from '../../ui'
+import { Avatar, Feedback, Icon, Leaves } from '../../ui'
 import './shell.css'
 
 type OrgSummary = { id: string; name: string }
@@ -54,8 +54,7 @@ export default function Shell() {
   ]
   const mobileLinks = drawerItems.filter((item, index) => drawerItems.findIndex(other => other.to === item.to) === index)
   return <div className={`app-shell area-${effectiveArea}${pathname === '/ingresar' ? ' is-login' : ''}`}><a className="skip-link" href="#workspace-content">Saltar al contenido</a>
-    {effectiveArea === 'plain' && !isAccessPage && !pathname.startsWith('/pqr') && <LeavesBackdrop />}
-    {side.length > 0 && <div className={`side side-${effectiveArea}`}><nav aria-label={effectiveArea === 'admin' ? 'Administración' : 'Mi organización'}><Brand dark={effectiveArea === 'admin'} className="side-brand" /><ul>{side.map(item => <li key={item.to}><Item item={item} pathname={pathname} className="side-link" /></li>)}</ul></nav><Leaves variant="left" className="side-leaves" /></div>}
+    {side.length > 0 && <div className={`side side-${effectiveArea}`}><nav aria-label={effectiveArea === 'admin' ? 'Administración' : 'Mi organización'}><Brand dark={effectiveArea === 'admin'} className="side-brand" /><ul>{side.map(item => <li key={item.to}><Item item={item} pathname={pathname} className="side-link" /></li>)}</ul></nav><Leaves variant={effectiveArea === 'admin' ? 'salvia' : 'barrio'} className="side-leaves" /></div>}
     <div className="app-main">
       <header className="topbar"><div className={`topbar-inner${user ? "" : " is-guest"}`}>
         {user ? <>

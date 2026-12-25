@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { features } from '../../shared/feature-flags'
 import { usePageTitle } from '../../shared/page-title'
 import { useSession } from '../../shared/session-context'
+import { Leaves } from '../../ui'
 import './landing.css'
 
 function Landing() {
@@ -118,6 +119,7 @@ function Landing() {
         </section>
 
         <section className="pilot-section" id="participar" aria-labelledby="participate-title">
+          <Leaves variant="hojas-ciruela" />
           <div className="pilot-inner content-width">
             <div>
               <h2 id="participate-title">Encuentra dónde aportar.</h2>

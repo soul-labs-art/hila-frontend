@@ -17,7 +17,7 @@ Antes de diseñar, lee las instrucciones `AGENTS.md` aplicables y consulta `docs
 - Paleta actual: arcilla `#8C402E` para marca y acción principal; lino `#F6EBDD` como fondo; tinta `#2E2623` para lectura; ciruela `#5E3A50` para superficies profundas; coral `#D76A4C`, sol `#E6A93F` y salvia `#83907A` como acentos. Texto secundario `#665951`, separador `#D7C5B0` y papel `#FFFAF3`. Usa los tokens existentes antes de añadir colores.
 - Prioriza tinta sobre lino y comprueba el contraste real de texto, controles y estados. No uses coral pequeño sobre arcilla ni mostaza sobre lino; no comuniques estados solo con color. Usa el sol como acento y foco, no como color de texto por defecto.
 - Fraunces local para titulares y frases de marca; DM Sans local para navegación, formularios, datos y cuerpo. Sigue la jerarquía existente; el cuerpo suele ser 16–18 px. Evita bloques largos en serif, mayúsculas sostenidas y texto de cuerpo menor de 14 px. No sustituyas fuentes ni cargues otras externas sin una razón aprobada.
-- Ilustración y fotografía deben representar colaboración y territorio sin estereotipos. Respeta los recursos y créditos locales; usa iconos de línea existentes y evita emojis como iconos. Las hojas son decorativas en márgenes amplios, no deben tapar contenido.
+- Ilustración y fotografía deben representar colaboración y territorio sin estereotipos. Respeta los recursos y créditos locales; usa iconos de línea existentes y evita emojis como iconos. Para plantas y brotes usa los recursos de ImageGen y los componentes de «Ilustraciones botánicas» en `design-system/MASTER.md`. Mantén libres los textos y controles.
 
 ## Composición y ritmo
 

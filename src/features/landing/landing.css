@@ -308,12 +308,24 @@
 }
 
 .pilot-section {
+  position: relative;
+  overflow: hidden;
   padding-block: 74px;
   color: var(--linen);
   background: var(--plum);
 }
 
+.pilot-section .leaves {
+  position: absolute;
+  bottom: -12%;
+  left: -2%;
+  width: min(15vw, 195px);
+  opacity: .72;
+}
+
 .pilot-inner {
+  position: relative;
+  padding-left: max(0px, min(15vw, 195px) - max(48px, (100vw - 1160px) / 2));
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(250px, 0.8fr);
   align-items: end;
@@ -565,7 +577,15 @@
     padding-block: 57px;
   }
 
+  .pilot-section .leaves {
+    left: auto;
+    right: -12px;
+    width: min(25vw, 96px);
+    transform: scaleX(-1);
+  }
+
   .pilot-inner {
+    padding-left: 0;
     grid-template-columns: 1fr;
     gap: 20px;
   }

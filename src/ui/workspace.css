@@ -78,8 +78,11 @@ form { display: grid; gap: 20px; }
 /* Acceso (referencia 02): emblema, tarjeta de formulario y hojas al fondo */
 .access-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 64px; align-items: start; max-width: 1060px; margin: 0 auto; }
 .access-story { position: sticky; top: 32px; display: grid; justify-items: center; text-align: center; gap: 16px; padding-top: 24px; }
-.access-leaf { display: none; }
-.access-story img { display: block; width: 320px; max-width: 90%; height: auto; margin: 0 0 8px; }
+.access-leaf { position: absolute; width: min(18%, 88px); bottom: 0; }
+.access-leaf.leaves-salvia { left: -6%; }
+.access-leaf.leaves-hojas-calidas { right: -6%; }
+@media (min-width: 721px) and (max-width: 1100px) { .access-leaf { display: none; } }
+.access-story img:not(.leaves) { display: block; width: 320px; max-width: 90%; height: auto; margin: 0 0 8px; }
 .access-story .access-story-title { color: var(--plum); font: 550 2.2rem/1.18 'Fraunces', Georgia, serif; letter-spacing: -.025em; max-width: 16ch; margin: 0; text-wrap: balance; }
 .access-story p { color: var(--muted); max-width: 34ch; margin: 0; text-wrap: balance; }
 .access-form { width: 100%; max-width: 520px; padding: 40px; border: 1px solid var(--hairline); border-radius: 20px; background: var(--paper); box-shadow: var(--shadow-card); }
@@ -96,8 +99,8 @@ form { display: grid; gap: 20px; }
   .is-login .workspace-content { display: flex; align-items: center; padding-block: 16px; }
   .is-login .workspace-footer { padding-block: 0; }
   .is-login .access-layout { width: 100%; align-items: center; gap: clamp(32px, 5vw, 56px); }
-  .is-login .access-story { position: static; padding: 0; gap: 14px; justify-items: center; text-align: center; }
-  .is-login .access-story img { width: clamp(220px, 34vh, 320px); max-width: 90%; margin-bottom: 4px; }
+  .is-login .access-story { position: relative; top: auto; padding: 0; gap: 14px; justify-items: center; text-align: center; }
+  .is-login .access-story img:not(.leaves) { width: clamp(220px, 34vh, 320px); max-width: 90%; margin-bottom: 4px; }
   .is-login .access-story .access-story-title { font-size: clamp(1.65rem, 3.2vh, 2.2rem); max-width: 16ch; }
   .is-login .access-form { padding: 24px 32px; }
   .is-login .access-form h1 { font-size: 2rem; }
@@ -114,9 +117,9 @@ form { display: grid; gap: 20px; }
 .edit-panel > p, .card > p.panel-lead { color: var(--muted); margin: 0 0 22px; }
 .profile-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; }
 .card.profile-card { padding: 0; overflow: hidden; }
-.profile-cover { position: relative; width: 100%; aspect-ratio: 16 / 5; min-height: 140px; display: block; overflow: hidden; background: linear-gradient(135deg, #f0c987 0%, #d98d6d 52%, #a85a49 100%); }
-.profile-cover > img { position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover; }
-.profile-cover .leaves { right: -10px; top: -20px; width: 190px; opacity: .6; }
+.profile-cover { position: relative; width: 100%; aspect-ratio: 16 / 5; min-height: 140px; display: block; overflow: hidden; background: linear-gradient(115deg, #efd3ae, var(--linen)); }
+.profile-cover > img:not(.leaves) { position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover; }
+.profile-cover .leaves { position: absolute; right: -4%; bottom: -3%; width: 98%; height: 100%; object-fit: contain; object-position: right bottom; }
 .profile-body { padding: 0 32px 32px; }
 .profile-avatar { width: 108px; height: 108px; border: 5px solid var(--paper); position: relative; margin-top: -54px; border-radius: 50%; overflow: hidden; background: var(--paper); display: grid; place-items: center; box-shadow: 0 4px 12px rgb(74 42 30 / .15); }
 .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -194,10 +197,10 @@ form { display: grid; gap: 20px; }
 @media (max-width: 720px) {
   .access-layout { display: block; max-width: 520px; }
   .access-story { position: relative; top: auto; justify-items: center; margin-bottom: 4px; padding-top: 0; }
-  .access-leaf { display: block; width: 44px; height: auto; top: 0; opacity: .7; }
-  .access-leaf.leaves-left { left: -6px; }
-  .access-leaf.leaves-right { right: -6px; }
-  .access-story img { width: 112px; margin: 4px 0 4px; max-width: none; }
+  .access-leaf { width: 22%; max-width: 78px; bottom: 0; }
+  .access-leaf.leaves-salvia { left: 0; }
+  .access-leaf.leaves-hojas-calidas { right: 0; }
+  .access-story img:not(.leaves) { width: 112px; margin: 4px 0 4px; max-width: none; }
   .access-story .access-story-title, .access-story p { display: none; }
   .access-form { max-width: none; padding: 0; border: 0; background: transparent; box-shadow: none; }
   .access-form h1, .access-form > p { text-align: center; }
@@ -208,9 +211,9 @@ form { display: grid; gap: 20px; }
   .is-login .workspace-content { display: flex; flex-direction: column; padding-block: 20px; }
   .is-login .workspace-footer { padding-block: 0; }
   .is-login .access-layout { width: 100%; margin-block: auto; }
-  .is-login .access-story img { width: clamp(64px, 12vh, 92px); margin-block: 0; }
+  .is-login .access-story img:not(.leaves) { width: clamp(64px, 12vh, 92px); margin-block: 0; }
   .is-login .access-story { gap: 0; margin-bottom: 12px; }
-  .is-login .access-leaf { display: none; }
+  .is-login .access-leaf { width: min(18%, 7vh); }
   .is-login .access-form h1 { font-size: clamp(1.6rem, 5vw, 2rem); margin-bottom: 8px; }
   .is-login .access-form > p { margin-bottom: clamp(20px, 4vh, 32px); }
   .is-login .access-form form { gap: 16px; }

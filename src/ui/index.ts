@@ -11,5 +11,5 @@ export { Chip, ChipGroup, Toggle, RadioCards, RatingScale, type RadioOption } fr
 export { Stepper, Tabs, SectionNav, Breadcrumbs, BackLink, type TabItem, type Crumb } from './nav'
 export { Timeline, DataTable, DefinitionList, type TimelineItem, type Column, type Definition } from './data'
 export { Icon, type IconName } from './icons'
-export { Leaves, LeavesBackdrop } from './Leaves'
+export { Leaves } from './Leaves'
 export { focusFieldElement } from './form-focus'

@@ -63,9 +63,18 @@ Los campos enlazan su etiqueta, ayuda y error por identificadores. El resumen de
 La portada conserva su composición y usa los mismos botones que la aplicación (`.action`, radio 12 px). El resto de la aplicación sigue las referencias visuales del piloto:
 
 - **Estructura**: `src/app/shell/` (barra superior, selector de contexto, campana, menú de usuario, lateral de organización y de administración, barra de pestañas inferior en móvil). Las rutas y entradas de funciones pendientes solo existen con su bandera en `src/shared/feature-flags.ts`.
-- **Superficie**: fondo lino con degradado cálido, hojas botánicas decorativas (`src/ui/Leaves.tsx`) solo en los márgenes de pantallas anchas, tarjetas `#FFFAF3` con radio 16 px, borde tenue y sombra suave.
+- **Superficie**: fondo lino con degradado cálido, tarjetas `#FFFAF3` con radio 16 px, borde tenue y sombra suave.
 - **Componentes**: `src/ui/` (Card, Notice, Avatar de iniciales, EmptyState, Chip/ChipGroup, Toggle, RadioCards, RatingScale, Stepper, Tabs, Breadcrumbs, Timeline, DataTable, DefinitionList, Dialog, MetaList, StatusBadge, RetryMessage, SkeletonList) e iconos de línea en `src/ui/icons.tsx`. En desarrollo con datos de ejemplo, `/guia-ui` los muestra todos.
 - **Foco**: anillo doble (tinta + `--sun`) para verse sobre lino, arcilla y ciruela. Controles mínimos de 44 px.
+
+### Ilustraciones botánicas
+
+Usar `Leaves` y `Sprout` de `src/ui/Leaves.tsx`. Los originales de ImageGen se conservan en PNG transparente en `public/brand/`. La interfaz usa las copias WebP. Mantener la textura de papel y las proporciones. No dibujar plantas con código.
+
+- La rama de siete hojas (`barrio`) nace al pie del menú de organizaciones. En administración se usa `salvia`. Ceden espacio a los enlaces si la ventana es baja.
+- En acceso, `salvia` y `hojas-calidas` enmarcan el mensaje o el emblema cuando caben. En la portada, `hojas-ciruela` acompaña la franja final.
+- `jardin` ocupa la portada del perfil solo cuando falta una imagen propia. El brote dorado acompaña los estados vacíos.
+- Mantener libres los márgenes generales, campos y acciones. Las imágenes decorativas llevan texto alternativo vacío y no reciben interacción.
 
 ### Patrones de pantalla
 
