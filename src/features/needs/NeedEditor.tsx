@@ -150,14 +150,14 @@ function NeedForm({ org, need: initial }: { org: Org; need?: Managed }) {
   return <div className="work need-editor">
     <Breadcrumbs items={crumbs} />
     <PageHeading title={need ? 'Editar necesidad' : 'Nueva necesidad'}><div className="heading-side"><StatusBadge tone={look.tone}>{look.label}</StatusBadge>{need && status !== 'DRAFT' && features.applications && <Link className="action" to={`${base}/${need.id}/postulaciones`}><Icon name="people" size={20} />Ver postulaciones</Link>}</div></PageHeading>
-    <ApprovalNotice org={org} />
+    {(!approved || status === 'DRAFT') && <ApprovalNotice org={org} />}
     {arrived?.warning && <Notice tone="warning">{arrived.warning} Revisa lo que dice abajo y vuelve a intentarlo.</Notice>}
     <div ref={resultRef} tabIndex={-1} className="action-result"><Feedback success={notice} /></div>
     <ErrorSummary error={shown} labels={labels} />
     {status === 'CLOSED' && need && <><OutcomeResult need={need} />{features.participation && <p><Link className="action" to={`${base}/${need.id}/cierre`}>Ver el cierre de la actividad<Icon name="arrowRight" size={20} /></Link></p>}</>}
     {status === 'CANCELLED' && <Notice icon="info">Esta necesidad fue cancelada y ya no se puede editar. Puedes crear otra con los mismos datos.</Notice>}
     {status === 'CLOSED' && <Notice icon="info">Esta necesidad está cerrada: queda como registro y ya no se puede editar.</Notice>}
-    {need && status === 'PUBLISHED' && (needLook(need).label === 'Por cerrar' ? <Notice icon="clock"><p><strong>La actividad ya terminó.</strong> Registra la participación y el resultado para cerrar la necesidad.</p>{features.participation && <p><Link className="action primary" to={`${base}/${need.id}/cierre`}>Ir al cierre de la actividad<Icon name="arrowRight" size={20} /></Link></p>}</Notice> : <Notice icon="clock">Podrás registrar el resultado cuando la actividad termine, el {longDay(need.endsAt).toLowerCase()} a las {clock(need.endsAt)}.</Notice>)}
+    {need && status === 'PUBLISHED' && (needLook(need).label === 'Por cerrar' ? <Notice icon="clock"><p><strong>La actividad ya terminó.</strong> Registra la participación y el resultado para cerrar la necesidad.</p>{features.participation && <p><Link className="action primary" to={`${base}/${need.id}/cierre`}>Ir al cierre de la actividad<Icon name="arrowRight" size={20} /></Link></p>}</Notice> : !fixed && <Notice icon="clock">Podrás registrar el resultado cuando la actividad termine, el {longDay(need.endsAt).toLowerCase()} a las {clock(need.endsAt)}.</Notice>)}
     {fixed && <Notice tone="warning" icon="lock"><p><strong>Hay {held} {held === 1 ? 'compromiso confirmado' : 'compromisos confirmados'}.</strong> Por eso no puedes cambiar la fecha, el horario, la modalidad ni el territorio: las personas ya organizaron su tiempo. Si algo cambió, cancela la necesidad y crea otra.</p></Notice>}
     {blockedEdit && <Notice tone="warning" icon="lock">Mientras la organización no esté aprobada no puedes modificar necesidades publicadas.</Notice>}
     <form className="card ne-form" noValidate onSubmit={(event: FormEvent) => { event.preventDefault(); if (!locked && !blockedEdit) void run(false) }}>
