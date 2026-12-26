@@ -32,7 +32,11 @@ form { display: grid; gap: 20px; }
 .form-field input:hover, .form-field textarea:hover { border-color: var(--clay); }
 .form-field [aria-invalid=true] { border-color: #a12f23; background: #fff6f3; }
 .form-field small { font-size: .86rem; line-height: 1.5; color: var(--muted); }
-.form-field .field-error { color: #8a2a1f; font-weight: 600; }
+:is(.form-field, .check-row) .field-error { display: flex; align-items: flex-start; gap: 6px; color: #8a2a1f; font-size: .9rem; font-weight: 600; line-height: 1.4; }
+:is(.form-field, .check-row) .field-error svg { flex: none; margin-top: 1px; }
+.check-row { display: grid; gap: 2px; }
+.check-row .field-error { padding-inline-start: 36px; }
+.check-field input[aria-invalid=true] { border-color: #a12f23; }
 .input-wrap { position: relative; display: flex; align-items: center; }
 .input-wrap input { padding-right: 56px; }
 .field-toggle { position: absolute; right: 4px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 10px; background: transparent; color: var(--clay); cursor: pointer; }

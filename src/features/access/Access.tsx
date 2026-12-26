@@ -6,7 +6,7 @@ import { PolicyLink } from '../../shared/PolicyLink'
 import { formValue } from '../../shared/form-values'
 import { usePageTitle } from '../../shared/page-title'
 import { safeReturnTo, useSession } from '../../shared/session-context'
-import { Feedback, Field, Leaves, Password, Submit } from '../../ui'
+import { CheckField, Feedback, Field, Leaves, Password, Submit } from '../../ui'
 
 const linkSent ='Si la dirección puede recibir este mensaje, te enviaremos un enlace. Revisa también la carpeta de correo no deseado.'
 
@@ -70,9 +70,9 @@ export function Register() {
       <Field label="Tu nombre" name="displayName" required maxLength={140} autoComplete="name" error={form.error} />
       <Field label="Correo electrónico" name="email" type="email" required autoComplete="email" maxLength={320} error={form.error} />
       <Password label="Contraseña" name="password" required minLength={12} maxLength={128} autoComplete="new-password" error={form.error} hint="Entre 12 y 128 caracteres. Puedes utilizar una frase larga." />
-      <label className="check-field"><input name="adultConfirmed" type="checkbox" required /> Soy mayor de 18 años.</label>
+      <CheckField name="adultConfirmed" required>Soy mayor de 18 años.</CheckField>
       {policy ? <div key={policy.version} className="consent-fields">
-        <label className="check-field"><input name="consent" type="checkbox" required /> <span>He leído la <PolicyLink>política de tratamiento de datos</PolicyLink> y autorizo el uso de mis datos para los fines indicados.</span></label>
+        <CheckField name="consent" required>He leído la <PolicyLink>política de tratamiento de datos</PolicyLink> y autorizo el uso de mis datos para los fines indicados.</CheckField>
       </div> : <p role="status">{policies.isPending ? 'Cargando la política vigente…' : 'La política no está disponible.'}</p>}
       <Submit busy={form.busy} disabled={!policy} busyLabel="Creando tu cuenta…">Crear mi cuenta</Submit>
       <p className="form-note">Te enviaremos un enlace para verificar tu correo.</p>

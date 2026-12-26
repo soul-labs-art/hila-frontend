@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, ApiFailure, clearCsrf, type Schemas } from '../api/client'
-import { Card, Feedback, Password, RetryMessage } from '../ui'
+import { CheckField, Card, Feedback, Password, RetryMessage } from '../ui'
 
 /** Cierre de la cuenta o, con `organization`, de una organización. */
 export function CloseAccount({ organization }: { organization?: Schemas['ClosureOrganization'] }) {
@@ -60,14 +60,14 @@ export function CloseAccount({ organization }: { organization?: Schemas['Closure
           solo.length > 0 && <div key={solo.map(item => item.id).join(',')}>
             <p>{solo.length === 1 ? 'Eres la única persona de esta organización. Al eliminar tu cuenta se cerrará su perfil y se cancelarán sus convocatorias abiertas.' : 'Solo tú integras estas organizaciones. Al eliminar tu cuenta se cerrarán sus perfiles y se cancelarán sus convocatorias abiertas.'}</p>
             <ul>{solo.map(item => <li key={item.id}>{item.name}</li>)}</ul>
-            <label className="check-field"><input required type="checkbox" name="confirmOrgs" /> {solo.length === 1 ? 'También quiero eliminar esta organización.' : 'También quiero eliminar estas organizaciones.'}</label>
+            <CheckField required name="confirmOrgs">{solo.length === 1 ? 'También quiero eliminar esta organización.' : 'También quiero eliminar estas organizaciones.'}</CheckField>
           </div>}
         </>}
         <Feedback error={error} />
         {(code === 'LAST_OWNER_REQUIRED' || code === 'ORG_COMMITMENTS') && <Link to="/mis-organizaciones">Gestionar mis organizaciones</Link>}
         {code === 'ACTIVE_COMMITMENT' && <Link to="/actividad">Revisar mis compromisos</Link>}
         <Password name="password" label="Contraseña actual" autoComplete="current-password" required maxLength={128} />
-        <label className="check-field"><input required type="checkbox" name="confirm" /> Entiendo que esta acción es irreversible.</label>
+        <CheckField required name="confirm">Entiendo que esta acción es irreversible.</CheckField>
         <div className="form-actions">
           <button className="action" type="button" disabled={busy} onClick={() => { setOpen(false); setError(undefined) }}>Cancelar</button>
           <button className="action close-confirm" type="submit" disabled={busy || (!organization && (!preview.data || preview.isFetching))}>{busy ? 'Eliminando…' : 'Eliminar definitivamente'}</button>

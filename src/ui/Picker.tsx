@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { fieldMessage } from '../api/errors'
+import { useFieldValidity } from './field-validity'
+import { FieldNote } from './fields'
 import { Icon, type IconName } from './icons'
 
 export type PickerOption = { value: string; label: string; icon?: IconName; hint?: string; group?: string }
@@ -22,8 +24,8 @@ export function Picker({ label, options, value: given, defaultValue = '', onChan
   const auto = useId(), id = ownId ?? name ?? auto, root = useRef<HTMLDivElement>(null), button = useRef<HTMLButtonElement>(null), list = useRef<HTMLDivElement>(null), typed = useRef({ text: '', at: 0 })
   const [inner, setInner] = useState(defaultValue), value = given ?? inner
   const found = options.findIndex(option => option.value === value), selected = found < 0 && !placeholder ? 0 : found
-  const [open, setOpen] = useState(false), [active, setActive] = useState(0), [place, setPlace] = useState<CSSProperties>({}), [missing, setMissing] = useState(false)
-  const message = fieldMessage(error, name ?? '') || (missing ? 'Elige una opción.' : ''), help = message || hint
+  const [open, setOpen] = useState(false), [active, setActive] = useState(0), [place, setPlace] = useState<CSSProperties>({})
+  const validity = useFieldValidity(() => button.current), message = fieldMessage(error, name ?? '') || (validity.problem ? 'Elige una opción.' : ''), help = message || hint
 
   /** La lista va en la capa superior del navegador, así ningún panel ni ventana la recorta. */
   const locate = useCallback(() => {
@@ -50,7 +52,7 @@ export function Picker({ label, options, value: given, defaultValue = '', onChan
   function show(index = Math.max(0, selected)) { locate(); setActive(index); setOpen(true) }
   function choose(index: number) {
     const option = options[index]
-    setOpen(false); setMissing(false)
+    setOpen(false); validity.clear()
     if (!option || option.value === value) return
     setInner(option.value); onChange?.(option.value)
   }
@@ -92,11 +94,11 @@ export function Picker({ label, options, value: given, defaultValue = '', onChan
         aria-required={required || undefined} aria-invalid={!!message} aria-describedby={help ? `${id}-help` : undefined} aria-activedescendant={open ? `${id}-${active}` : undefined} onClick={() => { if (open) setOpen(false); else show() }} onKeyDown={keys}>
         {lead && <Icon name={lead} size={20} />}<span id={`${id}-value`}>{current?.label ?? placeholder}</span><Icon name="chevronDown" size={20} /></button>
       {name && (required
-        ? <input className="picker-value" name={name} value={value} required disabled={disabled} tabIndex={-1} aria-hidden="true" autoComplete="off" onChange={() => {}} onInvalid={event => { event.preventDefault(); setMissing(true); button.current?.focus() }} />
+        ? <input className="picker-value" name={name} value={value} required disabled={disabled} tabIndex={-1} aria-hidden="true" autoComplete="off" onChange={() => {}} onInvalid={validity.onInvalid} />
         : <input type="hidden" name={name} value={value} disabled={disabled} />)}
       <div ref={list} id={`${id}-list`} role="listbox" popover="manual" aria-labelledby={`${id}-label`} className="picker-list" style={place} hidden={!open}>
         {open && groups.map(group => group.name ? <div key={group.from} role="group" aria-labelledby={`${id}-group-${group.from}`}><div id={`${id}-group-${group.from}`} className="picker-group">{group.name}</div>{group.items.map((option, step) => row(option, group.from + step))}</div>
           : group.items.map((option, step) => row(option, group.from + step)))}
       </div>
-    </div>{help && <small id={`${id}-help`} className={message ? 'field-error' : ''}>{help}</small>}</div>
+    </div><FieldNote id={`${id}-help`} message={message} hint={hint} /></div>
 }

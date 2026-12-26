@@ -7,7 +7,7 @@ import { formValue, nullableValue } from '../../shared/form-values'
 import { dateTime, dayYear } from '../../shared/format'
 import { usePageTitle } from '../../shared/page-title'
 import { useSession } from '../../shared/session-context'
-import { Card, Feedback, Field, PageHeading, Picker, StatusBadge, Submit, TextArea, type IconName } from '../../ui'
+import { CheckField, Card, Feedback, Field, PageHeading, Picker, StatusBadge, Submit, TextArea, type IconName } from '../../ui'
 import './support.css'
 
 type Ticket = Schemas['SupportDetail']
@@ -74,7 +74,7 @@ export function Support() {
         <TextArea name="description" label="¿Qué necesitas?" error={error} required maxLength={4000} rows={5}
           hint="Evita incluir contraseñas, documentos de identidad o datos de otras personas." />
         {policy ? <div className="consent-fields" key={policy.version}>
-          <label className="check-field"><input type="checkbox" name="consent" required /> <span>Autorizo el uso de mi correo y mi mensaje para atender esta solicitud, según la <PolicyLink>política de tratamiento de datos</PolicyLink>.</span></label>
+          <CheckField name="consent" required>Autorizo el uso de mi correo y mi mensaje para atender esta solicitud, según la <PolicyLink>política de tratamiento de datos</PolicyLink>.</CheckField>
         </div> : policies.isPending ? <p role="status">Cargando la política…</p> :
           <button className="action" type="button" onClick={() => void policies.refetch()}>Volver a cargar la política</button>}
         <Submit busy={busy} disabled={!policy} busyLabel="Enviando…">Enviar solicitud</Submit>

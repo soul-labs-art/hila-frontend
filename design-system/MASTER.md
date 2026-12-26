@@ -104,6 +104,7 @@ Estas soluciones son comunes a toda la aplicación. Antes de crear una nueva, us
 | Falló la carga de datos | Mensaje de error y botón «Volver a intentar». | `RetryMessage` |
 | Tarjetas en filas con acciones | Las acciones quedan siempre abajo, a la misma altura en toda la fila, aunque el texto de cada tarjeta mida distinto. | `.act-card`, `.need-card` |
 | Elegir una opción de una lista | `Picker` siempre; no se usa la lista nativa del navegador. Cada dato tiene su icono y se ve igual en filtros y formularios: las opciones compartidas viven en `src/shared/picker-options.ts`. Las listas largas se agrupan (habilidades por categoría, territorios por municipio). `placeholder` cuando aún no hay elección y `required` si es obligatoria. | `Picker`, `picker-options` |
+| Dato que falta o no es válido | El mensaje va debajo del campo, con icono, y dice qué hacer: «Falta 1 carácter. Usa al menos 12.». Aparece al enviar, se actualiza mientras la persona corrige y el foco va al primer campo pendiente. Nunca se muestra el globo del navegador; `Field`, `TextArea`, `Picker` y `CheckField` ya lo resuelven. | `field-validity`, `FieldNote` |
 | Lista mientras carga | Siluetas con la forma de la tarjeta real. | `SkeletonList`, `SkeletonLine` |
 | Pestañas en móvil | Una sola fila que se desliza de lado; la activa siempre queda visible. | `Tabs` |
 | Secciones de una misma pantalla con dirección propia (Mi perfil) | Fila de enlaces con icono y línea arcilla bajo la sección activa. En móvil se desliza de lado y la activa siempre queda visible. | `SectionNav` |
