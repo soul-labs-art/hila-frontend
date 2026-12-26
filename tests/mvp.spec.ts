@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { crc32 } from 'node:zlib'
 import type { components } from '../src/api/schema'
-import { login, password, register } from './accounts-fixtures'
+import { choose, login, password, register } from './accounts-fixtures'
 
 test.use({ actionTimeout: 12_000 })
 
@@ -146,7 +146,7 @@ test('MVP real: convocatoria pública, último cupo, asistencia y evidencias pri
     await admin.getByLabel('Resultado de la revisión').fill('Convocatoria revisada en la prueba')
     await admin.getByRole('button', { name: 'Guardar resolución' }).click()
     await expect(admin.getByText('No hay reportes en esta vista.')).toBeVisible()
-    await admin.getByLabel('Estado').selectOption('RESOLVED')
+    await choose(admin, 'Estado', 'Resueltos')
     await expect(admin.getByText('Convocatoria revisada en la prueba')).toBeVisible()
     await page.getByRole('button', { name: 'Postularme' }).click()
     await page.getByRole('button', { name: 'Enviar postulación' }).click()

@@ -1,0 +1,11 @@
+/* Resultado con el que se cierra una necesidad (OutcomeCard, OutcomeResult). */
+.card.outcome-card { display: grid; gap: 14px; align-content: start; }
+.outcome-card h2, .outcome-card p { margin: 0; }
+.outcome-card .badge { justify-self: start; }
+.outcome-card .choice-group + .field-error { display: block; margin-top: 8px; color: #8a2a1f; font-weight: 600; font-size: .86rem; }
+.card.outcome-card .outcome-lead { color: var(--muted); }
+.outcome-grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.outcome-card .form-actions { display: flex; }
+.outcome-card .form-actions .action { min-width: 200px; }
+@media (min-width: 860px) { .outcome-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 520px) { .outcome-card .form-actions .action { width: 100%; } }

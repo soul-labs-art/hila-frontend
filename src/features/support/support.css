@@ -1,0 +1,32 @@
+.support-page {
+  display: grid;
+  gap: clamp(24px, 5vw, 72px);
+  align-items: start;
+  max-width: 1040px;
+  margin-inline: auto;
+}
+.support-intro, .support-result { overflow-wrap: anywhere; min-width: 0; }
+.support-intro .page-heading { margin-bottom: 16px; }
+.support-intro > p { margin-block: 12px; color: var(--muted); }
+.support-intro a { display: inline-block; max-width: 100%; }
+.support-page .card { padding: clamp(20px, 3vw, 36px); }
+.support-page form, .support-review form { grid-template-columns: minmax(0, 1fr); }
+.support-result { display: grid; gap: 20px; width: min(100%, 720px); margin-inline: auto; }
+.support-result .page-heading { margin: 0; }
+.support-result .badge { margin-bottom: 12px; }
+.support-result .card > p { margin-block: 12px; color: var(--muted); }
+.support-result .card > .support-text, .support-text { white-space: pre-wrap; color: var(--ink); }
+.support-review { border-top: 1px solid var(--hairline); padding-top: 6px; }
+.support-review summary { padding-block: 12px; color: var(--clay); font-weight: 700; cursor: pointer; }
+.support-filter { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.support-filter .form-field { flex: 1 1 220px; }
+.support-filter .action { min-height: 52px; }
+.support-inbox { margin-inline: 0; }
+.support-inbox .text-button { padding-inline-start: 0; }
+@media (min-width: 860px) {
+  .support-page { grid-template-columns: 2fr 3fr; }
+  .support-intro { padding-top: 36px; }
+}
+@media (max-width: 520px) {
+  .support-page .card { padding: 0; border: 0; box-shadow: none; background: transparent; }
+}

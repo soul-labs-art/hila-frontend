@@ -1,0 +1,48 @@
+/* Piezas de una actividad que usan varias áreas: miniatura, fila, requisitos, horas, feedback y evidencias. */
+.need-hero { aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius-card); background: var(--soft-clay); box-shadow: var(--shadow-card); }
+.need-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.need-tags { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.need-tags li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 8px 14px; border: 1.5px solid var(--control-line); border-radius: 14px; background: var(--paper); }
+.tag-name { font-weight: 600; }
+.tag-kind { font-size: .82rem; font-weight: 600; color: var(--muted); }
+.tag-kind.is-required { color: var(--clay-deep); }
+.need-tags small { flex-basis: 100%; color: var(--muted); font-size: .86rem; }
+.activity-thumb { flex: none; width: 76px; height: 76px; overflow: hidden; border-radius: 12px; background: linear-gradient(135deg, #f0c987 0%, #d98d6d 52%, #a85a49 100%); }
+.activity-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hours { display: flex; align-items: center; gap: 10px; margin: 0; padding: 12px 14px; border-radius: 12px; font-weight: 600; line-height: 1.4; }
+.hours-ok { background: var(--ok-bg); color: var(--ok-ink); }
+.hours-wait { background: var(--warn-bg); color: var(--warn-ink); }
+.hours-no { background: var(--no-bg); color: var(--no-ink); }
+.button-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.button-row .action { flex: 1 1 200px; min-height: 52px; }
+.feedback-form, .feedback-sent { display: grid; gap: 16px; }
+.feedback-sent blockquote { margin: 0; padding: 12px 16px; border-left: 4px solid var(--clay); border-radius: 0 12px 12px 0; background: var(--info-bg); }
+.feedback-form .field-error { display: block; margin-top: 8px; color: #8a2a1f; font-weight: 600; }
+.feedback-form .form-actions .action { width: 100%; min-height: 52px; }
+.evidence-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.evidence-list li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--hairline); border-radius: 12px; }
+.evidence-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--info-bg); color: var(--clay); }
+.evidence-list strong { display: block; overflow-wrap: anywhere; }
+.evidence-list small { display: block; color: var(--muted); font-size: .86rem; }
+@media (max-width: 520px) {
+  .evidence-list li { grid-template-columns: 44px minmax(0, 1fr); }
+  .evidence-list .action { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) { .activity-thumb { width: 64px; height: 64px; } }
+.activity-rows { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.card.activity-row { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 14px 18px; align-items: start; padding: 16px 18px; }
+.card.activity-row > .action { align-self: center; }
+.activity-row-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+.activity-row-tags { min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.workspace-content .activity-row-main h2 { margin: 0; font-size: 1.25rem; line-height: 1.25; overflow-wrap: anywhere; }
+.workspace-content .activity-row-main h2 a { color: var(--clay-deep); text-decoration-thickness: 1px; }
+.activity-row .meta-list { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: .92rem; }
+.activity-row .meta-list li { display: inline-grid; }
+.workspace-content .activity-row-main .row-sublink { color: var(--clay); }
+.card.activity-row.skeleton .activity-thumb { height: 76px; }
+@media (max-width: 620px) {
+  .card.activity-row { grid-template-columns: 64px minmax(0, 1fr); }
+  .card.activity-row > .action { grid-column: 1 / -1; }
+  .activity-row .activity-thumb { width: 64px; height: 64px; }
+}
+.evidence-list small.restricted { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; color: var(--plum); font-weight: 600; }

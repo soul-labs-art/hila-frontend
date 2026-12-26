@@ -12,12 +12,14 @@ Hila conecta capacidades ciudadanas con necesidades de organizaciones y colectiv
 
 ## Reglas de interfaz
 
+- Antes de crear, revisar o ajustar una pantalla, leer [la skill de diseño](.agents/skills/hila-design/SKILL.md) y los patrones de [design-system/MASTER.md](design-system/MASTER.md). Una misma situación se resuelve igual en toda la aplicación.
+- Seguir [la arquitectura por funcionalidades](docs/ARQUITECTURA.md): `app → features → shared → ui`. Una funcionalidad no importa de otra. Antes de crear un componente, buscarlo en `src/ui/index.ts` y `src/shared/`.
 - Usar React, TypeScript y Vite. Mantener el código de producto en `src/` y los recursos públicos en `public/`.
 - Mantener el wordmark en la cabecera y el emblema central aprobados en `public/brand/`. Servir las fuentes Fraunces y DM Sans localmente.
 - Respetar la paleta arcilla, lino, tinta y ciruela. Evitar etiquetas decorativas o textos sin jerarquía clara.
 - Diseñar desde móvil, evitar desplazamiento horizontal y conservar áreas táctiles cómodas.
 - Usar landmarks y controles semánticos, etiquetas asociadas a sus campos, navegación por teclado, foco visible y enlace para saltar al contenido. Respetar `prefers-reduced-motion`.
-- Las pantallas consumen la API de Hila. Para pruebas usa una base local aislada y cuentas ficticias con correos `@example.test`. Las áreas del MVP se cargan de forma diferida y se habilitan desde `src/features.ts`.
+- Las pantallas consumen la API de Hila. Para pruebas usa una base local aislada y cuentas ficticias con correos `@example.test`. Las áreas del MVP se cargan de forma diferida y se habilitan desde `src/shared/feature-flags.ts`.
 - Usar los contratos OpenAPI publicados por hila-backend y nunca implementar autorización en el navegador.
 - La copia en `openapi/hila-v1.json` y `src/api/schema.d.ts` se generan con `npm run api:sync`. No editarlas manualmente; consultar `docs/API_INTEGRATION.md` y ejecutar `npm run api:check`. Mantén el contrato alineado con el backend que se ejecuta en integración.
 - No guardar secretos ni datos personales reales. No añadir dependencias sin necesidad descrita.

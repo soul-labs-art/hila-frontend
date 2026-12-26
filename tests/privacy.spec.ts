@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { login, mailLink, password, register } from './accounts-fixtures'
+import { choose, login, mailLink, password, register } from './accounts-fixtures'
 
 test('PQR sin sesión, enlace privado y respuesta de administración', async ({ page, browser }, info) => {
   const email = `pqr-${Date.now()}@example.test`
@@ -11,7 +11,9 @@ test('PQR sin sesión, enlace privado y respuesta de administración', async ({ 
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     await page.screenshot({ path: info.outputPath('pqr-' + width + '.png'), fullPage: true })
   }
-  await page.getByLabel('Tipo de solicitud').selectOption('DATA_QUERY')
+  await page.getByRole('button', { name: 'Enviar solicitud' }).click()
+  await expect(page.getByText('Elige una opción.', { exact: true })).toBeVisible()
+  await choose(page, 'Tipo de solicitud', 'Consulta sobre mis datos')
   await page.getByLabel('Correo de respuesta').fill(email)
   await page.getByLabel('¿Qué necesitas?').fill('¿Dónde puedo revisar los datos de mi perfil?')
   await page.getByRole('checkbox', { name: /Autorizo/ }).check()
@@ -30,7 +32,7 @@ test('PQR sin sesión, enlace privado y respuesta de administración', async ({ 
     await admin.goto('/admin/pqr')
     const ticket = admin.locator('.card').filter({ hasText: id })
     await ticket.locator('summary').click()
-    await ticket.getByLabel('Acción').selectOption('close')
+    await choose(ticket, 'Acción', 'Responder y cerrar')
     await ticket.getByLabel('Respuesta', { exact: true }).fill('Entra en Mi perfil desde el menú de tu cuenta.')
     await admin.screenshot({ path: info.outputPath('admin.png'), fullPage: true })
     await ticket.getByRole('button', { name: 'Enviar respuesta y cerrar' }).click()

@@ -1,0 +1,11 @@
+/* Listas de carga (SkeletonList, SkeletonLine). */
+.skeleton { pointer-events: none; }
+.sk-line, .sk-button { background: linear-gradient(90deg, #eadbc9 0%, #f4e9db 50%, #eadbc9 100%); background-size: 200% 100%; animation: shimmer 1.6s ease-in-out infinite; }
+.sk-line { display: block; height: 14px; border-radius: 7px; }
+.sk-line.w70 { width: 70%; height: 22px; }
+.sk-line.w50 { width: 50%; }
+.sk-line.w60 { width: 60%; }
+.sk-line.w40 { width: 40%; }
+.sk-button { display: block; height: 48px; border-radius: 12px; margin-top: 8px; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .sk-line, .sk-button { animation: none; } }

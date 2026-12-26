@@ -1,4 +1,4 @@
-import { expect, type APIRequestContext, type Page } from '@playwright/test'
+import { expect, type APIRequestContext, type Locator, type Page } from '@playwright/test'
 
 export const password = 'Una frase de pruebas 2026!'
 const mailpit = process.env.E2E_MAILPIT_URL ?? 'http://127.0.0.1:8025'
@@ -36,4 +36,10 @@ export async function login(page: Page, email: string, secret = password, target
   await page.getByLabel('Contraseña', { exact: true }).fill(secret)
   await page.getByRole('button', { name: 'Ingresar', exact: true }).click()
   await expect(page).toHaveURL(new URL(target, page.url()).href)
+}
+
+/** Elige una opción en una lista desplegable de Hila. */
+export async function choose(scope: Page | Locator, label: string, option: string) {
+  await scope.getByRole('combobox', { name: label }).click()
+  await scope.getByRole('option', { name: option }).click()
 }

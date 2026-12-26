@@ -1,0 +1,30 @@
+.my-tree { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 24px; align-items: center; margin-bottom: 32px; background: linear-gradient(115deg, var(--linen), var(--paper) 55%); }
+.tree-art { display: block; width: 100%; aspect-ratio: 1.1; object-fit: contain; object-position: center bottom; }
+.tree-art[data-stage=semilla] { aspect-ratio: 2.6; object-fit: cover; }
+.tree-art[data-stage=brote] { aspect-ratio: 2; object-fit: cover; }
+.my-tree .tree-copy h2 { margin: 0 0 8px; }
+.my-tree .tree-copy p { margin: 0; color: var(--muted); font-size: .94rem; }
+.tree-copy strong, .tree-badge strong { color: var(--plum); }
+.tree-copy progress { width: 100%; height: 9px; margin-top: 12px; accent-color: var(--clay); }
+.tree-choice fieldset { display: flex; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.tree-choice legend { font-weight: 600; margin-bottom: 8px; }
+.tree-choice button { flex: 1; display: grid; justify-items: center; gap: 4px; padding: 8px; border-radius: 12px; border: 1px solid var(--hairline); background: var(--paper); color: var(--ink); cursor: pointer; }
+.tree-choice button img { width: 64px; height: 56px; object-fit: contain; }
+.tree-choice button:hover, .tree-choice button[aria-pressed=true] { border-color: var(--clay); }
+.tree-choice button[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--clay); background: var(--soft-clay); font-weight: 700; }
+.tree-choice small, .tree-badge small { display: block; font-size: .875rem; color: var(--muted); }
+.tree-choice small { margin-top: 6px; }
+.tree-badge { display: flex; align-items: center; gap: 16px; margin-top: 20px; border-top: 1px solid var(--hairline); padding-top: 12px; text-decoration: none; }
+.tree-badge:hover { text-decoration: underline; }
+.tree-badge .tree-art { width: 92px; }
+@media (max-width: 900px) {
+  .my-tree { grid-template-columns: 110px 1fr; gap: 16px; }
+  .tree-choice { grid-column: 1 / -1; }
+  .tree-choice button { display: flex; justify-content: center; align-items: center; gap: 8px; }
+}
+@media (max-width: 560px) {
+  .my-tree { grid-template-columns: 1fr; text-align: center; padding: 18px; }
+  .my-tree .tree-art { width: 144px; justify-self: center; }
+  .tree-choice button { display: grid; }
+  .tree-choice legend { margin-inline: auto; }
+}

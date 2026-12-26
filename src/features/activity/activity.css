@@ -1,0 +1,49 @@
+/* Mi actividad: lista de postulaciones y detalle. Reutiliza .meta-list, .need-hero y .skeleton de explore.css. */
+.activity .page-heading { margin-bottom: 18px; }
+.act-alert { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; padding: 16px 18px; border: 1px solid rgb(230 169 63 / .55); border-radius: 14px; background: #fbefcf; color: var(--warn-ink); }
+.act-alert > svg { flex: none; color: #3f6b34; }
+.workspace-content .act-alert h2 { margin: 0 0 2px; font-size: 1.15rem; color: var(--ink); }
+.act-alert p { margin: 0; font-size: .95rem; line-height: 1.45; color: var(--ink); }
+
+/* Tarjetas */
+.act-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 18px; }
+.act-grid > li { display: flex; min-width: 0; }
+.card.act-card { width: 100%; display: flex; flex-direction: column; gap: 14px; padding: 18px; }
+.act-top { display: flex; align-items: flex-start; gap: 14px; min-width: 0; }
+.act-titles { min-width: 0; display: grid; gap: 3px; flex: 1; }
+.workspace-content .act-titles h2 { margin: 0; font-size: 1.25rem; line-height: 1.2; color: var(--clay-deep); overflow-wrap: anywhere; }
+.workspace-content .act-titles h2 a { color: inherit; text-decoration-thickness: 1px; }
+.act-titles p { margin: 0; color: var(--muted); font-size: .93rem; }
+.act-skeleton { display: grid; gap: 8px; background: none; }
+.act-actions { display: grid; gap: 12px; }
+/* Las acciones quedan abajo, a la misma altura en todas las tarjetas de la fila. */
+.act-card > .act-actions { margin-top: auto; }
+
+/* Detalle */
+.act-detail { display: grid; gap: 20px; align-items: start; grid-template-columns: minmax(0, 1fr); }
+.act-head { display: grid; gap: 12px; min-width: 0; }
+.act-head h1 { margin: 4px 0 0; }
+.need-hero.act-hero { aspect-ratio: auto; height: clamp(200px, 24vw, 300px); }
+.act-aside .def-list > div { grid-template-columns: 26px 1fr; }
+.act-aside .def-list dd { grid-column: 2; }
+.act-main, .act-aside { min-width: 0; display: grid; gap: 20px; align-content: start; }
+.act-main > .card, .act-aside > .card { display: grid; gap: 16px; align-content: start; }
+.act-main h2, .act-aside h2 { margin: 0; }
+.act-main p, .act-aside p { margin: 0; }
+.act-status > div:has(.badge.has-icon) { display: flex; }
+.act-lead { font-size: 1.05rem; line-height: 1.55; }
+.act-status .stepper ol { margin: 4px 0 0; }
+.act-main .timeline { margin: 0; }
+.act-instructions { padding: 14px 16px; border-radius: 12px; background: var(--info-bg); }
+.act-aside .action.block { width: 100%; }
+.act-aside .def-list { margin: 0; }
+
+/* Diálogo de confirmación (<dialog> nativo) */
+@media (min-width: 960px) {
+  .act-detail { grid-template-columns: minmax(0, 1fr) 360px; grid-template-areas: 'head head' 'main aside'; gap: 24px 32px; }
+  .act-head { grid-area: head; }
+  .act-main { grid-area: main; }
+  .act-aside { grid-area: aside; position: sticky; top: 16px; }
+}
+@media (max-width: 620px) { .workspace-content .act-head h1 { font-size: 1.75rem; line-height: 1.16; } }
+@media (max-width: 520px) { .need-hero.act-hero { height: 200px; } }
