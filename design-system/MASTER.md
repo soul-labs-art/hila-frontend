@@ -133,6 +133,16 @@ Estas soluciones son comunes a toda la aplicación. Antes de crear una nueva, us
 
 Comprobar cada cambio a 320, 390, 768 y 1280 px con datos ficticios difíciles: nombres de persona, organización y actividad muy largos, palabras sin espacios, listas vacías y estados distintos. Abrir la pantalla directamente por su URL. Medir que nada quede fuera de la pantalla y mirar las capturas, porque la medición no detecta problemas de alineación, jerarquía ni espacio.
 
+### Enlaces compartidos
+
+Al compartir un enlace, WhatsApp y las redes muestran una tarjeta de 1200 × 630 px. A la izquierda van el wordmark, una línea de invitación, el título en Fraunces y los datos con icono; a la derecha, la imagen.
+
+- **General:** el emblema y la frase de la portada, en `public/brand/hila-compartir.jpg`. La usan la portada, las pantallas privadas y los perfiles ocultos.
+- **Oportunidad:** «Te invitan a participar», con fecha, lugar, organización y la misma foto de su página. Los cupos van en el texto del enlace y no en la imagen, porque cambian.
+- **Persona u organización:** «Te invitan a conocer a», con su foto y portada. Sin foto se usan las iniciales; sin portada, la rama sobre arcilla suave.
+
+La API dibuja las tarjetas (`share/ShareCard.java` en hila-backend) y `nginx.conf` inserta los datos en `index.html`. Solo se muestra lo que ya es público.
+
 ### Fotografías
 
 Las fotografías de ambiente vienen de Unsplash (Unsplash License) y se sirven como archivos locales desde `public/photos/`, nunca desde el sitio de origen. `public/photos/CREDITS.md` registra fotógrafo, ficha y licencia; `src/photos.ts` define el texto alternativo, el foco de recorte y el uso sugerido de cada una. Criterios: territorio y trabajo comunitario, paleta cálida, planos amplios, manos y detalles; sin retratos ni rostros en primer plano. Los avatares son círculos con iniciales, porque las cuentas de ejemplo son ficticias. Las tarjetas con foto llevan `alt=""` cuando el título ya describe el contenido, y sin pie de foto.

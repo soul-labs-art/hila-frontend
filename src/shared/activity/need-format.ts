@@ -30,7 +30,7 @@ export function territoryGroups(territories: Territory[]) {
   return groups
 }
 
-/** Foto de ambiente según el tema de la necesidad; no es de la actividad ni de la organización. */
+/** Foto de ambiente según el tema de la necesidad; no es de la actividad ni de la organización. `ShareService.photo` de hila-backend repite estas reglas para la tarjeta al compartir: cámbialas juntas. */
 export function needPhoto(need: Pick<Schemas['PublicNeed'], 'id' | 'title' | 'summary' | 'skills'>): PhotoId {
   const text = `${need.title} ${need.summary} ${need.skills.map(item => item.skill.name).join(' ')}`.toLowerCase()
   const pick = (options: PhotoId[]) => options[[...need.id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % options.length]
