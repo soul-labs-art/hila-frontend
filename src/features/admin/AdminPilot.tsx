@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, type Schemas } from '../../api/client'
 import { dateTime } from '../../shared/format'
 import { usePageTitle } from '../../shared/page-title'
-import { Breadcrumbs, Card, EmptyState, Feedback, PageHeading, Pagination, Select, Submit, TextArea } from '../../ui'
+import { Breadcrumbs, Card, EmptyState, Feedback, PageHeading, Pagination, Picker, Submit, TextArea } from '../../ui'
 import './admin.css'
 
 type Report = Schemas['OpportunityReport']
@@ -67,9 +67,8 @@ export function AdminPilot() {
     <section aria-labelledby="pilot-indicators"><h2 id="pilot-indicators">Indicadores</h2><Indicators /></section>
     <section aria-labelledby="pilot-reports">
       <h2 id="pilot-reports">Reportes de convocatorias</h2>
-      <Select label="Estado" name="report-status" value={status} onChange={event => { setStatus(event.target.value); setPage(0) }}>
-        <option value="OPEN">Pendientes</option><option value="RESOLVED">Resueltos</option>
-      </Select>
+      <Picker label="Estado" name="report-status" value={status} onChange={next => { setStatus(next); setPage(0) }}
+        options={[{ value: 'OPEN', label: 'Pendientes', icon: 'clock' }, { value: 'RESOLVED', label: 'Resueltos', icon: 'checkCircle' }]} />
       {query.isPending ? <p role="status">Consultando reportes…</p>
         : query.error ? <><Feedback error={query.error} /><button className="action" onClick={() => void query.refetch()}>Reintentar reportes</button></>
           : query.data.items.length ? <ul className="pilot-report-list">{query.data.items.map(report => <li key={report.id}><ReportCard report={report} /></li>)}</ul>

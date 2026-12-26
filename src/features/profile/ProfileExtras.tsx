@@ -2,7 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, type Schemas } from '../../api/client'
 import { socialCauses } from '../../shared/profile/profile-catalog'
-import { Card, Chip, ChipGroup, Feedback, Field, Select, Submit, RetryMessage } from '../../ui'
+import { frequencyOptions, undefinedOption } from '../../shared/picker-options'
+import { Card, Chip, ChipGroup, Feedback, Field, Picker, RetryMessage, Submit } from '../../ui'
 
 type Preferences = Schemas['ProfilePreferences']
 export function ProfileExtras({section}: {section: 'causes' | 'commitment' | 'preferences'}) {
@@ -43,9 +44,7 @@ function ExtrasForm({section,initial}:{section:'causes'|'commitment'|'preference
     </ChipGroup>}
     {section==='commitment'&&<>
       <div className="form-columns"><Field label="Horas semanales que deseas dedicar" name="weeklyHours" type="number" min={1} max={168} value={value.weeklyHours??''} onChange={event=>change({weeklyHours:event.target.value?Number(event.target.value):null})}/>
-      <Select label="Frecuencia preferida" name="frequency" value={value.frequency??''} onChange={event=>change({frequency:(event.target.value||null) as Preferences['frequency']})}>
-        <option value="">Por definir</option><option value="OCCASIONAL">Ocasional</option><option value="RECURRING">Recurrente</option>
-      </Select></div>
+      <Picker label="Frecuencia preferida" name="frequency" value={value.frequency??''} options={[undefinedOption,...frequencyOptions]} onChange={next=>change({frequency:(next||null) as Preferences['frequency']})}/></div>
       <details><summary>Pausa temporal de disponibilidad</summary><p>Durante estas fechas tus oportunidades aparecerán por confirmar.</p>
         <Field label="Desde" name="unavailableFrom" type="date" value={value.unavailableFrom??''} onChange={event=>change({unavailableFrom:event.target.value||null})}/>
         <Field label="Hasta" name="unavailableUntil" type="date" min={value.unavailableFrom??undefined} value={value.unavailableUntil??''} onChange={event=>change({unavailableUntil:event.target.value||null})}/>

@@ -9,7 +9,8 @@ import { OrgGate } from '../../shared/organization/OrgGate'
 import { usePageTitle } from '../../shared/page-title'
 import { ImageEditor, ProfileCard, Publication, ShareProfile, VisibilityBadge, type Organization, type PendingImages } from '../../shared/profile/ProfileCard'
 import type { OrganizationPage } from './OrganizationList'
-import { Avatar, Breadcrumbs, Card, Chip, ChipGroup, DefinitionList, EmptyState, Feedback, Field, Icon, Notice, PageHeading, Pagination, RadioCards, Row, Select, StatusBadge, Submit, TextArea, Timeline, type IconName, type TimelineItem } from '../../ui'
+import { territoryOptions, undefinedOption } from '../../shared/picker-options'
+import { Avatar, Breadcrumbs, Card, Chip, ChipGroup, DefinitionList, EmptyState, Feedback, Field, Icon, Notice, PageHeading, Pagination, Picker, RadioCards, Row, StatusBadge, Submit, TextArea, Timeline, type IconName, type TimelineItem } from '../../ui'
 
 type Page<T> = { items: T[]; totalPages: number }
 async function allTerritories() {
@@ -47,7 +48,7 @@ export function OrganizationForm({ organization, beforeSave, onSaved }: { organi
     <TextArea label="Presentación de la organización" name="description" required maxLength={descriptionLimit} counter rows={5} hint="Qué hacen, con quiénes y dónde." defaultValue={organization?.description ?? ''} error={error} />
     <TextArea label={type === 'COLLECTIVE' ? 'Trayectoria y referencias del colectivo' : 'Contexto para la revisión (opcional)'} name="verificationContext" required={type === 'COLLECTIVE'} maxLength={2000} rows={4} defaultValue={organization?.verificationContext ?? ''} hint="Describe sus actividades y trayectoria. Solo el equipo y quienes revisan la solicitud tendrán acceso." error={error} />
     {!organization && type === 'COLLECTIVE' && <Notice>Un colectivo puede solicitar revisión sin NIT.</Notice>}
-    <Select label="Territorio principal" name="serviceTerritoryId" defaultValue={organization?.serviceTerritoryId ?? ''} error={error}><option value="">Por definir</option>{territories.data?.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</Select>
+    <Picker label="Territorio principal" name="serviceTerritoryId" defaultValue={organization?.serviceTerritoryId ?? ''} error={error} options={[undefinedOption, ...territoryOptions(territories.data ?? [], { valley: true })]} />
     <div className="form-columns"><Field label="Correo público (opcional)" name="publicEmail" type="email" maxLength={320} defaultValue={organization?.publicEmail ?? ''} error={error} /><Field label="Sitio web público (opcional)" name="publicWebsite" type="url" maxLength={500} placeholder="https://" defaultValue={organization?.publicWebsite ?? ''} error={error} /></div>
     <Notice icon="eye">El correo y sitio web anteriores se mostrarán si publicas el perfil. No utilices información que deba permanecer privada.</Notice>
     <div className="form-actions"><Submit busy={busy} arrow={!organization}>{organization ? 'Guardar cambios' : 'Registrar y solicitar revisión'}</Submit></div>

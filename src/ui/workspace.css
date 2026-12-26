@@ -5,7 +5,7 @@
 .workspace-content h3 { margin: 0 0 8px; font-size: 1.05rem; }
 .workspace-content p { line-height: 1.65; max-width: 72ch; }
 .workspace-content a:not(.action):not(.back-link):not(.row-link) { color: var(--clay); text-underline-offset: 4px; }
-.workspace-content button, .workspace-content input, .workspace-content select, .workspace-content textarea { font: inherit; }
+.workspace-content button, .workspace-content input, .workspace-content textarea { font: inherit; }
 @media (min-width: 960px) { .workspace-content h1 { font-size: 2.75rem; } }
 
 /* Botones */
@@ -23,14 +23,13 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 form { display: grid; gap: 20px; }
 .form-field { display: grid; align-content: start; gap: 8px; min-width: 0; }
 .form-field label, .file-label { font-size: .95rem; font-weight: 550; }
-.form-field input, .form-field textarea, .form-field select { width: 100%; min-width: 0; min-height: 52px; padding: 12px 16px; border: 1.5px solid var(--control-line); border-radius: 12px; color: var(--ink); background: var(--paper); caret-color: var(--clay); transition: border-color var(--ease), background var(--ease); }
-.form-field select { appearance: none; padding-right: 44px; background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%238c402e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center; }
+.form-field input, .form-field textarea { width: 100%; min-width: 0; min-height: 52px; padding: 12px 16px; border: 1.5px solid var(--control-line); border-radius: 12px; color: var(--ink); background: var(--paper); caret-color: var(--clay); transition: border-color var(--ease), background var(--ease); }
 
 .field-notes { display: flex; justify-content: space-between; gap: 16px; }
 .field-counter { flex: none; margin-inline-start: auto; font-variant-numeric: tabular-nums; }
 .form-field textarea { resize: vertical; min-height: 120px; line-height: 1.55; }
 .form-field input::placeholder, .form-field textarea::placeholder { color: #75665b; }
-.form-field input:hover, .form-field textarea:hover, .form-field select:hover { border-color: var(--clay); }
+.form-field input:hover, .form-field textarea:hover { border-color: var(--clay); }
 .form-field [aria-invalid=true] { border-color: #a12f23; background: #fff6f3; }
 .form-field small { font-size: .86rem; line-height: 1.5; color: var(--muted); }
 .form-field .field-error { color: #8a2a1f; font-weight: 600; }

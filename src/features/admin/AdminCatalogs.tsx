@@ -6,7 +6,8 @@ import { api, type Schemas } from '../../api/client'
 import { everyPage } from '../../api/every-page'
 import { explain } from '../../shared/friendly-errors'
 import { usePageTitle } from '../../shared/page-title'
-import { Breadcrumbs, Card, Dialog, EmptyState, Feedback, Field, Icon, PageHeading, Pagination, RetryMessage, Select, StatusBadge, Tabs, Toggle } from '../../ui'
+import { anyOption, territoryIcons } from '../../shared/picker-options'
+import { Breadcrumbs, Card, Dialog, EmptyState, Feedback, Field, Icon, PageHeading, Pagination, Picker, RetryMessage, StatusBadge, Tabs, Toggle } from '../../ui'
 import './admin.css'
 
 type Kind = 'skills' | 'resources' | 'territories'
@@ -47,8 +48,8 @@ function EntryDialog({ kind, entry, onClose, onSaved }: { kind: Kind; entry?: En
     <Field label="Identificador de texto (slug) *" name="slug" required maxLength={100} value={slug} onChange={event => { touched.current = true; setSlug(event.target.value) }} hint="Minúsculas, números y guiones. Por ejemplo: huertas-urbanas." error={error} />
     {kind !== 'territories' && <Field label="Categoría *" name="category" required maxLength={100} defaultValue={entry && !isTerritory(entry) ? entry.category : ''} hint="Agrupa las entradas en las listas. Por ejemplo: Educación." error={error} />}
     {kind === 'territories' && <>
-      <Select label="Tipo *" name="type" value={type} onChange={event => { setType(event.target.value as Territory['type']); setParent('') }} error={error}>{(Object.keys(typeName) as Territory['type'][]).map(value => <option key={value} value={value}>{typeName[value]}</option>)}</Select>
-      {type === 'VALLEY' ? <p className="dialog-note">{parentHint.VALLEY}</p> : <Select label="Territorio padre *" name="parentId" value={parent} onChange={event => setParent(event.target.value)} error={error}><option value="">Elige uno</option>{options.map(item => <option key={item.id} value={item.id}>{item.name}{item.active ? '' : ' (inactivo)'}</option>)}</Select>}
+      <Picker label="Tipo *" name="type" value={type} onChange={next => { setType(next as Territory['type']); setParent('') }} error={error} options={(Object.keys(typeName) as Territory['type'][]).map(value => ({ value, label: typeName[value], icon: territoryIcons[value] }))} />
+      {type === 'VALLEY' ? <p className="dialog-note">{parentHint.VALLEY}</p> : <Picker label="Territorio padre *" name="parentId" value={parent} onChange={setParent} error={error} icon="pin" placeholder="Elige uno" options={options.map(item => ({ value: item.id, label: `${item.name}${item.active ? '' : ' (inactivo)'}`, icon: territoryIcons[item.type] }))} />}
       {type !== 'VALLEY' && <p className="dialog-note">{parentHint[type]}</p>}</>}
     <Toggle label="Entrada activa" hint="Una entrada inactiva deja de ofrecerse en perfiles y necesidades nuevas, pero se conserva donde ya se usa." checked={active} onChange={setActive} onText="Activa" offText="Inactiva" />
   </Dialog>
@@ -64,7 +65,7 @@ function CatalogPanel({ kind }: { kind: Kind }) {
   return <div className="catalog-panel">
     <div className="catalog-toolbar">
       <Field label="Buscar" name="q" type="search" value={typed} onChange={event => setTyped(event.target.value)} maxLength={140} autoComplete="off" placeholder={`Nombre de ${kind === 'skills' ? 'una' : 'un'} ${info.one}`} />
-      <Select label="Estado" name="active" value={state} onChange={event => { setState(event.target.value); setPage(0) }}><option value="">Todas</option><option value="true">Activas</option><option value="false">Inactivas</option></Select>
+      <Picker label="Estado" name="active" value={state} onChange={next => { setState(next); setPage(0) }} options={[anyOption('Todas'), { value: 'true', label: 'Activas', icon: 'checkCircle' }, { value: 'false', label: 'Inactivas', icon: 'eyeOff' }]} />
       <button type="button" className="action primary" onClick={() => { setMessage(''); setDialog('new') }}><Icon name="plus" size={20} />{info.create}</button>
     </div>
     <div ref={result} tabIndex={-1} className="action-result"><Feedback success={message} /></div>

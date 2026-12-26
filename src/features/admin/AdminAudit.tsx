@@ -6,7 +6,8 @@ import { clientFailure } from '../../api/errors'
 import { everyPage } from '../../api/every-page'
 import { dateTime } from '../../shared/format'
 import { usePageTitle } from '../../shared/page-title'
-import { Breadcrumbs, Card, EmptyState, Field, Notice, PageHeading, Pagination, RetryMessage, Select, Timeline, type IconName, type TimelineItem } from '../../ui'
+import { anyOption } from '../../shared/picker-options'
+import { Breadcrumbs, Card, EmptyState, Field, Notice, PageHeading, Pagination, Picker, RetryMessage, Timeline, type IconName, type TimelineItem } from '../../ui'
 import './admin.css'
 
 type Event = Schemas['AuditEvent']
@@ -69,7 +70,7 @@ const kinds: Record<string, { title: string; icon: IconName; tone: Tone }> = {
   CATALOG_TERRITORY_CREATED: { title: 'Territorio creado en el catálogo', icon: 'pin', tone: plum },
   CATALOG_TERRITORY_UPDATED: { title: 'Territorio actualizado en el catálogo', icon: 'pin', tone: plum },
 }
-const known = Object.entries(kinds).map(([value, item]) => ({ value, label: item.title })).sort((a, b) => a.label.localeCompare(b.label, 'es'))
+const known = Object.entries(kinds).map(([value, item]) => ({ value, label: item.title, icon: item.icon })).sort((a, b) => a.label.localeCompare(b.label, 'es'))
 const pageSize = 20
 const bogota = (date: string, end: boolean) => `${date}T${end ? '23:59:59.999' : '00:00:00.000'}-05:00`
 
@@ -90,8 +91,8 @@ export function AdminAudit() {
     <Card as="section" tone="soft" className="audit-filters" aria-label="Filtros de la trazabilidad"><div className="audit-grid">
       <Field label="Desde" name="audit-from" type="date" value={from} max={to || undefined} onChange={event => { setFrom(event.target.value); setPage(0) }} />
       <Field label="Hasta" name="audit-to" type="date" value={to} min={from || undefined} onChange={event => { setTo(event.target.value); setPage(0) }} error={rangeError} />
-      <Select label="Tipo de evento" name="audit-action" value={action} onChange={event => { setAction(event.target.value); setPage(0) }}><option value="">Todos</option>{known.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</Select>
-      <Select label="Responsable" name="audit-actor" value={actor} onChange={event => { setActor(event.target.value); setPage(0) }}><option value="">Cualquiera</option>{(people.data ?? []).map(item => <option key={item.id} value={item.id}>{item.displayName}</option>)}</Select>
+      <Picker label="Tipo de evento" name="audit-action" value={action} onChange={next => { setAction(next); setPage(0) }} options={[anyOption('Todos'), ...known]} />
+      <Picker label="Responsable" name="audit-actor" value={actor} onChange={next => { setActor(next); setPage(0) }} options={[{ value: '', label: 'Cualquiera', icon: 'people' }, ...(people.data ?? []).map(item => ({ value: item.id, label: item.displayName, icon: 'person' as const }))]} />
     </div>{filtered && <button type="button" className="action" onClick={clear}>Quitar filtros</button>}</Card>
     <Card as="section" className="audit-card" aria-label="Eventos registrados">
       {reversed ? <p className="loading-state">Corrige el rango de fechas para ver los eventos.</p>

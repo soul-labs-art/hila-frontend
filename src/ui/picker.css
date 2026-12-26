@@ -1,15 +1,23 @@
-/* Lista desplegable con iconos; comparte medidas con los campos y el panel con los menús. */
+/* Lista desplegable; comparte medidas con los campos y el panel con los menús. */
 .picker-box { position: relative; }
 .picker-button { width: 100%; min-height: 52px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1.5px solid var(--control-line); border-radius: 12px; background: var(--paper); color: var(--ink); text-align: left; cursor: pointer; transition: border-color var(--ease); }
-.picker-button:hover, .picker-button[aria-expanded=true] { border-color: var(--clay); }
-.picker-button span, .picker-list span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.picker-button:hover:not(:disabled), .picker-button[aria-expanded=true] { border-color: var(--clay); }
+.picker-button:disabled { background: var(--neutral-bg); cursor: not-allowed; }
+.picker-button.is-empty span { color: #75665b; }
+.picker-button span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .picker-button svg, .picker-list svg { flex: none; color: var(--clay); }
 .picker-button > svg:last-child { transition: transform var(--ease); }
 .picker-button[aria-expanded=true] > svg:last-child { transform: rotate(180deg); }
-.picker-list { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; right: 0; margin: 0; padding: 6px; list-style: none; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--hairline); border-radius: 14px; background: var(--paper); box-shadow: var(--shadow-lift); scrollbar-width: thin; scrollbar-color: var(--selected-line) transparent; }
-.picker-list.is-up { top: auto; bottom: calc(100% + 6px); }
-.picker-list li { min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 6px 10px; border-radius: 10px; cursor: pointer; }
-.picker-list li.is-active { background: var(--soft-clay); }
-.picker-list li[aria-selected=true] { color: var(--clay-deep); font-weight: 600; }
-@media (forced-colors: active) { .picker-list li.is-active { outline: 2px solid Highlight; outline-offset: -2px; } }
+/* Solo participa en la validación del formulario; el control visible es el botón. */
+.form-field .picker-value { position: absolute; inset: auto 0 0; min-height: 0; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+.picker-list { position: fixed; z-index: 30; margin: 0; padding: 6px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--hairline); border-radius: 14px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow-lift); scrollbar-width: thin; scrollbar-color: var(--selected-line) transparent; }
+.picker-list[hidden] { display: none; }
+.picker-option { min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 10px; font-size: 1rem; font-weight: 400; line-height: 1.35; cursor: pointer; }
+.picker-option > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.picker-option small { display: block; font-weight: 400; }
+.picker-option.is-active { background: var(--soft-clay); }
+.picker-option[aria-selected=true] { color: var(--clay-deep); font-weight: 600; }
+.picker-group { padding: 14px 10px 6px; color: var(--muted); font-size: .86rem; font-weight: 600; }
+.picker-list > [role=group]:not(:first-child) { margin-top: 6px; border-top: 1px solid var(--hairline); }
+@media (forced-colors: active) { .picker-option.is-active { outline: 2px solid Highlight; outline-offset: -2px; } }
 @media (prefers-reduced-motion: reduce) { .picker-button, .picker-button > svg:last-child { transition: none; } }

@@ -7,7 +7,7 @@ import { formValue, nullableValue } from '../../shared/form-values'
 import { dateTime, dayYear } from '../../shared/format'
 import { usePageTitle } from '../../shared/page-title'
 import { useSession } from '../../shared/session-context'
-import { Card, Feedback, Field, PageHeading, Select, StatusBadge, Submit, TextArea } from '../../ui'
+import { Card, Feedback, Field, PageHeading, Picker, StatusBadge, Submit, TextArea, type IconName } from '../../ui'
 import './support.css'
 
 type Ticket = Schemas['SupportDetail']
@@ -15,6 +15,7 @@ const kinds = {
   PETITION: 'Petición', COMPLAINT: 'Queja', CLAIM: 'Reclamo',
   DATA_QUERY: 'Consulta sobre mis datos', DATA_CLAIM: 'Reclamo sobre mis datos',
 }
+const kindIcons: Record<string, IconName> = { PETITION: 'mail', COMPLAINT: 'info', CLAIM: 'alert', DATA_QUERY: 'search', DATA_CLAIM: 'lock' }
 const states = { OPEN: 'Recibida', IN_PROGRESS: 'En atención', CLOSED: 'Respondida' }
 const contact = <a href="mailto:soporte-hila@soul-labs.art">soporte-hila@soul-labs.art</a>
 
@@ -68,10 +69,7 @@ export function Support() {
     <Card>
       {loading ? <p role="status">Cargando…</p> : <form onSubmit={event => void submit(event)}>
         <Feedback error={error || policies.error} />
-        <Select name="kind" label="Tipo de solicitud" defaultValue="" required error={error}>
-          <option disabled value="">Elige una opción</option>
-          {Object.entries(kinds).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </Select>
+        <Picker name="kind" label="Tipo de solicitud" required error={error} icon="document" placeholder="Elige una opción" options={Object.entries(kinds).map(([value, label]) => ({ value, label, icon: kindIcons[value] }))} />
         <Field name="email" label="Correo de respuesta" type="email" autoComplete="email" defaultValue={user?.email} maxLength={320} required error={error} />
         <TextArea name="description" label="¿Qué necesitas?" error={error} required maxLength={4000} rows={5}
           hint="Evita incluir contraseñas, documentos de identidad o datos de otras personas." />
@@ -160,9 +158,8 @@ function Reply({ item, onSaved }: { item: Ticket; onSaved: (message: string) => 
     <p>{item.contactEmail}</p><p className="support-text">{item.description}</p>
     {item.status !== 'CLOSED' && <form onSubmit={event => void save(event)}>
       <Feedback error={error} />
-      <Select id={'action-' + item.id} name="action" label="Acción" onChange={event => setClosing(event.target.value === 'close')}>
-        <option value="plan">Definir fecha de respuesta</option><option value="close">Responder y cerrar</option>
-      </Select>
+      <Picker id={'action-' + item.id} name="action" label="Acción" value={closing ? 'close' : 'plan'} onChange={next => setClosing(next === 'close')}
+        options={[{ value: 'plan', label: 'Definir fecha de respuesta', icon: 'calendar' }, { value: 'close', label: 'Responder y cerrar', icon: 'mail' }]} />
       {closing ? <TextArea id={'answer-' + item.id} name="answer" label="Respuesta" maxLength={4000} required
         hint="La verá quien tenga el enlace privado. Verifica la identidad antes de entregar datos personales." /> :
         <><Field id={'date-' + item.id} name="dueOn" label="Fecha prevista de respuesta" type="date" required value={date} onChange={event => setDate(event.target.value)} />
@@ -188,9 +185,8 @@ export function SupportInbox() {
   return <div className="support-result support-inbox">
     <PageHeading title="Bandeja de PQR" lead="Peticiones, quejas, reclamos y solicitudes de privacidad." />
     <div className="support-filter">
-      <Select name="status" label="Estado" value={status} onChange={event => { setStatus(event.target.value); setPage(0); setNotice('') }}>
-        <option value="OPEN">Recibidas</option><option value="IN_PROGRESS">En atención</option><option value="CLOSED">Respondidas</option>
-      </Select>
+      <Picker name="status" label="Estado" value={status} onChange={next => { setStatus(next); setPage(0); setNotice('') }}
+        options={[{ value: 'OPEN', label: 'Recibidas', icon: 'mail' }, { value: 'IN_PROGRESS', label: 'En atención', icon: 'clock' }, { value: 'CLOSED', label: 'Respondidas', icon: 'checkCircle' }]} />
       <button type="button" className="action" onClick={() => void query.refetch()}>Actualizar</button>
     </div>
     <Feedback error={query.error} success={notice} />

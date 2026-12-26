@@ -5,16 +5,17 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import { api, ApiFailure, type Schemas } from '../../api/client'
 import { PolicyLink } from '../../shared/PolicyLink'
 import { myApplications } from '../../shared/activity/my-applications'
-import { needPhoto, placeLabel, proficiencyName, slotsLabel, territoryGroups, whenLabel } from '../../shared/activity/need-format'
+import { needPhoto, placeLabel, proficiencyName, slotsLabel, whenLabel } from '../../shared/activity/need-format'
 import { territoriesQuery } from '../../shared/activity/needs-data'
 import { photo, photoSrc } from '../../shared/activity/photos'
 import { features } from '../../shared/feature-flags'
 import { dayEnd, dayStart, isPast } from '../../shared/format'
 import { modalityName } from '../../shared/labels'
 import { usePageTitle } from '../../shared/page-title'
+import { anyOption, catalogOptions, modalityOptions, territoryOptions } from '../../shared/picker-options'
 import { loadVolunteer } from '../../shared/profile/volunteer'
 import { useSession } from '../../shared/session-context'
-import { Breadcrumbs, Card, DefinitionList, EmptyState, Feedback, Field, Icon, Meta, MetaList, Notice, PageHeading, Pagination, RetryMessage, Select, SkeletonLine, SkeletonList, StatusBadge, Submit, TextArea, Toggle } from '../../ui'
+import { Breadcrumbs, Card, DefinitionList, EmptyState, Feedback, Field, Icon, Meta, MetaList, Notice, PageHeading, Pagination, Picker, RetryMessage, SkeletonLine, SkeletonList, StatusBadge, Submit, TextArea, Toggle } from '../../ui'
 import './explore.css'
 
 type Need = Schemas['PublicNeed']
@@ -115,7 +116,6 @@ export function Explore() {
   function change(key: string, next: string) { const copy = new URLSearchParams(params); if (next) copy.set(key, next); else copy.delete(key); copy.delete('pagina'); setParams(copy, { replace: true }) }
   const clear = () => setParams({}, { replace: true }), items = needs.data?.items ?? [], total = needs.data?.totalElements ?? 0
   const empty = !needs.isPending && !needs.error && !badRange && total === 0, bare = empty && active === 0
-  const groups = territoryGroups(territories.data?.items ?? []), byCategory = [...(skills.data?.items ?? []).reduce((map, skill) => map.set(skill.category, [...(map.get(skill.category) ?? []), skill]), new Map<string, Schemas['Skill'][]>())].sort((a, b) => a[0].localeCompare(b[0], 'es'))
   const from = params.toString() ? `?${params}` : ''
   function turnPage(next: number) {
     const copy = new URLSearchParams(params)
@@ -132,9 +132,9 @@ export function Explore() {
         <Field key={value('q')} label="Buscar" name="q" type="search" defaultValue={value('q')} maxLength={140} placeholder="Palabra o tema" adornment={<button type="submit" className="field-toggle" aria-label="Buscar"><Icon name="search" size={22} /></button>} />
       </form>
       <div className="filter-fields">
-        <div className="filter-field"><Icon name="pin" size={20} /><Select label="Territorio" name="territorio" value={value('territorio')} onChange={event => change('territorio', event.target.value)}><option value="">Todos</option>{groups.map(group => <optgroup key={group.label} label={group.label}>{group.items.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</optgroup>)}</Select></div>
-        <div className="filter-field"><Icon name="people" size={20} /><Select label="Modalidad" name="modalidad" value={value('modalidad')} onChange={event => change('modalidad', event.target.value)}><option value="">Todas</option><option value="IN_PERSON">Presencial</option><option value="REMOTE">Remoto</option><option value="HYBRID">Híbrido</option></Select></div>
-        <div className="filter-field"><Icon name="tag" size={20} /><Select label="Habilidad requerida o deseable" name="habilidad" value={value('habilidad')} onChange={event => change('habilidad', event.target.value)}><option value="">Todas</option>{byCategory.map(([category, list]) => <optgroup key={category} label={category}>{list.sort((a, b) => a.name.localeCompare(b.name, 'es')).map(skill => <option key={skill.id} value={skill.id}>{skill.name}</option>)}</optgroup>)}</Select></div>
+        <Picker label="Territorio" name="territorio" value={value('territorio')} onChange={next => change('territorio', next)} options={[anyOption('Todos'), ...territoryOptions(territories.data?.items ?? [])]} />
+        <Picker label="Modalidad" name="modalidad" value={value('modalidad')} onChange={next => change('modalidad', next)} options={[anyOption('Todas'), ...modalityOptions]} />
+        <Picker label="Habilidad requerida o deseable" name="habilidad" value={value('habilidad')} onChange={next => change('habilidad', next)} options={[anyOption('Todas'), ...catalogOptions(skills.data?.items ?? [])]} />
         <fieldset className="filter-dates"><legend>Horario</legend><div className="filter-field"><Icon name="calendar" size={20} /><Field label="Desde" name="desde" type="date" value={value('desde')} onChange={event => change('desde', event.target.value)} /></div><div className="filter-field"><Icon name="calendar" size={20} /><Field label="Hasta" name="hasta" type="date" min={value('desde') || undefined} value={value('hasta')} onChange={event => change('hasta', event.target.value)} /></div>{badRange && <small className="field-error" role="alert">La fecha final no puede ser anterior a la inicial.</small>}</fieldset>
       </div>
       <button type="button" className="clear-filters" disabled={active === 0} onClick={clear}><Icon name="refresh" size={20} />Limpiar filtros</button>

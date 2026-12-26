@@ -1,7 +1,7 @@
 export { Card, Notice, Avatar, EmptyState } from './Card'
 export { PageHeading, Row, StatusBadge, MetaList, Meta } from './page'
 export { Feedback, RetryMessage } from './Feedback'
-export { Field, TextArea, Select, Password, Submit, FilePicker } from './fields'
+export { Field, TextArea, Password, Submit, FilePicker } from './fields'
 export { Picker, type PickerOption } from './Picker'
 export { ErrorSummary } from './ErrorSummary'
 export { Dialog } from './Dialog'

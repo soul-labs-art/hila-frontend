@@ -33,7 +33,7 @@
 /* Formulario de necesidad */
 .card.ne-form { gap: 24px; padding: 24px; }
 .ne-fields { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: 20px; }
-.ne-fields:disabled input, .ne-fields:disabled select, .ne-fields:disabled textarea { background: var(--neutral-bg); color: var(--ink); }
+.ne-fields:disabled input, .ne-fields:disabled textarea { background: var(--neutral-bg); color: var(--ink); }
 .req-note { margin: 0; color: var(--muted); font-size: .9rem; }
 .ne-cause { display: grid; gap: 10px; padding-bottom: 20px; border-bottom: 1px solid var(--hairline); }
 .ne-cause .form-field { max-width: 520px; }
@@ -46,7 +46,7 @@
 .ne-grid > .f-time { grid-column: span 6; }
 .ne-form .form-field textarea { min-height: 88px; }
 .input-wrap .lead-icon { position: absolute; left: 14px; color: var(--clay); pointer-events: none; }
-.input-wrap:has(> .lead-icon) :is(input, select) { padding-left: 46px; }
+.input-wrap:has(> .lead-icon) input { padding-left: 46px; }
 .input-wrap:has(> .lead-icon) input { padding-right: 12px; }
 .ne-form .form-field input[type=time], .ne-form .form-field input[type=date] { font-variant-numeric: tabular-nums; }
 @media (min-width: 720px) {
@@ -75,7 +75,7 @@
 .pick-remove:hover { background: rgb(46 38 35 / .1); }
 .add-pick { justify-self: start; }
 .pick-panel { display: grid; gap: 14px; padding: 16px; border: 1px solid var(--hairline); border-radius: 14px; background: rgb(255 250 243 / .7); }
-.pick-panel .form-field input, .pick-panel .form-field select { min-height: 48px; }
+.pick-panel .form-field input, .pick-panel .picker-button { min-height: 48px; }
 .pick-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .chooser .field-error { color: #8a2a1f; font-weight: 600; font-size: .86rem; }
 

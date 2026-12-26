@@ -1,22 +1,22 @@
 // Nueva necesidad y edición de una necesidad existente (planned: solo con features.needs).
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode, type SelectHTMLAttributes } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, ApiFailure, type Schemas } from '../../api/client'
 import { clientFailure, fieldMessage, isMember404 } from '../../api/errors'
 import { everyPage } from '../../api/every-page'
 import { OutcomeResult } from '../../shared/activity/Outcome'
-import { needPhoto, placeLabel, proficiencyName, territoryGroups } from '../../shared/activity/need-format'
+import { needPhoto, placeLabel, proficiencyName } from '../../shared/activity/need-format'
 import { needLook, refreshWork, remap, resourcesAll, skillsAll, territoriesQuery, type Cause, type Managed, type Org } from '../../shared/activity/needs-data'
 import { photo, photoSrc } from '../../shared/activity/photos'
 import { features } from '../../shared/feature-flags'
 import { formValue } from '../../shared/form-values'
 import { clock, longDay, shortDay, timeRange, timeZone } from '../../shared/format'
-import { modalityName } from '../../shared/labels'
 import { ApprovalNotice, OrgGate, Unavailable } from '../../shared/organization/OrgGate'
 import { usePageTitle } from '../../shared/page-title'
 import { OpportunityPreferences } from './OpportunityPreferences'
-import { Breadcrumbs, Card, Chip, ChipGroup, Dialog, EmptyState, ErrorSummary, Feedback, Field, Icon, Meta, MetaList, Notice, PageHeading, RadioCards, RetryMessage, StatusBadge, TextArea, type IconName } from '../../ui'
+import { catalogOptions, languageLevelOptions, modalityOptions, proficiencyOptions, territoryOptions } from '../../shared/picker-options'
+import { Breadcrumbs, Card, Chip, ChipGroup, Dialog, EmptyState, ErrorSummary, Feedback, Field, Icon, Meta, MetaList, Notice, PageHeading, Picker, RadioCards, RetryMessage, StatusBadge, TextArea, type IconName } from '../../ui'
 import './needs.css'
 
 type Row = { id: string; name: string; required: boolean; extra: string }
@@ -51,21 +51,18 @@ function build(d: Draft): { body?: Schemas['NeedWrite']; failure?: ApiFailure } 
     skills: d.skills.map(item => ({ skillId: item.id, required: item.required, minimumProficiency: (item.extra || null) as Schemas['NeedSkillInput']['minimumProficiency'] })), resources: d.resources.map(item => ({ resourceId: item.id, required: item.required, details: item.extra.trim() || null })) } }
 }
 
-function IconSelect({ label, name, icon, error, hint, children, ...props }: { label: string; name: string; icon: IconName; error?: unknown; hint?: string; children: ReactNode } & SelectHTMLAttributes<HTMLSelectElement>) {
-  const message = fieldMessage(error, name), help = message || hint
-  return <div className="form-field"><label htmlFor={name}>{label}</label><div className="input-wrap"><select {...props} id={name} name={name} aria-invalid={!!message} aria-describedby={help ? `${name}-help` : undefined}>{children}</select><Icon name={icon} size={20} className="lead-icon" /></div>{help && <small id={`${name}-help`} className={message ? 'field-error' : ''}>{message || hint}</small>}</div>
-}
 const lead = (icon: IconName) => <Icon name={icon} size={20} className="lead-icon" />
 
 /** Elección de habilidades o recursos del catálogo como fichas con «Obligatoria» / «Deseable» y un panel «Agregar». */
 function Chooser({ id, title, lead: intro, catalog, rows, onChange, addLabel, kinds, extra, error }: { id: 'skills' | 'resources'; title: string; lead: string; catalog: { id: string; name: string; category: string; active: boolean }[]; rows: Row[]; onChange: (rows: Row[]) => void; addLabel: string; kinds: [string, string]; extra: 'level' | 'details'; error?: unknown }) {
-  const [open, setOpen] = useState(false), [pick, setPick] = useState(''), [required, setRequired] = useState(false), [more, setMore] = useState(''), [said, setSaid] = useState(''), toggle = useRef<HTMLButtonElement>(null), select = useRef<HTMLSelectElement>(null)
-  useEffect(() => { if (open) select.current?.focus() }, [open])
-  const left = catalog.filter(item => item.active && !rows.some(row => row.id === item.id)), byCategory = [...left.reduce((map, item) => map.set(item.category, [...(map.get(item.category) ?? []), item]), new Map<string, typeof left>())].sort((a, b) => a[0].localeCompare(b[0], 'es'))
+  const [open, setOpen] = useState(false), [pick, setPick] = useState(''), [required, setRequired] = useState(false), [more, setMore] = useState(''), [said, setSaid] = useState(''), toggle = useRef<HTMLButtonElement>(null)
+  const focusPick = () => document.getElementById(`${id}-pick`)?.focus()
+  useEffect(() => { if (open) document.getElementById(`${id}-pick`)?.focus() }, [open, id])
+  const left = catalog.filter(item => item.active && !rows.some(row => row.id === item.id))
   const message = fieldMessage(error, id), detail = (row: Row) => extra === 'level' ? (row.extra ? ` · nivel ${proficiencyName(row.extra).toLowerCase()}` : '') : ''
   function add() {
     const item = catalog.find(entry => entry.id === pick); if (!item) return
-    onChange([...rows, { id: item.id, name: item.name, required, extra: more.trim() }]); setSaid(`Agregamos ${item.name}.`); setPick(''); setMore(''); select.current?.focus()
+    onChange([...rows, { id: item.id, name: item.name, required, extra: more.trim() }]); setSaid(`Agregamos ${item.name}.`); setPick(''); setMore(''); focusPick()
   }
   return <div className="chooser"><h2 id={id} tabIndex={-1}>{title}</h2><p className="choice-hint">{intro}</p>
     {rows.length > 0 && <ul className="pick-chips" aria-label={`${title} elegidas`}>{rows.map(row => <li key={row.id} className={row.required ? 'is-required' : ''}><span className="pick-name">{row.name}</span>
@@ -76,10 +73,9 @@ function Chooser({ id, title, lead: intro, catalog, rows, onChange, addLabel, ki
     {message && <small className="field-error" role="alert">{message}</small>}
     <button ref={toggle} type="button" className="action add-pick" aria-expanded={open} aria-controls={`${id}-panel`} onClick={() => setOpen(!open)}><Icon name={open ? 'chevronUp' : 'plus'} size={20} />{addLabel}</button>
     {open && <div id={`${id}-panel`} className="pick-panel" role="group" aria-label={addLabel}>
-      <div className="form-field"><label htmlFor={`${id}-pick`}>{id === 'skills' ? 'Habilidad' : 'Recurso'}</label><select id={`${id}-pick`} ref={select} value={pick} onChange={event => {setPick(event.target.value);setMore('')}}><option value="">{left.length ? 'Elige una opción' : 'Ya agregaste todas'}</option>{byCategory.map(([category, list]) => <optgroup key={category} label={category}>{list.sort((a, b) => a.name.localeCompare(b.name, 'es')).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</optgroup>)}</select></div>
+      <Picker id={`${id}-pick`} label={id === 'skills' ? 'Habilidad' : 'Recurso'} value={pick} onChange={next => { setPick(next); setMore('') }} icon="tag" placeholder={left.length ? 'Elige una opción' : 'Ya agregaste todas'} disabled={!left.length} options={catalogOptions(left)} />
       <ChipGroup legend={id === 'skills' ? '¿Qué tan necesaria es?' : '¿La persona debe llevarlo?'}><Chip type="radio" name={`${id}-kind`} checked={required} onChange={() => setRequired(true)}>{kinds[0]}</Chip><Chip type="radio" name={`${id}-kind`} checked={!required} onChange={() => setRequired(false)}>{kinds[1]}</Chip></ChipGroup>
-      {extra === 'level' ? <div className="form-field"><label htmlFor={`${id}-more`}>Nivel mínimo (opcional)</label><select id={`${id}-more`} value={more} onChange={event => setMore(event.target.value)}><option value="">Sin nivel mínimo</option>{(catalog.find(item=>item.id===pick)?.category==='Idiomas'
-          ? ['A1','A2','B1','B2','C1','C2'] : ['BASIC','INTERMEDIATE','ADVANCED','EXPERT']).map(level=><option key={level} value={level}>{proficiencyName(level)}</option>)}</select></div>
+      {extra === 'level' ? <Picker id={`${id}-more`} label="Nivel mínimo (opcional)" value={more} onChange={setMore} options={[{ value: '', label: 'Sin nivel mínimo', icon: 'more' }, ...(catalog.find(item => item.id === pick)?.category === 'Idiomas' ? languageLevelOptions : proficiencyOptions)]} />
         : <div className="form-field"><label htmlFor={`${id}-more`}>Detalle (opcional)</label><input id={`${id}-more`} value={more} maxLength={280} onChange={event => setMore(event.target.value)} aria-describedby={`${id}-more-help`} /><small id={`${id}-more-help`}>Por ejemplo, la cantidad o el estado. Hasta 280 caracteres.</small></div>}
       <div className="pick-actions"><button type="button" className="action primary" disabled={!pick} onClick={add}>Agregar</button><button type="button" className="action" onClick={() => { setOpen(false); toggle.current?.focus() }}>Cerrar</button></div>
       <p className="sr-only" role="status">{said}</p></div>}
@@ -112,7 +108,8 @@ function NeedForm({ org, need: initial }: { org: Org; need?: Managed }) {
   const held = need ? need.slotsRequired - need.slotsAvailable : 0, fixed = status === 'PUBLISHED' && held > 0
   const list = (causes.data ?? []).filter(item => item.status !== 'ARCHIVED' || item.id === d.causeId).sort((a, b) => Number(b.status === 'ACTIVE') - Number(a.status === 'ACTIVE')), cause = causes.data?.find(item => item.id === d.causeId)
   const approved = org.verificationStatus === 'APPROVED', blockedEdit = status === 'PUBLISHED' && !approved, cannotPublish = !approved || (!!cause && cause.status !== 'ACTIVE') || !!busy
-  const put = (key: keyof Draft) => (event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setD(prev => ({ ...prev, [key]: event.target.value }))
+  const set = (key: keyof Draft) => (value: string) => setD(prev => ({ ...prev, [key]: value }))
+  const put = (key: keyof Draft) => (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(key)(event.target.value)
   const shown = remap(error), base = `/organizaciones/${org.id}/necesidades`
   const territoryList = (territories.data?.items ?? []).filter(item => item.active || item.id === d.territoryId)
   function announce(text: string) { setNotice(text); setTimeout(() => resultRef.current?.focus(), 60) }
@@ -163,7 +160,7 @@ function NeedForm({ org, need: initial }: { org: Org; need?: Managed }) {
     <form className="card ne-form" noValidate onSubmit={(event: FormEvent) => { event.preventDefault(); if (!locked && !blockedEdit) void run(false) }}>
       <fieldset className="ne-fields" disabled={locked}><legend className="sr-only">Datos de la necesidad</legend>
         <p className="req-note">Los campos con asterisco (*) son obligatorios.</p>
-        <div className="ne-cause"><IconSelect label="Causa *" name="causeId" icon="leaf" required value={d.causeId} onChange={put('causeId')} disabled={!!need} error={shown} hint={need ? 'La causa no se puede cambiar después de crear la necesidad.' : 'Las causas agrupan las convocatorias de un mismo tema dentro de tu organización.'}><option value="">Elige una causa</option>{list.map(item => <option key={item.id} value={item.id}>{item.title}{item.status === 'DRAFT' ? ' (borrador)' : ''}</option>)}</IconSelect>
+        <div className="ne-cause"><Picker label="Causa *" name="causeId" icon="leaf" required value={d.causeId} onChange={set('causeId')} disabled={!!need} error={shown} placeholder="Elige una causa" hint={need ? 'La causa no se puede cambiar después de crear la necesidad.' : 'Las causas agrupan las convocatorias de un mismo tema dentro de tu organización.'} options={list.map(item => ({ value: item.id, label: `${item.title}${item.status === 'DRAFT' ? ' (borrador)' : ''}`, icon: 'leaf' }))} />
           {!need && cause?.status === 'DRAFT' && <p className="inline-note"><Icon name="info" size={18} /><span>Esta causa está en borrador: puedes guardar la necesidad, pero para publicarla primero activa la causa en <Link to={`/organizaciones/${org.id}/causas`}>Causas</Link>.</span></p>}</div>
         <div className="ne-grid">
           <div className="f-full"><h3 className="ne-section">Qué se va a hacer</h3></div>
@@ -178,8 +175,8 @@ function NeedForm({ org, need: initial }: { org: Org; need?: Managed }) {
           <div className="f-slots"><Field label="Cupos *" name="slotsRequired" type="number" inputMode="numeric" required min={Math.max(1, held)} max={32767} value={d.slots} onChange={put('slots')} error={shown} hint={held ? `Mínimo ${held}: ya están reservados.` : undefined} adornment={lead('people')} /></div>
           {d.endDate && d.endDate !== d.date && <div className="f-half"><Field label="Termina el" name="endDate" type="date" value={d.endDate} onChange={put('endDate')} disabled={fixed} hint="Esta actividad termina otro día." adornment={lead('calendar')} /></div>}
           <div className="f-full"><h3 className="ne-section">Lugar y modalidad</h3></div>
-          <div className="f-third"><IconSelect label="Modalidad *" name="modality" icon="people" value={d.modality} onChange={put('modality')} disabled={fixed} error={shown}><option value="IN_PERSON">{modalityName('IN_PERSON')}</option><option value="REMOTE">{modalityName('REMOTE')}</option><option value="HYBRID">{modalityName('HYBRID')}</option></IconSelect></div>
-          <div className="f-third"><IconSelect label={d.modality === 'REMOTE' ? 'Territorio' : 'Territorio *'} name="territoryId" icon="pin" value={d.territoryId} onChange={put('territoryId')} disabled={fixed} error={shown} hint={d.modality === 'REMOTE' ? 'Opcional si la actividad es remota.' : undefined}><option value="">{d.modality === 'REMOTE' ? 'Sin territorio' : 'Elige un territorio'}</option>{territoryGroups(territoryList).map(group => <optgroup key={group.label} label={group.label}>{group.items.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</optgroup>)}</IconSelect></div>
+          <div className="f-third"><Picker label="Modalidad *" name="modality" value={d.modality} onChange={set('modality')} disabled={fixed} error={shown} options={modalityOptions} /></div>
+          <div className="f-third"><Picker label={d.modality === 'REMOTE' ? 'Territorio' : 'Territorio *'} name="territoryId" value={d.territoryId} onChange={set('territoryId')} disabled={fixed} error={shown} hint={d.modality === 'REMOTE' ? 'Opcional si la actividad es remota.' : undefined} options={[{ value: '', label: d.modality === 'REMOTE' ? 'Sin territorio' : 'Elige un territorio', icon: 'pin' }, ...territoryOptions(territoryList)]} /></div>
           <div className="f-third"><Field label="Lugar (opcional)" name="publicLocationLabel" maxLength={180} value={d.place} onChange={put('place')} hint="Lo ve cualquier persona, por ejemplo «Casa vecinal»." error={shown} adornment={lead('pin')} /></div>
           <div className="f-full"><TextArea label="Indicaciones privadas del lugar (opcional)" name="privateLocationInstructions" rows={2} maxLength={1000} value={d.instructions} onChange={put('instructions')} hint="Punto de acopio o cómo llegar. Las ven quienes confirmen su cupo, la coordinación y la administración de Hila. No incluyas direcciones de familias ni datos de terceros." error={shown} /></div>
           <div className="f-full"><h3 className="ne-section">Requisitos y condiciones</h3></div>

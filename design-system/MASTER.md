@@ -103,6 +103,7 @@ Estas soluciones son comunes a toda la aplicación. Antes de crear una nueva, us
 | Confirmar una acción o llenar un formulario corto | Ventana nativa con «Mejor no» y la acción principal. | `Dialog` |
 | Falló la carga de datos | Mensaje de error y botón «Volver a intentar». | `RetryMessage` |
 | Tarjetas en filas con acciones | Las acciones quedan siempre abajo, a la misma altura en toda la fila, aunque el texto de cada tarjeta mida distinto. | `.act-card`, `.need-card` |
+| Elegir una opción de una lista | `Picker` siempre; no se usa la lista nativa del navegador. Cada dato tiene su icono y se ve igual en filtros y formularios: las opciones compartidas viven en `src/shared/picker-options.ts`. Las listas largas se agrupan (habilidades por categoría, territorios por municipio). `placeholder` cuando aún no hay elección y `required` si es obligatoria. | `Picker`, `picker-options` |
 | Lista mientras carga | Siluetas con la forma de la tarjeta real. | `SkeletonList`, `SkeletonLine` |
 | Pestañas en móvil | Una sola fila que se desliza de lado; la activa siempre queda visible. | `Tabs` |
 | Secciones de una misma pantalla con dirección propia (Mi perfil) | Fila de enlaces con icono y línea arcilla bajo la sección activa. En móvil se desliza de lado y la activa siempre queda visible. | `SectionNav` |

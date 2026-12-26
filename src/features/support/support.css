@@ -29,5 +29,4 @@
 }
 @media (max-width: 520px) {
   .support-page .card { padding: 0; border: 0; box-shadow: none; background: transparent; }
-  .support-page select { text-overflow: ellipsis; }
 }

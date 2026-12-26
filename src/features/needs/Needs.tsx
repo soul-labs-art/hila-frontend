@@ -7,7 +7,8 @@ import { photo, photoSrc } from '../../shared/activity/photos'
 import { features } from '../../shared/feature-flags'
 import { ApprovalNotice, OrgGate } from '../../shared/organization/OrgGate'
 import { usePageTitle } from '../../shared/page-title'
-import { Breadcrumbs, Card, EmptyState, Icon, Meta, MetaList, Notice, PageHeading, Pagination, RetryMessage, Select, SkeletonLine, SkeletonList, StatusBadge, Tabs } from '../../ui'
+import { anyOption } from '../../shared/picker-options'
+import { Breadcrumbs, Card, EmptyState, Icon, Meta, MetaList, Notice, PageHeading, Pagination, Picker, RetryMessage, SkeletonLine, SkeletonList, StatusBadge, Tabs } from '../../ui'
 import './needs.css'
 
 const pageSize = 8
@@ -46,7 +47,7 @@ function NeedsView({ org }: { org: Org }) {
     <PageHeading title="Necesidades" lead="Lo que tu organización pide a quienes quieren sumarse."><Link className="action primary" to={`/organizaciones/${org.id}/necesidades/nueva${causeId ? `?causa=${causeId}` : ''}`}><Icon name="plus" size={20} />Nueva necesidad</Link></PageHeading>
     <ApprovalNotice org={org} />
     {toClose > 0 && <Notice icon="clock"><strong>{toClose === 1 ? 'Una actividad ya terminó.' : `${toClose} actividades ya terminaron.`}</strong> Registra su resultado para cerrarlas.</Notice>}
-    {(causes.data?.length ?? 0) > 1 && <div className="needs-toolbar"><Select label="Causa" name="causa" value={causeId} onChange={event => change('causa', event.target.value)}><option value="">Todas las causas</option>{causes.data?.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</Select></div>}
+    {(causes.data?.length ?? 0) > 1 && <div className="needs-toolbar"><Picker label="Causa" name="causa" value={causeId} onChange={next => change('causa', next)} options={[anyOption('Todas las causas'), ...(causes.data ?? []).map(item => ({ value: item.id, label: item.title, icon: 'leaf' as const }))]} /></div>}
     <Tabs label="Estado de las necesidades" value={tab} onChange={id => change('estado', id)} tabs={tabs.map(item => ({ id: item.id, label: `${item.label}${needs.data ? ` (${count(item.id)})` : ''}`, panel: item.id === tab ? content : null }))} />
   </div>
 }

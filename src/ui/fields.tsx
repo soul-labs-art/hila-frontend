@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
+import { useState, type ChangeEvent, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react'
 import { fieldMessage } from '../api/errors'
 import { Icon } from './icons'
 
@@ -14,10 +14,6 @@ export function TextArea({ label, error, hint, counter, onInput, ...props }: Fie
   const [length, setLength] = useState(String(props.value ?? props.defaultValue ?? '').length)
   const message = fieldMessage(error, props.name), id = props.id ?? props.name
   return <div className="form-field"><label htmlFor={id}>{label}</label><textarea {...props} onInput={event => { setLength(event.currentTarget.value.length); onInput?.(event) }} id={id} aria-invalid={!!message} aria-describedby={message || hint ? `${id}-help` : undefined} />{(message || hint || counter) && <div className="field-notes">{(message || hint) && <small id={`${id}-help`} className={message ? 'field-error' : ''}>{message || hint}</small>}{counter && <small className={`field-counter${length > (props.maxLength ?? Infinity) ? ' field-error' : ''}`}>{length} de {props.maxLength}</small>}</div>}</div>
-}
-export function Select({ label, error, children, ...props }: FieldProps & SelectHTMLAttributes<HTMLSelectElement> & { children: ReactNode }) {
-  const message = fieldMessage(error, props.name), id = props.id ?? props.name
-  return <div className="form-field"><label htmlFor={id}>{label}</label><select {...props} id={id} aria-invalid={!!message} aria-describedby={message ? `${id}-help` : undefined}>{children}</select>{message && <small className="field-error" id={`${id}-help`}>{message}</small>}</div>
 }
 export function Password({ label = 'Contraseña', toggleName = 'contraseña', footer, ...props }: FieldProps & { toggleName?: string; footer?: ReactNode } & InputHTMLAttributes<HTMLInputElement>) {
   const [visible, setVisible] = useState(false)

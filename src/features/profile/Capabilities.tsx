@@ -9,7 +9,8 @@ import { weekdays } from '../../shared/format'
 import type { Volunteer } from '../../shared/profile/ProfileCard'
 import { profileSteps } from '../../shared/profile/volunteer'
 import { ProfileExtras } from './ProfileExtras'
-import { Card, Chip, ChipGroup, Feedback, Field, Icon, Notice, Picker, RadioCards, RetryMessage, Select, Submit, type IconName } from '../../ui'
+import { categoryIcon, languageLevelOptions, professionalOptions, undefinedOption } from '../../shared/picker-options'
+import { Card, Chip, ChipGroup, Feedback, Field, Icon, Notice, Picker, RadioCards, RetryMessage, Submit } from '../../ui'
 import './capabilities.css'
 
 type Save = { busy: boolean; error?: unknown; notice: string }
@@ -58,13 +59,6 @@ function LevelHelp() {
   </div>
 }
 const byCategory = <T extends { category: string; name: string }>(entries: T[]) => [...entries.reduce((map, entry) => map.set(entry.category, [...(map.get(entry.category) ?? []), entry]), new Map<string, T[]>())].map(([category, items]) => ({ category, items: items.sort((a, b) => a.name.localeCompare(b.name, 'es')) })).sort((a, b) => a.category.localeCompare(b.category, 'es'))
-const categoryIcons: Record<string, IconName> = {
-  'Tecnología': 'computer', 'Educación y cultura': 'book', 'Idiomas': 'language',
-  'Áreas profesionales': 'briefcase', 'Bienestar': 'heart', 'Comunicación': 'camera',
-  'Creatividad': 'palette', 'Cuidado animal': 'paw', 'Medio ambiente': 'leaf',
-  'Organización': 'people', 'Transporte': 'car', 'Equipo': 'tools',
-  'Tecnología y equipo': 'computer', 'Espacios': 'home',
-}
 function CategoryChips({ kind, entries, selected, onToggle }: { kind: 'habilidades' | 'recursos'; entries: Schemas['Skill'][]; selected: (id: string) => boolean; onToggle: (id: string, on: boolean) => void }) {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('')
@@ -75,7 +69,7 @@ function CategoryChips({ kind, entries, selected, onToggle }: { kind: 'habilidad
     <div className="catalog-tools"><Field label={`Buscar ${kind}`} name="capacity-search" type="search" value={search}
       onChange={event => setSearch(event.target.value)} placeholder={kind === 'habilidades' ? 'Por ejemplo, fotografía' : 'Por ejemplo, bicicleta'} autoComplete="off" />
       <Picker label="Filtrar por categoría" value={category} onChange={setCategory} options={[{ value: '', label: 'Todas', icon: 'grid' },
-        ...groups.map(group => ({ value: group.category, label: group.category, icon: categoryIcons[group.category] ?? 'tag' }))]} /></div>
+        ...groups.map(group => ({ value: group.category, label: group.category, icon: categoryIcon(group.category) }))]} /></div>
     <div className="panel-scroll">
     <p className="capacity-note" role="status">Mostrando {visible.length} de {entries.length} {kind}</p>
     <ChipGroup legend={`Elige tus ${kind}`}>
@@ -92,7 +86,7 @@ function SelectedItem({ name, category, summary, failed, onRemove, children }: {
   const details = useRef<HTMLDetailsElement>(null)
   useEffect(() => { if (failed && details.current) details.current.open = true }, [failed])
   return <div className="selected-skill-item"><details ref={details} className="selected-skill" onToggle={event => { if (event.currentTarget.open) event.currentTarget.scrollIntoView({ block: 'nearest' }) }}>
-    <summary><Icon name={categoryIcons[category ?? ''] ?? 'tag'} size={20} /><span>{name}<small>{summary}</small></span><Icon name="chevronDown" size={18} /></summary>
+    <summary><Icon name={categoryIcon(category ?? '')} size={20} /><span>{name}<small>{summary}</small></span><Icon name="chevronDown" size={18} /></summary>
     <div className="selected-skill-body">{children}</div>
   </details><button type="button" className="skill-remove" aria-label={`Quitar ${name}`} title={`Quitar ${name}`} onClick={onRemove}><Icon name="trash" size={18} /></button></div>
 }
@@ -135,8 +129,8 @@ function SkillsForm({ options, current }: { options: Schemas['Skill'][]; current
       {!['Idiomas','Áreas profesionales'].includes(entries.find(entry=>entry.id===item.skillId)?.category??'') && <RadioCards className="skill-level-choices" hideLegend name={`items[${index}].proficiency`} legend={`Nivel de ${nameOf(item.skillId)}`}
         value={item.proficiency??''} onChange={value=>edit(index,{proficiency:value as Schemas['VolunteerSkillInput']['proficiency']})}
         options={skillLevels}/>}
-      {entries.find(entry => entry.id === item.skillId)?.category === 'Idiomas' && <Select label="Nivel de idioma" name={`language-${index}`} value={item.languageLevel ?? ''} onChange={event => edit(index, {languageLevel:(event.target.value||null) as Schemas['VolunteerSkillInput']['languageLevel']})}><option value="">Por definir</option>{['A1','A2','B1','B2','C1','C2'].map(level=><option key={level}>{level}</option>)}</Select>}
-      {entries.find(entry => entry.id === item.skillId)?.category === 'Áreas profesionales' && <Select label="Situación profesional" name={`profession-${index}`} value={item.professionalStatus ?? ''} onChange={event=>edit(index,{professionalStatus:(event.target.value||null) as Schemas['VolunteerSkillInput']['professionalStatus']})}><option value="">Por definir</option><option value="STUDENT">Estudiante</option><option value="GRADUATE">Graduado</option><option value="PRACTICING">En ejercicio</option></Select>}
+      {entries.find(entry => entry.id === item.skillId)?.category === 'Idiomas' && <Picker label="Nivel de idioma" name={`language-${index}`} value={item.languageLevel ?? ''} options={[undefinedOption, ...languageLevelOptions]} onChange={value => edit(index, { languageLevel: (value || null) as Schemas['VolunteerSkillInput']['languageLevel'] })} />}
+      {entries.find(entry => entry.id === item.skillId)?.category === 'Áreas profesionales' && <Picker label="Situación profesional" name={`profession-${index}`} value={item.professionalStatus ?? ''} options={[undefinedOption, ...professionalOptions]} onChange={value => edit(index, { professionalStatus: (value || null) as Schemas['VolunteerSkillInput']['professionalStatus'] })} />}
       <div className="skill-sharing">
         <ChipGroup legend="Quiero" className="skill-sharing-choices">
           <Chip checked={item.willingToUse ?? true} onChange={event=>edit(index,{willingToUse:event.target.checked})}>Usar</Chip>
